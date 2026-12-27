@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { resumeSectionHref } from "./src/data/resumes";
+import { resumeSectionHref } from "./src/approved/resumes";
 
 const nextConfig: NextConfig = {
   devIndicators: false,

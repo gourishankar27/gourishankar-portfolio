@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Authenticated preview outside Next. */
 import {useState} from 'react'
 import {api,type View} from './api'
 import {Form} from './fields'
@@ -20,7 +21,7 @@ export function Wizard({view,notify,refresh}:Props){
  }catch(e){notify((e as Error).message)}}
  return <div className="card"><span className="eyebrow">NEW PROJECT · {i+1} OF 5</span><h1>Build a case study</h1><div className="actions">{steps.map((t,j)=><button key={j} className={i===j?'primary':''} onClick={()=>next(j)}>{j+1} · {t}</button>)}</div>
  <div className="split"><div><h2>{steps[i]}</h2>{i===3&&<label>Reviewed template<select value={data.template} onChange={e=>change([...fields.slice(0,3),{...fields[3],template:e.target.value}])}>{view.docs.filter(d=>d.kind==='project'&&!d.data.template).map(d=><option value={d.id} key={d.id}>{label(d)}</option>)}</select></label>}
- {i===4?<pre>{JSON.stringify(data,null,2)}</pre>:<Form key={i} data={fields[i]} omit={['template']} update={x=>change(fields.map((v,j)=>j===i?x:v))}/>}
+ {i===4?<pre tabIndex={0}>{JSON.stringify(data,null,2)}</pre>:<Form key={i} data={fields[i]} omit={['template']} update={x=>change(fields.map((v,j)=>j===i?x:v))}/>}
  <div className="actions"><button disabled={!i} onClick={()=>next(i-1)}>Back</button><button className="primary" onClick={()=>i===4?submit():next(i+1)}>{i===4?'Create project drafts':'Continue →'}</button></div></div>
  <div className="card"><span className="eyebrow">PROJECT CARD</span><img src={'/api/media/'+view.docs.find(d=>d.data.path==='/figures/'+data.template+'.svg')?.id} alt="Template illustration"/><h2>{data.title||'Your project title'}</h2><p>{data.category} · {data.year}</p><p>{data.summary}</p><small>Use a permanent lowercase ID with hyphens. Results must include scope and limitations. Add measurements and related Journal entries after creation. The project, experiment, challenge, evidence, answer and SEO each require review.</small></div></div></div>
 }

@@ -3,6 +3,7 @@ import {Save,History,ChevronLeft,Columns2,Undo2,Plus} from 'lucide-react'
 import {Listing,modules,type Page} from './main'
 import {api,stamp,type View} from './api'
 import {Health,Writing,Console,Inspect} from './discovery'
+import {Operations} from './operations'
 import {Library} from './library'
 import {Wizard,Tools} from './engineering'
 import {New,Special} from './special'
@@ -15,9 +16,10 @@ export function Workspace(props:Props){
  const {view,page,id}=props,rows=view.docs.filter(x=>x.kind===page),single=['home','theme','profile','navigation'].includes(page)
  const d=rows.find(x=>x.id===id)||(single?rows[0]:undefined)
  const [filter,search]=useState('')
- if(page==="project"&&id?.startsWith("new"))return <Wizard {...props}/>
+ if(page==="project"&&(id==="new"||id?.startsWith("new?")))return <Wizard {...props}/>
  if(id==="new")return <New {...props}/>
  if(d)return <Editor {...props} d={d}/>
+ if(['release','backup','system'].includes(page))return <Operations {...props}/>
  if(page==='health')return <Health view={view}/>
  if(page==='write')return <Writing {...props}/>
  if(page==="media")return <Library view={view}/>
@@ -26,7 +28,7 @@ export function Workspace(props:Props){
 function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  const [v,update]=useState(d.data),[status,show]=useState('Saved'),[history,list]=useState<Revision[]>([]),[preview,split]=useState(true),[epoch,bump]=useState(0)
  const dirty=JSON.stringify(v)!==JSON.stringify(d.data)
- const latest=useRef(v),busy=useRef(false),key=d.key
+ const busy=useRef(false),key=d.key
  const uses=view.edges.filter(e=>e.target===key)
  function reset(data:Fields){update(data);bump(n=>n+1)}
  async function run(fn:()=>Promise<unknown>){
@@ -37,7 +39,7 @@ function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  async function save(summary:string){if(!dirty||busy.current)return
  await run(()=>api('save',{key,data:v,base:d.rev,summary}))
  }
- useEffect(()=>{latest.current=v
+ useEffect(()=>{
  if(!dirty)return
  const timer=setTimeout(()=>{void save('Autosave')},1300)
  const before=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true}
@@ -59,7 +61,7 @@ function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  {d.state!=='approved'&&<button disabled={dirty} onClick={()=>transition(d.state==='review'?'approved':'review')}>{d.state==='review'?'Approve revision':'Ready for review'}</button>}
  <button disabled={dirty} onClick={()=>transition('archived')}>Archive</button><button disabled={dirty} onClick={()=>transition('withdrawn')}>Withdraw</button></>}
  <button onClick={async()=>list(history.length?[]:await api('history',{key}))}><History/>History</button></div>
- {history.map(h=><details key={h.rev}><summary>v{h.rev} · {h.summary} · {stamp(h.updated)}</summary>{Object.keys({...v,...h.data}).filter(k=>JSON.stringify(h.data[k])!==JSON.stringify(v[k])).map(k=><div key={k}><b>{k}</b><div className="pair"><pre>{JSON.stringify(h.data[k],null,2)}</pre><pre>{JSON.stringify(v[k],null,2)}</pre></div></div>)}<button disabled={dirty||d.rev===h.rev} onClick={()=>confirm('Restore as a new private revision?')&&run(async()=>{const item=await api('restore',{key,base:d.rev,revision:h.rev});reset(item.data);list([])})}>Restore v{h.rev}</button></details>)}</section>
+ {history.map(h=><details key={h.rev}><summary>v{h.rev} · {h.summary} · {stamp(h.updated)}</summary>{Object.keys({...v,...h.data}).filter(k=>JSON.stringify(h.data[k])!==JSON.stringify(v[k])).map(k=><div key={k}><b>{k}</b><div className="pair"><pre tabIndex={0}>{JSON.stringify(h.data[k],null,2)}</pre><pre tabIndex={0}>{JSON.stringify(v[k],null,2)}</pre></div></div>)}<button disabled={dirty||d.rev===h.rev} onClick={()=>confirm('Restore as a new private revision?')&&run(async()=>{const item=await api('restore',{key,base:d.rev,revision:h.rev});reset(item.data);list([])})}>Restore v{h.rev}</button></details>)}</section>
  <section className="card" key={epoch}><h2>{modules[d.kind][0]}</h2><Inspect d={d} v={v}/><Tools d={d} view={view}/><Special kind={d.kind} {...{v,view,refresh,d,update}}/></section></div>
  {preview&&<Preview d={d} port={view.preview}/>}</div></>
 }

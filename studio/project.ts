@@ -39,6 +39,11 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  return row
  }).filter(Boolean)
  }
+ const answers=records.answers as Fields[]
+ for(const {id,data} of groups('project')){
+ const path='/projects/'+id
+ if(!answers.some(x=>String(x.source).split('#')[0]===path))answers.push({id:'case-'+id,label:data.title,terms:[String(data.title).toLowerCase()],source:path,answer:'See this case study for the current evidence and limitations.'})
+ }
  const catalog:Record<string,Fields>={},evidence:Record<string,Fields>={},settings:Record<string,Fields>={}
  for(const d of groups('demo')){
  const {defaults,bounds,access,documentation,...item}=d.data
@@ -65,7 +70,8 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  }
  const links=groups('article').map(d=>({slug:d.id,related:d.data.related,preset:d.data.preset,dataset:d.data.dataset}))
  const measurements=groups('measurement').map(({id,data:v})=>({id,project:v.project,name:v.name,value:v.value,unit:v.unit,source:v.source,classification:v.classification,definition:v.definition,limitations:v.limitations,conditions:v.conditions}))
- const extensions={measurements,links,presets:groups('preset').map(d=>({id:d.id,project:d.data.project,name:d.data.name,description:d.data.description,token:preset(docs,d.data)})),datasets:groups('dataset').map(d=>({id:d.id,...derivative(db,docs,d.data)}))}
+ function derive<T>(d:Doc,f:()=>T){try{return [f()]}catch(e){if(!drafts||selected===d.key)throw e;return []}}
+ const extensions={measurements,links,presets:groups('preset').flatMap(d=>derive(d,()=>({id:d.id,project:d.data.project,name:d.data.name,description:d.data.description,token:preset(docs,d.data)}))),datasets:groups('dataset').flatMap(d=>derive(d,()=>({id:d.id,...derivative(db,docs,d.data)})))}
  Object.assign(records,{catalog,evidence,settings,extensions,profile:value('profile:profile'),home:value('home:home'),theme:value('theme:theme'),routes:(value('navigation:menu').items as Fields[]).map(v=>[v.label,v.href]),seo:groups('seo').map(d=>d.data),constellation:groups('node').map(d=>d.data),published:articles})
  // Expand references as plain text, never as executable source or unescaped JSON.
  const output=JSON.parse(JSON.stringify(records),(_,v)=>typeof v==='string'?v.replace(/\{\{([a-z0-9-]+)(:number)?\}\}/g,(_s,id,n)=>{

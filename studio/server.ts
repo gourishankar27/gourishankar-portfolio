@@ -10,6 +10,7 @@ import {clean} from './model'
 import {newProject,table,derivative,experiment,verifyDoc,preset} from './engineering'
 import {installed,suggest,ask} from './assistant'
 import {health} from './quality'
+import {operations} from './operations'
 import {create} from './create'
 import {upload} from './files'
 import {compose} from './project'
@@ -43,15 +44,15 @@ export async function action(db:Store,input:Record<string,unknown>,preview:numbe
  case 'transition':if(input.state==='approved')verifyDoc(db,db.get(key));db.transition(key,base,z.enum(['draft','review','approved','archived','withdrawn']).parse(input.state),input.checked===true);return true
  case 'save':{
  const d=db.get(key),v=z.record(z.string(),z.unknown()).parse(input.data)
- const locked:Record<string,string[]>={media:['hash','webHash','bytes','webBytes','path','format'],resume:['pdfPath','downloadFilename'],challenge:['model'],demo:['model'],seo:['path'],project:['template']}
+ const locked:Record<string,string[]>={media:['hash','webHash','bytes','webBytes','path','format','category'],resume:['pdfPath','downloadFilename'],challenge:['model'],demo:['model'],seo:['path'],project:['template']}
  for(const k of locked[d.kind]??[])if(v[k]!==d.data[k])throw Error('Protected field '+k)
  return db.save([{...clean({...d,data:v}),base}],String(input.summary||'Manual save'))}
- default:throw Error('Unknown command')
+ default:return operations(db,input)
  }
 }
 const mime:Record<string,string>={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',pdf:'application/pdf',svg:'image/svg+xml',mp4:'video/mp4',ttf:'font/ttf'}
 export async function serve(db:Store,admin=3300,preview=3301,mode='both'){
- const sessions=new Sessions(owner(db.dir),'gs_'+admin)
+ const sessions=new Sessions(owner(db.dir),'gs_'+admin,db.dir)
  const servers=[]
  for(const isPreview of [false,true]){
  if((mode==='studio'&&isPreview)||(mode==='preview'&&!isPreview))continue
@@ -68,6 +69,12 @@ export async function serve(db:Store,admin=3300,preview=3301,mode='both'){
  if(!guard(req,port))return deny()
  try{
  const url=new URL(req.url!,'http://localhost'),p=url.pathname
+ if(p==='/api/manage'&&req.method==='POST'){
+ const data=await parse(req)
+ if(!process.env.STUDIO_CONTROL||data.nonce!==process.env.STUDIO_CONTROL)return deny()
+ if(data.stop){res.once('finish',()=>{server.close();server.closeIdleConnections()})}
+ return end(JSON.stringify({pid:process.pid,isPreview}))
+ }
  if(req.method==='POST'&&!isPreview&&p==='/api/action'){
  const data=await parse(req)
  if(data.action==='login'){sessions.login(String(data.value),res);return end('true')}

@@ -25,14 +25,14 @@ export function Console(){
  const [q,ask]=useState(''),[rows,list]=useState<Fields[]>(),[error,set]=useState('')
  async function run(){try{list(await api('ask',{q}));set('')}catch(e){set((e as Error).message)}}
  return <section className="card"><h2>Test the public assistant</h2><p>Rebuilds the approved index in memory. No query history.</p><div className="actions"><input style={{flex:1}} type="search" aria-label="Visitor question" placeholder="What did the Panda reach?" value={q} onChange={e=>ask(e.target.value)} onKeyDown={e=>e.key==='Enter'&&run()}/><button onClick={run}>Rebuild & test</button></div>
- {error&&<p role="alert">{error}</p>}{rows?.length===0&&<p>No supported evidence. Try a project or skill.</p>}{rows?.map((x,i)=><article key={i}><h3>#{i+1} · {String(x.label)}</h3><p>{String(x.answer)}</p><pre>{JSON.stringify({source:x.source,project:x.project,matched:x.matched,evidence:x.evidence},null,2)}</pre></article>)}</section>
+ {error&&<p role="alert">{error}</p>}{rows?.length===0&&<p>No supported evidence. Try a project or skill.</p>}{rows?.map((x,i)=><article key={i}><h3>#{i+1} · {String(x.label)}</h3><p>{String(x.answer)}</p><pre tabIndex={0}>{JSON.stringify({source:x.source,project:x.project,matched:x.matched,evidence:x.evidence},null,2)}</pre></article>)}</section>
 }
 export function Inspect({d,v}:{d:Doc,v:Fields}){
  if(d.kind==='theme'){const n=Math.min(...['#b6c7d3',String(v.accent),'#f5f6f4'].map(x=>contrast(x,String(v.background))))
  return <p className={n<4.5?'notice':''}>Lowest tested text contrast · {n.toFixed(2)}:1 {n<4.5?'· Increase contrast before approval':''}</p>}
  if(d.kind!=='seo')return null
  const url='https://gshankar.me'+v.path
- return <><div className="card" style={{background:'#f7fafc',color:'#12233c'}}><span>{url}</span><h2 style={{color:'#1939ac'}}>{String(v.title)}</h2>{String(v.description)}</div><details><summary>Social & structured preview</summary><pre>{JSON.stringify({'@context':'https://schema.org','@type':String(v.path).startsWith('/articles')?'TechArticle':'WebPage',url,name:v.socialTitle||v.title,description:v.socialDescription||v.description,image:v.image||'Generated OG image'},null,2)}</pre></details></>
+ return <><div className="card" style={{background:'#f7fafc',color:'#12233c'}}><span>{url}</span><h2 style={{color:'#1939ac'}}>{String(v.title)}</h2>{String(v.description)}</div><details><summary>Social & structured preview</summary><pre tabIndex={0}>{JSON.stringify({'@context':'https://schema.org','@type':String(v.path).startsWith('/articles')?'TechArticle':'WebPage',url,name:v.socialTitle||v.title,description:v.socialDescription||v.description,image:v.image||'Generated OG image'},null,2)}</pre></details></>
 }
 export function Health({view}:{view:View}){
  return <section className="card"><h1>Content health</h1><p>Working records · check assets, dates and relationships before approval.</p>

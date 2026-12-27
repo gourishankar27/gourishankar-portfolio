@@ -1,3 +1,70 @@
-import type { SkillCategory } from "@/types/skills"
-import snapshot from "@/snapshot/skillCategories.json"
-export const skillCategories = snapshot as SkillCategory[]
+import type { SkillCategory } from "@/types/skills";
+
+export const skillCategories: SkillCategory[] = [
+  {
+    id: "generative-ai-llm-engineering",
+    name: "Generative AI & LLM Engineering",
+    description: "Local inference, source-grounded retrieval, reviewed tool use, and evaluation in ADA and OwnerPilot.",
+    groups: ["ai"],
+    skills: ["Ollama", "Qwen", "Self-Hosted LLMs", "Retrieval-Augmented Generation", "AI Agents", "Tool Calling", "BM25", "Embeddings", "Vector Search", "pgvector", "Hybrid Retrieval", "Reranking", "Tesseract OCR", "Structured Output", "LLM Evaluation", "Context & Token Budgets"],
+  },
+  {
+    id: "robotics-autonomous-systems",
+    name: "Robotics & Autonomous Systems",
+    description: "ROS 2 planning, control, navigation, and hardware interfaces; SLAM integration remains experimental.",
+    groups: ["robotics"],
+    skills: ["ROS 2 Jazzy", "TF2", "DDS", "QoS", "rosbag", "MoveIt 2", "OMPL", "ros2_control", "SLAM", "Path Planning", "Autonomous Navigation", "Trajectory Generation", "Forward & Inverse Kinematics", "PID Control", "Raspberry Pi"],
+    familiarity: ["Jacobians"],
+  },
+  {
+    id: "perception-state-estimation",
+    name: "Perception & State Estimation",
+    description: "RGB-D geometry, uncertainty, and event-based attitude estimation in research and simulation.",
+    groups: ["ai", "robotics"],
+    skills: ["OpenCV", "RGB-D Perception", "Point Clouds", "LiDAR", "IMU", "Sensor Fusion", "Extended Kalman Filtering", "Event-Based Vision", "Centroid Correction", "Astrometry", "Wahba Attitude Estimation", "Measurement Uncertainty"],
+    familiarity: ["PCL", "Open3D"],
+  },
+  {
+    id: "machine-learning-deep-learning",
+    name: "Machine Learning & Deep Learning",
+    description: "Vision, temporal learning, forecasting, and model evaluation across project-scale experiments.",
+    groups: ["ai", "robotics"],
+    skills: ["PyTorch", "TensorFlow", "Scikit-learn", "CNNs", "Transformers", "Robot Learning", "CUDA", "YOLO", "BERT", "Temporal Fusion Transformer", "LSTM", "Model Evaluation"],
+    familiarity: ["Reinforcement Learning", "TensorRT"],
+  },
+  {
+    id: "backend-software-engineering",
+    name: "Backend & Software Engineering",
+    description: "Professional backend/SDK experience and the persistence, workers, and APIs behind independent AI applications.",
+    groups: ["software", "ai"],
+    skills: ["C", "C++", "Python", "FastAPI", "REST APIs", "SQL", "PostgreSQL", "SQLAlchemy", "Alembic", "Celery", "Redis", "Qt", "Django", "MySQL", "MongoDB", "SDK Development", "Distributed Systems", "Concurrency", "Multithreading"],
+  },
+  {
+    id: "full-stack-application-development",
+    name: "Full-Stack & Application Development",
+    description: "Web and native Android applications with explicit review, authentication, and recovery workflows.",
+    groups: ["software", "ai"],
+    skills: ["TypeScript", "React", "Next.js", "Kotlin", "Android Development", "Jetpack Compose", "Progressive Web Applications", "HTML", "CSS"],
+  },
+  {
+    id: "simulation-differentiable-physics",
+    name: "Simulation & Differentiable Physics",
+    description: "Simulation-based planning, robot learning, and independent differentiable-model experiments.",
+    groups: ["robotics", "research"],
+    skills: ["Gazebo Harmonic", "NVIDIA Isaac Sim", "NVIDIA Warp", "MATLAB", "Simulink", "Differentiable Physics", "System Identification"],
+  },
+  {
+    id: "developer-tools-testing-infrastructure",
+    name: "Developer Tools, Testing & Infrastructure",
+    description: "Reproducible builds, debugging, regression checks, and observable software behavior.",
+    groups: ["software", "research"],
+    skills: ["Linux", "Bash", "Git", "Docker", "CMake", "colcon", "GDB", "CI/CD", "GitHub Actions", "pytest", "Playwright", "Observability", "Debugging", "Profiling"],
+  },
+  {
+    id: "research-data-engineering",
+    name: "Research & Data Engineering",
+    description: "Meaningful experiments, traceable data, and comparisons that retain baselines and failure cases.",
+    groups: ["research"],
+    skills: ["NumPy", "pandas", "Matplotlib", "Data Pipelines", "Data Processing", "Data Cataloging", "Experiment Design", "Benchmarking", "Ablation Studies", "Error Analysis", "Regression Testing", "Data Quality"],
+  },
+];

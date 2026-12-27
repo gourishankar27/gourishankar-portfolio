@@ -1,10 +1,10 @@
 import {CareerLinks} from '@/components/CareerLinks'
 import Link from "next/link";
 import { meta } from "@/lib/meta";
-import { publications } from "@/data/publications";
+import { publications } from "@/approved/publications";
 import { articles } from "@/content/articles";
 import { Heading, Entry, Schema } from "@/components/UI";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { demoFor } from "@/labs/catalog";
 export const metadata = meta(
   "/publications",

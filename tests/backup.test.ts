@@ -1,0 +1,29 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {Store} from '../studio/db'
+import {backup,verify,recover,encrypted,decrypt} from '../studio/backup'
+import {hash} from '../studio/paths'
+import {emit} from '../studio/project'
+import {scan,markers} from '../studio/release'
+test('Checksummed SQLite backup, encrypted copy, restore to empty storage and output parity',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'gs-restore-')),db=new Store(dir);db.initialize('')
+ const d=db.get('home:home')
+ db.save([{...d,base:1,data:{...d.data,intro:'GS_PRIVATE_CANARY'}}])
+ const before=emit(db,join(dir,'export'))
+ assert(scan(join(dir,'export'),markers(db.all()))>=88)
+ writeFileSync(join(dir,'export/public/leak.txt'),'GS_PRIVATE_CANARY')
+ assert.throws(()=>scan(join(dir,'export'),markers(db.all())))
+ const b=backup(db),folder=join(dir,'backups',b.id)
+ assert.equal(verify(db,b.id).records,db.check())
+ const x=recover(db,folder)
+ assert.deepEqual(x.changed,[]);assert.equal(x.contentHash,hash(JSON.stringify(before)))
+ const pass='Synthetic exercise only'
+ encrypted(db,b.id,pass)
+ assert.throws(()=>decrypt(db,b.id,'incorrect'))
+ assert.equal(decrypt(db,b.id,pass).contentHash,x.contentHash)
+ writeFileSync(join(folder,'studio.sqlite'),'invalid')
+ assert.throws(()=>verify(db,b.id));assert.equal(db.check(),b.records);db.close()
+})

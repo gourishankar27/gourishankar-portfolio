@@ -2,11 +2,11 @@ import {CareerLinks} from '@/components/CareerLinks'
 import nodesData from '@/snapshot/constellation.json'
 import { meta } from "@/lib/meta";
 import { Heading, Entry, Bullets } from "@/components/UI";
-import { education } from "@/data/education";
+import { education } from "@/approved/education";
 import { SkillsGrid } from "@/components/skills/SkillsGrid";
 import { Constellation } from "@/components/skills/Constellation";
 import { articles } from "@/content/articles";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { demoFor } from "@/labs/catalog";
 import { catalog } from "@/labs/catalog";
 import Link from "next/link";

@@ -36,7 +36,7 @@ function App(){
  const [view,set]=useState<View|null>(),[hash,select]=useState(location.hash),[collapsed,collapse]=useState(false),[q,query]=useState(''),[open,toggle]=useState(false),[message,notify]=useState('')
  const search=useRef<HTMLInputElement>(null)
  async function refresh(){try{set(await api('state'))}catch(e){set(null);notify((e as Error).message)}}
- useEffect(()=>{void refresh();function nav(){select(location.hash);toggle(false);query('');notify('');window.scrollTo(0,0)}
+ useEffect(()=>{queueMicrotask(refresh);function nav(){select(location.hash);toggle(false);query('');notify('');window.scrollTo(0,0)}
  function keys(e:KeyboardEvent){if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();search.current?.focus()}if(e.key==='Escape'){query('');toggle(false)}}
  addEventListener('hashchange',nav);addEventListener('keydown',keys);return()=>{removeEventListener('hashchange',nav);removeEventListener('keydown',keys)}},[])
  if(view===undefined)return <p>Opening Studio…</p>

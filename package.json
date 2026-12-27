@@ -15,7 +15,19 @@
     "figures": "tsx scripts/figures.ts",
     "articles": "tsx scripts/articles.tsx",
     "postbuild": "node scripts/check-output.mjs",
-    "test:http": "node scripts/validate-portfolio.mjs --base-url http://127.0.0.1:3201 && node scripts/validate-profile.mjs --base-url http://127.0.0.1:3201"
+    "test:http": "node scripts/validate-portfolio.mjs --base-url http://127.0.0.1:3201 && node scripts/validate-profile.mjs --base-url http://127.0.0.1:3201",
+    "studio": "node --import tsx studio/cli.ts both",
+    "studio:studio": "node --import tsx studio/cli.ts studio",
+    "studio:preview": "node --import tsx studio/cli.ts preview",
+    "studio:stop": "node --import tsx studio/cli.ts stop",
+    "studio:dry-run": "node --import tsx studio/cli.ts dry-run",
+    "studio:reconcile": "node --import tsx studio/cli.ts reconcile",
+    "studio:validate": "node --import tsx studio/cli.ts validate",
+    "studio:backup": "node --import tsx studio/cli.ts backup",
+    "studio:verify": "node --import tsx studio/cli.ts verify",
+    "studio:recover": "node --import tsx studio/cli.ts recover",
+    "studio:prepare": "node --import tsx studio/cli.ts prepare",
+    "studio:diff": "node --import tsx studio/cli.ts diff"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

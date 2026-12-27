@@ -5,7 +5,7 @@ import {
   getAllProjects,
   getProjectById,
   getRelatedProjects,
-} from "@/lib/projects";
+} from "@/approved/related";
 import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";

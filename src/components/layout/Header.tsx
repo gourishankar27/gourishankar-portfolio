@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Orbit, Lens } from "../Art";
 import { routes } from "@/lib/meta";
-import { resumes } from "@/data/resumes";
+import { resumes } from "@/approved/resumes";
 import { lookup, type Answer } from "@/lib/search";
 import records from "@/data/answers.json";
 

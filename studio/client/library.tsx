@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Studio serves pre-sized private thumbnails. */
 import {useState} from 'react'
 import {type View,size} from './api'
 import {label} from '../model'

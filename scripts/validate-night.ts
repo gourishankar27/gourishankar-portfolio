@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { getAllProjects } from "../src/lib/projects";
+import { getAllProjects } from "../src/approved/related";
 import { validateLabs } from "../src/labs/validate";
 import { demoFor } from "../src/labs/catalog";
 import { initial, renderModel } from "../src/labs/models";
-import { resumes } from "../src/data/resumes";
+import { resumes } from "../src/approved/resumes";
 import answers from "../src/data/answers.json";
 import { articles } from "../src/content/articles";
 import { routes } from "../src/lib/meta";
-import { experiences } from "../src/data/experience";
+import { experiences } from "../src/approved/experience";
 import { evidence } from "../src/content/Evidence";
 import {config,verify} from '../src/labs/configuration'
 import { challenges } from "../src/labs/challenges";

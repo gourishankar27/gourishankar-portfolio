@@ -14,6 +14,7 @@ function load(file, supplied) {
   if (!supplied && modules.has(file)) return modules.get(file);
   const value = { exports: {} };
   const source = supplied ?? readFileSync(file, "utf8");
+  if(file.endsWith('.json'))return {default:JSON.parse(source)}
   const code = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,

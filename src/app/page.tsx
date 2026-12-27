@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Sky } from "@/components/Art";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { featured } from "@/labs/catalog";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { siteConfig } from "@/lib/seo";
 import home from '@/snapshot/home.json'
 export default function Home() {

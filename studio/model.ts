@@ -48,6 +48,8 @@ export function clean(item:Item){
  else if(v&&typeof v==='object')Object.entries(v).forEach(([key,x])=>inspect(x,key))
  }
  inspect(data)
+ if(kind==='media'&&['csv','json'].includes(String(data.format))&&data.category!=='Raw dataset')throw Error('Raw data must stay private')
+ if(kind==='measurement'&&data.source&&!/^(?:\/(?!\/)|https:\/\/)/.test(String(data.source)))throw Error('Use an HTTPS document or internal source')
  if(kind==='knowledge'&&!/^\/(?!\/)[\w/.?#=&-]+$/.test(String(data.source)))throw Error('Use an internal citation')
  if(kind==='navigation'&&(data.items as {href:string}[]).map(x=>x.href).sort().join()!='/,/about,/achievements,/education-skills,/experience,/projects,/publications')throw Error('Keep the seven primary page destinations')
  if(['experience','education','achievement','measurement'].includes(kind)){

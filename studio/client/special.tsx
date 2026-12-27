@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
 import {useState} from 'react'
 import {api,size,type View} from './api'
 import {type Fields,type Kind,type Doc,label,classes,charts} from '../model'
@@ -40,7 +41,7 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  omit.push('body')
  }
  if(kind==='dataset'&&columns.length){options.x=columns;options.y=columns}
- if(kind==='project'){Object.assign(fields,{art:v.art||'',related:v.related||[]})}
+ if(kind==='project'){Object.assign(fields,{art:v.art||'',related:v.related||[],links:v.links||[],media:v.media||[],metrics:v.metrics||[],tags:v.tags||[],highlights:v.highlights||[]})}
  if(kind==='theme')options.font=['Man','Arial','system-ui']
  if(kind==='measurement')options.classification=[...classes]
  if(kind==='dataset'){options.chart=[...charts];options.missing=['Reject','Skip'];options.asset=docs('media').filter(d=>d.data.category==='Raw dataset').map(d=>d.id)}
@@ -48,6 +49,7 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  if(kind==='home'){omit.push('featured');options.photo=docs('media').filter(x=>['jpg','jpeg','webp','png'].includes(String(x.data.format))).map(x=>String(x.data.path))}
  if(kind==='resume'){options.asset=docs('media').filter(x=>x.data.format==='pdf').map(x=>x.id)}
  if(kind==='media')omit.push('category')
+ if(kind==='node')Object.assign(fields,{articles:v.articles||[],category:v.category||''})
  if(kind==='seo'&&!d)omit.splice(omit.indexOf('path'),1)
  const url='/api/media/'+(kind==='resume'?v.asset:d?.id)
  return <>

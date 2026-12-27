@@ -4,7 +4,7 @@ import Link from "next/link";
 import { siteConfig, absoluteUrl } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Heading, Schema, Chips } from "@/components/UI";
-import { resumes, getResume, resumeSelectionHref } from "@/data/resumes";
+import { resumes, getResume, resumeSelectionHref } from "@/approved/resumes";
 import { demoFor } from "@/labs/catalog";
 export const metadata = meta(
   "/about",

@@ -28,8 +28,9 @@ export function seed(destination?:string,privateFolder=process.env.STUDIO_DRAFTS
  add('evidence',id,read('evidence')[m])
  }
  add('measurement','flange-error',{name:'Maximum terminal flange error',project:arm,value:0.817,unit:'mm',definition:'Maximum terminal flange position error over successful simulated executions',conditions:'11 designated reachable goals with measured joint feedback',sampleSize:11,dataset:'Controlled Phase 3 execution suite',environment:'Gazebo Harmonic · simulated Panda',source:'/projects/'+arm+'#execution',section:'Motion planning and trajectory execution',revision:'b78b33b',date:'',limitations:'Simulation only. No physical accuracy, arbitrary targets or object stopping claim.',classification:'Recorded simulation',verified:true,distribution:true})
+ for(const p of read('projects'))add('seo',p.id,{path:'/projects/'+p.id,title:p.title,description:p.summary,index:true,sitemap:true,image:'',socialTitle:'',socialDescription:''})
  for(const data of read('seo'))add('seo',data.path.slice(1)||'home',data)
- for(const f of files('public')){
+ for(const f of files('public')) {
  const path='/'+f,b=readFileSync(child('public',f)),digest=destination?store(destination,b):hash(b)
  add('media',identity(path),{name:basename(f),path,hash:digest,webHash:digest,bytes:b.length,webBytes:b.length,category:f.split('/')[0],format:extname(f).slice(1),alt:'',caption:'',distribution:true})
  }

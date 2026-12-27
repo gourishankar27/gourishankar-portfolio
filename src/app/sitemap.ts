@@ -1,6 +1,6 @@
 import pages from '@/snapshot/seo.json'
 import type { MetadataRoute } from "next";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { absoluteUrl } from "@/lib/seo";
 import { routes } from "@/lib/meta";
 import { articles } from "@/content/articles";
