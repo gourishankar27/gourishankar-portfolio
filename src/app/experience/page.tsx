@@ -1,5 +1,6 @@
+import { CareerLinks } from "@/components/CareerLinks";
 import { meta } from "@/lib/meta";
-import { experiences } from "@/data/experience";
+import { experiences } from "@/approved/experience";
 import { Heading, Entry, Bullets, Chips } from "@/components/UI";
 import Link from "next/link";
 export const metadata = meta(
@@ -57,6 +58,7 @@ export default function Experience() {
               Related work in telemetry →
             </Link>
           )}
+          <CareerLinks entry={e} />
         </Entry>
       ))}
     </div>

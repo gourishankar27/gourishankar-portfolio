@@ -3,8 +3,9 @@ import Image from "next/image";
 import { Sky } from "@/components/Art";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { featured } from "@/labs/catalog";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { siteConfig } from "@/lib/seo";
+import home from "@/snapshot/home.json";
 export default function Home() {
   return (
     <>
@@ -12,40 +13,36 @@ export default function Home() {
         <Sky />
         <div className="photo">
           <Image
-            src="/images/avatar.jpg"
+            src={home.photo}
             width={1444}
             height={1383}
             sizes="(max-width:760px) 100vw, 60vw"
-            alt="Gourishankar Bansode in front of red sandstone cliffs"
+            alt={home.alt}
             preload
           />
         </div>
         <div className="wrap intro">
           <p className="cap">{siteConfig.role}</p>
           <h1>
-            Gourishankar
-            <br /> Bansode<span>.</span>
+            {siteConfig.name.split(" ")[0]}
+            <br />
+            {" " + siteConfig.name.split(" ").slice(1).join(" ")}
+            <span>.</span>
           </h1>
-          <p className="lede">
-            I build software for robot navigation, spacecraft orientation and AI
-            systems that people can verify.
-          </p>
+          <p className="lede">{home.intro}</p>
           <p className="affil">{siteConfig.affiliation}</p>
           <div className="actions">
-            <Link prefetch={false} className="primary" href="/projects">
-              Explore projects
-            </Link>
-            <Link prefetch={false} className="secondary" href="/experience">
-              Experience
-            </Link>
-            <Link
-              prefetch={false}
-              id="resume-pathways-title"
-              className="textlink"
-              href="/about#resume"
-            >
-              Resumes
-            </Link>
+            {home.actions.map((a, i) => (
+              <Link
+                prefetch={false}
+                className={["primary", "secondary", "textlink"][i]}
+                key={i}
+                id={i === 2 ? "resume-pathways-title" : undefined}
+                href={a.href}
+              >
+                {a.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>

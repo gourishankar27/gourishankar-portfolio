@@ -1,0 +1,11 @@
+{
+  "accent": "#9de5d7",
+  "background": "#09151f",
+  "density": 192,
+  "intensity": 100,
+  "motion": 100,
+  "orbits": true,
+  "branding": true,
+  "spacing": 100,
+  "font": "Man"
+}

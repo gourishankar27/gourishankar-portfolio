@@ -1,18 +1,10 @@
+import { profileCopy } from "./profile-copy";
+import profile from "@/snapshot/profile.json";
 export const siteConfig = {
-  name: "Gourishankar Bansode",
-  role: "Robotics & AI Software Engineer",
-  affiliation: "Research Assistant at Arizona State University",
-  title: "Gourishankar Bansode | Robotics & AI Software Engineer",
-  description:
-    "Robotics and AI Software Engineer with professional C++ and Python experience, specializing in self-hosted LLMs, AI agents, retrieval systems, autonomous navigation, computer vision, state estimation, and reliable software engineering.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://gshankar.me",
-  email: "gourishankar@asu.edu",
-  location: "Tempe, Arizona, United States",
-  socials: {
-    github: "https://github.com/gourishankar27",
-    linkedin: "https://linkedin.com/in/gourishankarb/",
-  },
-} as const;
+  ...profileCopy,
+  ...profile,
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? profile.url,
+};
 
 export function absoluteUrl(path: string): string {
   try {

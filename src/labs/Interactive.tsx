@@ -147,7 +147,12 @@ function Frame({
   };
   const grid = demo.model === "city";
   return (
-    <section className="lab" id="demo" tabIndex={-1} aria-label={demo.lab}>
+    <section
+      className="lab"
+      id="demo"
+      tabIndex={-1}
+      aria-label={demo.access || demo.lab}
+    >
       <Mode session={session} />
       <div className="viewer">
         <div
@@ -819,7 +824,7 @@ const components = {
 export default function Interactive({ demo }: Props) {
   const Lab = components[demo.model];
   return (
-    <Sessions>
+    <Sessions project={demo.project} preset={demo.preset}>
       <Lab demo={demo} />
     </Sessions>
   );

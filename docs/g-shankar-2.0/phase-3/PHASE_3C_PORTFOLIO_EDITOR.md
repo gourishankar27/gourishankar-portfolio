@@ -1,0 +1,9 @@
+# 3C • Portfolio editor
+
+[Homepage](http://localhost:3300/#home) offers three ordered project slots. Selecting an existing entry swaps positions. Choose an uploaded image, provide descriptive alt text, and adjust separate desktop and mobile position and scale. Project eligibility and the three front-page slots are independent. [Profile](http://localhost:3300/#profile) manages the public identity, introduction to the biography, current role and contact links. Longer historical narratives and schema details such as fixed ASU organizational context still live in reviewed page templates.
+
+[Visual design](http://localhost:3300/#theme) provides Night Sky, Nebula and Still. Colors, fonts, spacing, density, sparkle intensity and branding controls are bounded. Review the text contrast warning. Light mode and actual photo backgrounds need human review. Use History to restore a saved preset. There is no custom CSS or script input.
+
+Career records accept positions, dates, project IDs and supporting links. Use unique order numbers for a deliberate order. The category editor controls the existing skill lists. [Constellation](http://localhost:3300/#node) adds aliases and explicit links. Up to twelve map positions use the reviewed layout. Larger collections use the list. Check orphan warnings and choose projects explicitly where technology labels are ambiguous.
+
+[Resumes](http://localhost:3300/#resume) keeps separate AI and robotics records. Open a slot, upload a PDF, select the draft version, inspect its bytes and confirm the change. Approve the file in Media, then approve the slot. Release preparation writes only the selected version at that slot's existing URL. Older uploaded slot versions remain in private storage. The two already public older filenames and redirects remain compatible. Restore a slot through History. Review independent documents manually after evidence updates.

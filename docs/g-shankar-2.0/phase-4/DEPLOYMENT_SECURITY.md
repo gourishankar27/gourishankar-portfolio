@@ -1,0 +1,11 @@
+# Deployment security
+
+Studio listens on loopback. Publisher actions require the Phase 3 owner session, allowed Origin, JSON and custom request header. The preview cannot dispatch admin commands. Keep the local key, browser profile, hosting profile and all control receipts private. Browser sessions are scoped by local browser rules. Do not run untrusted software on the same account or forward local ports. No global Windows policy changes are necessary.
+
+- Validate browser payloads with strict Zod schemas. Project selection is server-side. The adapter launches pinned Node and CLI entry points without a shell or inherited hosting environment. No arbitrary URL is fetched on user request. Reject provider-linked working folders, linked children, absolute paths, parent escapes, missing authorization and changed package bytes.
+- Store sanitized status messages. Provider standard error is discarded. Keep all build output, unredacted machine diagnostics, backups and screenshots outside Git. Browser tests use disposable records and a synthetic draft marker. Never send private logs or full CLI responses to others.
+- The noindex tag is a crawler request. Actual access protection must deny anonymous HTML, direct files, JavaScript, APIs and PDFs. The verifier rejects HTTP 200 login pages and requires an actual release ID, content, asset hashes and redirects. The local challenge is a rehearsal only.
+- Integrity hashes do not defend against a compromised local administrator. Marker scans cannot establish copyright or catch every personal detail inside a binary. Manually inspect PDFs, images, metadata, permissions and evidence before signoff. The sanitized tree includes public application source. A provider will receive that source and can rebuild it.
+- If access fails, stop the operation, check remote history, disable the local grant and reauthenticate in its dedicated profile. If a credential may have leaked, revoke it at the issuer. If data may be exposed, use the [withdrawal procedure](ROLLBACK_GUIDE.md).
+
+Tests exercised owner denial, origin and header checks, strict destination fixtures, account mismatch, secret redaction, interrupted workers, stale approvals, hidden provider links and marker contamination. Real account authentication, entitlement and protection remain pending.

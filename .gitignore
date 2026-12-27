@@ -43,3 +43,10 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /src/content/*.tmp
+
+*.sqlite*
+*.db
+*.backup
+owner.key
+*.gsbak
+runtime-*.json

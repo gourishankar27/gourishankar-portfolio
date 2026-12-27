@@ -9,7 +9,16 @@ type Entry = {
   experience: string;
   url: string;
 };
-export type NodeData = { label: string; projects: Entry[] };
+export type NodeData = {
+  label: string;
+  projects: Entry[];
+  aliases?: string[];
+  related?: string[];
+  key?: string;
+  experience?: string[];
+  articles?: string[];
+  category?: string;
+};
 const points = [
   [43, 44],
   [17, 13],
@@ -35,22 +44,25 @@ export function Constellation({
   const [query, search] = useState(""),
     [group, filter] = useState("All"),
     [chosen, select] = useState("ROS 2"),
-    [list, toggle] = useState(false);
+    [forced, toggle] = useState(false);
+  const list = forced || nodes.length > points.length;
   const matches = nodes.filter(
     (n) =>
-      normalize(n.label).includes(normalize(query)) &&
-      n.projects.some((p) => group === "All" || p.group === group),
+      [n.label, ...(n.aliases ?? [])].some((k) =>
+        normalize(k).includes(normalize(query)),
+      ) && n.projects.some((p) => group === "All" || p.group === group),
   );
   const selected = matches.find((n) => n.label === chosen) ?? matches[0];
   const links = selected
     ? nodes.filter(
         (n) =>
           n !== selected &&
-          n.projects.some(
-            (p) =>
-              (group === "All" || group === p.group) &&
-              selected.projects.some((t) => t.id === p.id),
-          ),
+          (selected.related?.includes(n.key || n.label) ||
+            n.projects.some(
+              (p) =>
+                (group === "All" || group === p.group) &&
+                selected.projects.some((t) => t.id === p.id),
+            )),
       )
     : [];
   const active = matches.indexOf(selected);
@@ -151,6 +163,12 @@ export function Constellation({
           <section aria-live="polite" className="starResult">
             <p className="cap">Project connections</p>
             <h3>{selected.label}</h3>
+            {selected.category && <p>{selected.category}</p>}
+            {selected.experience?.map((x) => (
+              <Link key={x} href={"/experience#" + x}>
+                Related experience · {x.replaceAll("-", " ")} →{" "}
+              </Link>
+            ))}
             {selected.projects
               .filter((p) => group === "All" || p.group === group)
               .map((p) => (
@@ -170,10 +188,12 @@ export function Constellation({
               <p>Connected · {links.map((x) => x.label).join(", ")}</p>
             )}
             {notes
-              .filter((a) =>
-                a.projects.some((id) =>
-                  selected.projects.some((p) => p.id === id),
-                ),
+              .filter(
+                (a) =>
+                  selected.articles?.includes(a.url.split("/").at(-1)!) ||
+                  a.projects.some((id) =>
+                    selected.projects.some((p) => p.id === id),
+                  ),
               )
               .map((a) => (
                 <Link key={a.url} href={a.url}>

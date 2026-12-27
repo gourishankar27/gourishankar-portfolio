@@ -1,6 +1,6 @@
 import { meta } from "@/lib/meta";
 import { absoluteUrl } from "@/lib/seo";
-import { getAllProjects } from "@/lib/projects";
+import { getAllProjects } from "@/approved/related";
 import { demoFor } from "@/labs/catalog";
 import { ProjectExplorer } from "@/components/projects/ProjectExplorer";
 import { Heading, Schema } from "@/components/UI";

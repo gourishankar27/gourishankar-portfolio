@@ -1,0 +1,12 @@
+[
+  {
+    "id": "descriptive-qa-ieee-pune-2021",
+    "title": "A Transfer Learning Approach for Descriptive Question Answering System",
+    "authors": "Gourishankar Bansode et al.",
+    "venue": "IEEE Pune Section International Conference",
+    "year": 2021,
+    "type": "conference",
+    "abstract": "A transformer-based descriptive question answering system that leverages a fine-tuned BERT model and a sentence-ranking pipeline for information retrieval over document collections.",
+    "bibtex": "@inproceedings{bansode2021descriptiveQA,\n  title={A Transfer Learning Approach for Descriptive Question Answering System},\n  author={Bansode, Gourishankar and Others},\n  booktitle={IEEE Pune Section International Conference},\n  year={2021}\n}"
+  }
+]

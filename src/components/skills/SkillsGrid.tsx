@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { skillCategories } from "@/data/skills";
+import { skillCategories } from "@/approved/skills";
 import type { SkillGroup } from "@/types/skills";
 import { Chips } from "../UI";
 const filters: { id: "all" | SkillGroup; label: string }[] = [

@@ -5,13 +5,16 @@ import {
   getAllProjects,
   getProjectById,
   getRelatedProjects,
-} from "@/lib/projects";
+} from "@/approved/related";
 import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";
 import { introductions } from "@/labs/questions";
 import { Evidence, Failure } from "@/content/Evidence";
 import { Research } from "@/labs/Research";
+import { extras } from "@/content/extensions";
+import { Chart } from "@/content/Charts";
+import { config } from "@/labs/configuration";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
 import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
@@ -68,11 +71,12 @@ export default async function ProjectPage({ params }: Props) {
       </div>
       <h1>{demo.title}</h1>
       <p className="brief">
-        {demo.pitch} {introductions[demo.model]}{" "}
+        {demo.pitch}{" "}
+        {demo.template ? demo.contribution : introductions[demo.model]}{" "}
         <a className="textlink" href="#results">
           Evidence ↓
         </a>{" "}
-        {demo.model === "sphere" && (
+        {!demo.template && demo.model === "sphere" && (
           <a className="textlink" href="#research-story">
             Seven research chapters ↓
           </a>
@@ -80,6 +84,18 @@ export default async function ProjectPage({ params }: Props) {
       </p>
       <Chips list={demo.skills} />
       <Lab demo={demo} />
+      {config(id)?.documentation && (
+        <a className="textlink" href={config(id).documentation}>
+          Experiment notes →
+        </a>
+      )}
+      {extras.presets
+        .filter((x) => x.project === id)
+        .map((x) => (
+          <a key={x.id} className="textlink" href={"?exp=" + x.token + "#demo"}>
+            {x.name} →{" "}
+          </a>
+        ))}
       <p className="limit">
         <strong>Educational simulation. </strong>
         {demo.limit}
@@ -92,7 +108,13 @@ export default async function ProjectPage({ params }: Props) {
         <section>
           <h2>Project results</h2>
           <p>{demo.result}</p>
-          <Evidence model={demo.model} />
+          {demo.customEvidence ? (
+            <p>
+              {demo.customEvidence.kind} · {demo.customEvidence.label}
+            </p>
+          ) : (
+            <Evidence model={demo.model} />
+          )}
           <a href="#results" className="textlink">
             See the evidence ↓
           </a>
@@ -129,7 +151,34 @@ export default async function ProjectPage({ params }: Props) {
           Full case study ↓
         </a>
       </div>
-      {demo.model === "sphere" && <Research />}
+      {!demo.template && demo.model === "sphere" && <Research />}
+      <div id="measurements">
+        {extras.measurements
+          .filter((m) => m.project === id)
+          .map((m) => (
+            <details className="record" key={m.id}>
+              <summary>
+                {m.name} · {m.value} {m.unit}
+              </summary>
+              <p>
+                {m.classification} · {m.definition}
+              </p>
+              <p>
+                {m.conditions}. {m.limitations}
+              </p>
+              <a className="textlink" href={m.source}>
+                Source and conditions →
+              </a>
+            </details>
+          ))}
+      </div>
+      <div id="datasets">
+        {extras.datasets
+          .filter((t) => t.project === id)
+          .map((t) => (
+            <Chart key={t.id} data={t} />
+          ))}
+      </div>
       <div className="case">
         <StoryRail
           model={demo.model}
@@ -172,7 +221,7 @@ export default async function ProjectPage({ params }: Props) {
         </article>
       </div>
       <ProjectMediaGallery media={p.media} />
-      <Failure model={demo.model} />
+      {!demo.template && <Failure model={demo.model} />}
       <div className="links">
         <Link className="textlink" href="/journal">
           Engineering Journal →

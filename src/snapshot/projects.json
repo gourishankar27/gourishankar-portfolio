@@ -1,0 +1,1757 @@
+[
+  {
+    "id": "event-based-star-tracking",
+    "title": "Event-Based Star Tracking for Spacecraft Attitude Estimation",
+    "year": 2026,
+    "category": "Space Autonomy",
+    "featured": true,
+    "order": 0,
+    "summary": "A Speed-Aware EBS-EKF research prototype for event-camera star tracking that improves low-light spacecraft attitude estimation by making centroid correction depend on both brightness and image-plane speed.",
+    "role": "Research Assistant / Star-Tracking Research Lead",
+    "tags": [
+      "Event-Based Vision",
+      "Space Autonomy",
+      "State Estimation",
+      "Star Tracking",
+      "EBS-EKF",
+      "Astrometry",
+      "Low-SWaP",
+      "Attitude Estimation"
+    ],
+    "tech": [
+      "Python",
+      "Event-Based Cameras",
+      "Extended Kalman Filtering",
+      "Weighted Wahba Solver",
+      "Blind Astrometry",
+      "Synthetic Data Generation",
+      "Low-Light Sensor Modeling",
+      "Performance Evaluation"
+    ],
+    "highlights": [
+      "Extended EBS-EKF from brightness-only centroid correction to a speed-aware measurement model that shifts positive-event centroids along the image-plane motion direction.",
+      "Integrated adaptive measurement covariance so fast-moving stars and weak centroid clusters contribute less aggressively to the weighted attitude update.",
+      "Built on an event-tracking prototype with event batching, centroid extraction, blind astrometry initialization, and batchwise weighted Wahba attitude estimation.",
+      "Validated the end-to-end module on a 3.0 s representative track with 372 event batches, about 8.7M events, and 38.3 average centroids per batch without adding measurable runtime cost."
+    ],
+    "coverImage": "/projects/event-based-star-tracking/cover.png",
+    "coverAlt": "Speed-aware event-based star tracking project cover",
+    "links": [
+      {
+        "type": "paper",
+        "label": "Final report",
+        "href": "/projects/event-based-star-tracking/final-report.pdf"
+      },
+      {
+        "type": "slides",
+        "label": "Presentation slides",
+        "href": "/projects/event-based-star-tracking/presentation-slides.pdf"
+      },
+      {
+        "type": "website",
+        "label": "Contact for research details",
+        "href": "/about#contact"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Event volume",
+        "value": "8.7M",
+        "context": "Events processed in a 3.0 s representative track"
+      },
+      {
+        "label": "Evaluation batches",
+        "value": "372",
+        "context": "Paired baseline vs speed-aware run"
+      },
+      {
+        "label": "Centroid density",
+        "value": "38.3",
+        "context": "Average centroids per batch"
+      },
+      {
+        "label": "Mean latency",
+        "value": "8.17 ms",
+        "context": "Speed-aware prototype vs 8.47 ms baseline"
+      },
+      {
+        "label": "Max latency",
+        "value": "118.39 ms",
+        "context": "Speed-aware prototype vs 124.49 ms baseline"
+      },
+      {
+        "label": "Budget overruns",
+        "value": "49",
+        "context": "One fewer than the magnitude-only baseline on the same track"
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/cover.png",
+        "alt": "Speed-aware EBS-EKF cover image",
+        "caption": "Project cover summarizing the event-camera star-tracking pipeline, speed-aware centroid correction, adaptive covariance, and preliminary runtime metrics."
+      },
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/approach-overview.png",
+        "alt": "Prototype evolution and speed-aware EBS-EKF pipeline",
+        "caption": "Approach overview: the baseline performs event batching, centroid extraction, blind astrometry, and weighted Wahba attitude updates; the extension estimates image-plane speed, applies speed-aware correction, and moves toward asynchronous 3D EBS-EKF."
+      },
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/measurement-model.png",
+        "alt": "Conceptual speed-aware centroid correction and uncertainty surfaces",
+        "caption": "Measurement-model motivation: EBS-EKF corrects centroid bias with brightness, while this project adds image-plane speed and adaptive uncertainty for fast-moving or weak centroid observations."
+      },
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/method-details.png",
+        "alt": "Speed-aware correction equations, adaptive uncertainty, and weighted Wahba update",
+        "caption": "Method details: corrected centroids are shifted along normalized image-plane velocity, covariance increases with speed and weak centroid support, and weighted Wahba fuses measurements batch-by-batch."
+      },
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/baseline-results.png",
+        "alt": "Magnitude-only baseline attitude tracking report",
+        "caption": "Baseline run on the representative track: 3.0 s sequence, 372 batches, about 8.7M events, 38.3 average centroids per batch, 8.47 ms mean latency, 124.49 ms max latency, and 50 budget overruns."
+      },
+      {
+        "type": "image",
+        "src": "/projects/event-based-star-tracking/speed-aware-results.png",
+        "alt": "Speed-aware prototype attitude tracking report",
+        "caption": "Speed-aware run on the same track: RA, Dec, and roll estimates visibly change while mean latency drops to 8.17 ms, max latency drops to 118.39 ms, and budget overruns drop to 49."
+      }
+    ],
+    "sections": [
+      {
+        "id": "problem",
+        "title": "Problem and research gap",
+        "paragraphs": [
+          "Star trackers estimate spacecraft attitude from observed star positions, which is critical for communication, Earth observation, and scientific pointing. Conventional APS star trackers are limited by exposure time and frame processing cadence, making rapid motion and high-frequency pointing harder to support.",
+          "Event-based cameras are attractive because they output sparse asynchronous brightness-change events at microsecond-scale temporal resolution. For sparse star fields, most pixels remain inactive, so the sensor can offer lower latency, lower data volume, reduced motion blur, and potentially lower power consumption.",
+          "The main challenge is measurement quality under low light. Existing EBS-EKF work uses a low-light event model, a magnitude-dependent centroid correction, and a 3D EKF. The remaining gap is that the centroid offset is treated as a fixed function of brightness, even though the offset should theoretically vary with image-plane star speed."
+        ]
+      },
+      {
+        "id": "approach",
+        "title": "System overview",
+        "paragraphs": [
+          "I kept the measurement-driven philosophy of EBS-EKF instead of replacing the tracker. The implemented prototype starts from a practical event-tracking baseline: accumulate event batches, extract star centroids, initialize the field with blind astrometry, and estimate attitude batch-by-batch through a weighted Wahba solve.",
+          "The speed-aware extension is inserted between centroid extraction and attitude update. For each tracked star, the prototype estimates image-plane velocity from consecutive batches, uses centroid event count as a brightness proxy, applies a speed-aware centroid correction, and computes adaptive measurement covariance before the attitude update."
+        ]
+      },
+      {
+        "id": "measurement-model",
+        "title": "Speed-aware measurement model",
+        "paragraphs": [
+          "The measured centroid is treated as a biased observation rather than as a perfect star location. The correction shifts the centroid along normalized image-plane velocity using an offset function conditioned on brightness proxy and speed. In the prototype, centroid support count stands in for catalog magnitude while the full target method would use apparent magnitude and calibrated event-camera parameters.",
+          "The uncertainty model is adaptive: covariance increases when motion is fast or centroid support is weak. The intuition is that fast-moving stars and dimmer or weaker clusters should influence the attitude estimate less strongly than stable, well-supported measurements."
+        ],
+        "bullets": [
+          "Corrected centroid: measured centroid plus a motion-direction offset driven by brightness proxy and image-plane speed.",
+          "Adaptive covariance: fast motion and weak centroid support increase measurement uncertainty.",
+          "Weighted fusion: inverse-variance weights feed the weighted Wahba attitude update in the current prototype."
+        ]
+      },
+      {
+        "id": "evaluation",
+        "title": "Evaluation setup",
+        "paragraphs": [
+          "The project uses a staged evaluation plan. Synthetic trade-space scenarios generate controlled star-motion data for speed and brightness sweeps, helping calibrate the correction and debug failure modes before large real-data runs.",
+          "The real-data stage is designed around released EBS-EKF real-night-sky data, Earth-rotation-based validation, and public variable-speed slew observations. The current results are an initial ablation, not a final accuracy benchmark."
+        ],
+        "bullets": [
+          "Comparisons: current baseline, magnitude-only correction, and speed-aware prototype.",
+          "Current metrics: RA/Dec/roll attitude behavior, mean and max latency, budget overruns, and centroids per batch.",
+          "Target metrics: across/about attitude error when trusted reference solutions are available."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Preliminary results",
+        "paragraphs": [
+          "On one representative 3.0 s track, both the baseline and speed-aware prototype processed 372 batches and approximately 8.7M events with the same average centroid count of 38.3 centroids per batch. This keeps the comparison focused on the measurement-model change rather than a different detection count.",
+          "The speed-aware prototype changed the estimated RA, Dec, and roll trajectories, showing that the new measurement layer is active end-to-end. Runtime stayed essentially the same: mean latency decreased from 8.47 ms to 8.17 ms, max latency decreased from 124.49 ms to 118.39 ms, and budget overruns decreased from 50 to 49.",
+          "These results support the engineering viability of the module, but they are intentionally framed as preliminary. A single track demonstrates integration and runtime feasibility; it does not yet prove consistent accuracy gains across regimes."
+        ]
+      },
+      {
+        "id": "engineering",
+        "title": "Engineering contribution",
+        "bullets": [
+          "Implemented a measurement-model upgrade that can be tested inside the existing event_explorer-style pipeline without first rebuilding a full asynchronous 3D EKF.",
+          "Preserved astrometry and visualization tooling, making the prototype easier to debug and compare against the magnitude-only baseline.",
+          "Designed the synthetic scenario workflow around speed, brightness, field density, sky location, focal length, detector thresholds, and motion-axis sweeps.",
+          "Kept the algorithmic focus on low-SWaP constraints where measurement-model improvements are valuable because hardware, aperture, and compute budgets are limited."
+        ]
+      },
+      {
+        "id": "next-steps",
+        "title": "Limitations and next steps",
+        "bullets": [
+          "Run the full synthetic trade-space sweep to calibrate the speed-aware correction across speed and brightness regimes.",
+          "Evaluate paired baseline vs speed-aware runs across multiple real night-sky tracks instead of one representative sequence.",
+          "Use Earth-rotation and public variable-speed observations for stronger validation and less reliance on a single reference tracker.",
+          "Integrate the corrected measurements and adaptive covariance into a fuller asynchronous 3D EBS-EKF pipeline for continuous rotation and angular-velocity updates."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ownerpilot-ai-operating-copilot",
+    "title": "OwnerPilot — AI-Powered Business and Procurement Intelligence",
+    "year": 2026,
+    "category": "AI Product Engineering",
+    "featured": true,
+    "order": 1,
+    "summary": "An end-to-end AI application joining SMB operating analytics with reviewed RFQ extraction, hybrid catalog retrieval, and tool-using procurement research. I built durable workflows, source-bound evidence verification, deterministic quote calculations, and human approval controls, then evaluated local-model research on independently frozen fictional procurement cases.",
+    "role": "Full-Stack & Applied AI Engineering",
+    "tags": [
+      "Agentic AI",
+      "Hybrid Retrieval",
+      "OCR",
+      "AI Evaluation",
+      "Self-Hosted AI",
+      "Full-Stack Engineering",
+      "Human Review"
+    ],
+    "tech": [
+      "Next.js",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "pgvector",
+      "Ollama",
+      "Qwen3",
+      "Nomic Embeddings",
+      "BM25",
+      "Tesseract",
+      "Celery",
+      "Redis",
+      "Docker Compose",
+      "Better Auth"
+    ],
+    "highlights": [
+      "Preserved the SMB PWA's cash/margin analysis, forecasting, scenarios, replenishment, and action workflows while adding an authenticated procurement pipeline.",
+      "Implemented OCR/extraction review, versioned catalogs, BM25 + neural retrieval, specification checks, and explicit product decisions with provenance.",
+      "Built bounded native tool research with immutable execution receipts, coverage-aware planning, citation-only backend fact materialization, and separate native/backend attribution.",
+      "Evaluated the preselected hybrid on 60 held-out RFQs: 52 verified completions and all 324 lines source-covered. Coverage-aware native planning completed 56/60; neither reached the 57/60 target.",
+      "Kept quote amounts deterministic and approvals human-controlled; finite-sample evidence checks do not establish production accuracy or authorize ordering, payments, or external delivery."
+    ],
+    "coverImage": "/projects/ownerpilot-ai-operating-copilot/cover-procurement.svg",
+    "coverAlt": "OwnerPilot technical illustration of reviewed documents, hybrid retrieval, verified research, and internal quotes",
+    "links": [
+      {
+        "type": "github",
+        "label": "GitHub source",
+        "href": "https://github.com/gourishankar27/ownerpilot"
+      },
+      {
+        "type": "docs",
+        "label": "Agent architecture",
+        "href": "https://github.com/gourishankar27/ownerpilot/blob/0883e71d33f502ea6d1f9d92c2c36ae6d50903e7/docs/rfq/phase3_2/ARCHITECTURE.md"
+      },
+      {
+        "type": "docs",
+        "label": "Held-out evaluation",
+        "href": "https://github.com/gourishankar27/ownerpilot/blob/0883e71d33f502ea6d1f9d92c2c36ae6d50903e7/docs/rfq/phase3_2/EVALUATION_RESULTS.md"
+      },
+      {
+        "type": "website",
+        "label": "Results & limitations",
+        "href": "#results"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Selected hybrid completion",
+        "value": "52 / 60",
+        "context": "86.7% independently verified held-out RFQs; preselected D/four, qwen3:8b. Target: 57/60, unmet."
+      },
+      {
+        "label": "Coverage-aware native completion",
+        "value": "56 / 60",
+        "context": "93.3%, separate B configuration on the same frozen held-out cases; not the preselected default."
+      },
+      {
+        "label": "Hybrid source-covered lines",
+        "value": "324 / 324",
+        "context": "Required source inspection, not 100% verified research completion or quote readiness."
+      },
+      {
+        "label": "Unsupported accepted facts",
+        "value": "0 observed",
+        "context": "Independent oracle: 5,274 materialized facts across 240 held-out executions; finite fictional corpus."
+      },
+      {
+        "label": "Backend test suite",
+        "value": "473 passed",
+        "context": "Phase 3.2 report also retains one strict expected failure; not an all-green finance claim."
+      },
+      {
+        "label": "Browser scenarios",
+        "value": "21 passed",
+        "context": "Recorded source-project regression run; separate from this portfolio's browser checks."
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/cover-procurement.svg",
+        "alt": "OwnerPilot business and procurement technical cover illustration",
+        "caption": "Technical illustration of the reviewed procurement workflow; no application screen or measured dashboard values are invented."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/architecture-procurement.svg",
+        "alt": "OwnerPilot architecture from uploads and OCR through human review, catalogs, native research, verification, and internal quote approval",
+        "caption": "Current source-based architecture diagram. The model selects bounded tools/references; the backend owns commercial facts, financial calculation, authorization, and publication."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/research-coverage.webp",
+        "alt": "Authentic OwnerPilot research panel separating source inspection, citation verification, and recorded native tool activity",
+        "caption": "Actual Phase 3.2 native two-line demonstration, using fictional sources. Research completion and unresolved quote price are separate states. Cropped for legibility; no business values were changed."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/catalog-review.webp",
+        "alt": "Actual synthetic catalog ingestion and hybrid specification-aware product review in OwnerPilot",
+        "caption": "Authentic catalog workflow using a fictional memory module. Crop excludes account context; product selection remains a reviewed decision."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/phase32-evaluation.svg",
+        "alt": "Chart comparing verified RFQ completion and line source coverage across four Phase 3.2 held-out research configurations",
+        "caption": "Frozen qwen3:8b evaluation: 60 fictional RFQs per variant, 240 executions total. D was selected before held-out evaluation. The 95% completion target was missed despite complete B/D source coverage."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/architecture.svg",
+        "alt": "Historical OwnerPilot SMB operating-copilot architecture",
+        "caption": "Preserved original business architecture: Next.js PWA, FastAPI analytics, PostgreSQL/pgvector, local Ollama, and optional cloud-provider modes. The procurement extension is shown separately above."
+      },
+      {
+        "type": "image",
+        "src": "/projects/ownerpilot-ai-operating-copilot/workflow.svg",
+        "alt": "Original OwnerPilot record-import, investigation, planning, and action workflow diagram",
+        "caption": "Historical SMB workflow diagram. Record ingestion, evidence-backed investigation, forecasting, scenarios, replenishment, and action lifecycle remain part of the product."
+      }
+    ],
+    "sections": [
+      {
+        "id": "problem",
+        "title": "Business problem and motivation",
+        "paragraphs": [
+          "Small-business owners need usable explanations of cash, margin, inventory, and supplier decisions without a dedicated analytics team. Procurement adds another problem: messy RFQs, near-matching products, incomplete commercial facts, and proposals that need human review.",
+          "I built the application, workflow contracts, retrieval/rules integration, agent controller, evidence verification, and evaluation tooling. The project uses existing models, OCR, database, and web frameworks; it does not claim to train a foundation model or replace commercial judgment."
+        ]
+      },
+      {
+        "id": "product-scope",
+        "title": "Original SMB operating copilot",
+        "paragraphs": [
+          "The original PWA remains an owner operating workspace: preview and confirm CSV/Excel records, track sales/purchases/expenses and recurring obligations, inspect cash and margin, investigate evidence-backed recommendations, and move actions through open/watching/snoozed/resolved states.",
+          "Forecast Lab exposes baseline forecasts, assumptions, warnings, and scenarios. Cash-aware replenishment combines stock, sales velocity, supplier costs, expiry, and obligation pressure. The India-first pharmacy showcase uses sanitized fixtures; it is a demonstration domain rather than a verified multi-industry deployment."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "System architecture",
+        "paragraphs": [
+          "A Next.js/TypeScript PWA and Better Auth session layer call a signed same-origin proxy. FastAPI enforces workspace membership, roles, revisions, and source freshness. PostgreSQL stores immutable RFQ/catalog/research/quote history; Redis and Celery provide durable background delivery with retries and explicit publication boundaries.",
+          "The original analytics/AI interfaces coexist with the procurement modules. Local Ollama handles extraction and native tool inference; pgvector stores learned catalog embeddings. Shared contracts keep API and UI state explicit. Docker Compose supports self-hosted operation without implying that a production deployment has been performed."
+        ]
+      },
+      {
+        "id": "self-hosted-ai",
+        "title": "Self-hosted AI infrastructure",
+        "paragraphs": [
+          "The SMB analyst supports local-open, BYO cloud-provider, and hybrid model modes with provider/runtime metadata. The procurement evaluations use actual local Ollama calls and pinned model identity: qwen3:4b was selected for the documented extraction configuration, while the Phase 3.2 research campaign uses qwen3:8b.",
+          "These are different workloads and evaluation runs. Local inference supports data control, but model choice alone does not make extraction reliable, evidence true, or agent planning complete. Explicit source checks and review remain necessary."
+        ]
+      },
+      {
+        "id": "document-pipeline",
+        "title": "RFQ document-processing pipeline",
+        "paragraphs": [
+          "The RFQ workflow accepts PDF, CSV, XLSX, and UTF-8 text, persists processing jobs, parses native content, and invokes Tesseract for scanned pages. Structured line-item extraction runs through schema and source-association checks before a reviewer corrects or approves an immutable RFQ revision.",
+          "PostgreSQL jobs and receipts survive worker delivery; Redis/Celery coordinate execution. A successful parse is not an approved business record. Authentication, workspace isolation, revision checks, and explicit human confirmation remain separate gates."
+        ]
+      },
+      {
+        "id": "extraction",
+        "title": "OCR and structured extraction",
+        "paragraphs": [
+          "Phase 1.1 adds bounded OCR preprocessing, geometry-aware word/row/column associations, selective source routing, and conservative merging. Reliable deterministic values are retained, unresolved regions can reach the local model, and disagreements remain reviewable rather than silently replacing source text.",
+          "Extraction quality remains weak on difficult scans. In the independent v2 synthetic evaluation, scanned manufacturer-part-number exact match was 0/40; the selected hybrid's broader MPN accuracy was 48.75%. Low-resolution identifiers, orientation, and incomplete added rows prevent unattended extraction readiness. These historical extraction results are separate from the later research benchmark, which starts with explicitly approved records."
+        ]
+      },
+      {
+        "id": "catalog",
+        "title": "Hybrid retrieval and catalog intelligence",
+        "paragraphs": [
+          "Catalog imports have preview/confirmation, versioned offers and product variants, and durable neural indexing. Exact manufacturer/part-number matching, genuine BM25, local Nomic embeddings, pgvector exact-cosine search, reciprocal rank fusion, and transparent specification reranking expose why a candidate was returned.",
+          "Retrieval and compatibility are different: a semantically similar item may have the wrong capacity or configuration. Missing specs remain insufficient information; manufacturer conflict and variant ambiguity need explicit review. Plain fusion ranked worse than BM25 on the documented fictional corpus, so the project reports that failure alongside the reranked hybrid. No open-world production relevance guarantee follows from the synthetic benchmark."
+        ]
+      },
+      {
+        "id": "ai-analyst-workflow",
+        "title": "Tool-using procurement agents",
+        "paragraphs": [
+          "Research starts from an approved RFQ, reviewed product resolutions, immutable catalog versions, and user-attested supplier offers. Actual Ollama native tool calls request bounded read-only local information. Durable receipts bind each execution to the captured workspace/revision and expose whether it came from a native model decision or backend scheduling.",
+          "Phase 3.2 adds a closed four-line batch RPC and backend-defined remaining-work tracking. Planning, tool execution, finalization, and one bounded citation correction have distinct budgets. Required source reads come from the backend contract; the model cannot redefine completeness or grant itself more scope."
+        ]
+      },
+      {
+        "id": "evidence",
+        "title": "Evidence and citation verification",
+        "paragraphs": [
+          "Phase 3.1 changes finalization to citation-only selection: the model chooses subject-bound receipt/pointer groups, while the backend materializes exact commercial scalar values. Phase 3.2 carries those bindings through physical parent batch receipts. Ownership, type, RFQ line, product, offer, source version, and fingerprints are independently checked.",
+          "Unknown price or availability remains explicit. A rejected invalid reference cannot become an accepted fact because a summary sounds plausible. Source inspection, required citation verification, published research completion, and quote input readiness are four distinct states; complete inspection can still end in needs-attention when citation finalization fails."
+        ]
+      },
+      {
+        "id": "human-review",
+        "title": "Human-in-the-loop decisions",
+        "paragraphs": [
+          "People correct and approve RFQs, resolve products, attest sources, choose offers, and review quotes. Research does not make those decisions implicitly. Supplier attestations are local human source claims, not independently verified live distributor feeds.",
+          "The UI exposes source coverage, per-line progress, partial/staged/published evidence, remaining unknowns, native/backend execution origins, and durable activity. A complete research run may correctly report a missing price and still need human follow-up before any quote can be ready."
+        ]
+      },
+      {
+        "id": "planning-and-actions",
+        "title": "Internal quote preparation",
+        "paragraphs": [
+          "Financial calculations use deterministic backend Decimal logic and explicit human-selected immutable offers. Pack/MOQ policy, quantity, currency, margin/markup, shipping, discounts, taxes, and validity remain declared inputs. Model-generated amounts never become authoritative financial values.",
+          "Human review creates immutable internal approvals with source snapshots and audit history; later drafts link to prior versions. The implementation does not automatically place orders, send quotes to suppliers/customers, deliver external messages, or perform payments. The retained strict JPY fractional-quantity oracle expected failure remains disclosed."
+        ]
+      },
+      {
+        "id": "engineering-quality",
+        "title": "Reliability and authorization boundaries",
+        "paragraphs": [
+          "Admission, each tool receipt, and publication recheck membership, captured revisions, freshness, and cancellation state. Pending calls, immutable receipts, attempt counters, and single-publication boundaries support worker recovery and repeated delivery without treating a retry as new authority.",
+          "Actual worker SIGKILL and Redis interruption checks are recorded separately from controlled PostgreSQL-outage fixtures. Recovery was safe but could still end incomplete. Coverage display caches can lag committed receipts until recomputation; persisted evidence is authoritative. The 240-second publication deadline does not forcibly cancel all remote computation, and no automatic scope continuation is provided."
+        ]
+      },
+      {
+        "id": "evaluation",
+        "title": "AI evaluation methodology",
+        "paragraphs": [
+          "Phase 3.2 freezes an independently authored fictional corpus of 96 RFQs and 514 lines: 16 development, 20 validation, and 60 held-out cases, with distinct product/source families. Line counts range from one to twelve. Expected facts, unknowns, required reads, tool permissions, and quote readiness are authored independently of production tools and scores.",
+          "D/four was selected before the final held-out run. Four configurations then executed real local qwen3:8b inference on each of the 60 cases, giving 240 held-out executions. An independent standard-library oracle verifies materialized values, exact associations, required coverage, unknowns, and readiness. Initial failures and within-run corrections stay in their original denominators."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Quantitative results",
+        "paragraphs": [
+          "The selected bounded hybrid completed 52/60 RFQs (86.7%) with 324/324 lines source-covered. Coverage-aware native B completed 56/60 (93.3%), native batching A completed 51/60, and frozen Phase 3.1 completed 4/60 on this new corpus. Neither selected D nor best-scoring B met the frozen 57/60 verified-completion target.",
+          "Across all 240 held-out executions, the independent oracle inspected 5,274 materialized facts and 651 tool receipts, detecting zero unsupported/misbound accepted facts and zero unauthorized successful tools. These are finite-sample observations, not universal safety guarantees. The report records 473 backend passes with one retained strict expected failure and 21 passing browser scenarios.",
+          "A separate zero-model deterministic source-report baseline passed 96/96, including 60/60 held-out. That simpler pipeline was more reliable for mandatory source reporting; its result is not evidence of agent planning or optional research utility. Timing interference and later serialized development-only timing trials are separately documented, so this page makes no production latency claim."
+        ]
+      },
+      {
+        "id": "next-steps",
+        "title": "Known limitations and future development",
+        "paragraphs": [
+          "This is a controlled fictional-corpus evaluation using one small local research model. Complete sources do not prevent omitted/misbound references, and all eight hybrid completion failures remain counted. Larger scopes can exceed source/reference/byte budgets; extraction scan failures and realistic no-match evaluation remain unresolved.",
+          "The next milestone should close research-quality and extraction gates with a newly frozen independent evaluation, explicit comparison to the deterministic pipeline, more varied documents/sources, and serialized performance measurements. Live supplier connectors and external commercial actions require separate implementation and review; they are not current capabilities."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vision-guided-diff-physics",
+    "title": "Vision-Guided Robotic Manipulation and Differentiable Physics",
+    "year": 2025,
+    "category": "Robotics",
+    "featured": true,
+    "order": 2,
+    "summary": "A simulation-based robotics project spanning vision-conditioned temporal learning, ROS 2 perception, collision-aware Panda execution, and differentiable contact models. I built and evaluated the integration from RGB-D observations to controlled pushing, including held-out prediction studies, uncertainty gates, and a diagnosed contact-geometry failure with a versioned fixture correction.",
+    "role": "Project Lead / Robotics Research Engineer",
+    "tags": [
+      "Robotics",
+      "Computer Vision",
+      "State Estimation",
+      "Motion Planning",
+      "Differentiable Physics",
+      "Robot Learning",
+      "ROS 2",
+      "System Identification"
+    ],
+    "tech": [
+      "Python",
+      "C++17",
+      "ROS 2 Jazzy",
+      "Gazebo Harmonic",
+      "MoveIt 2",
+      "ros2_control",
+      "TF2",
+      "PyTorch",
+      "NVIDIA Warp",
+      "CUDA",
+      "NVIDIA Isaac Sim",
+      "Franka Panda",
+      "Matplotlib"
+    ],
+    "highlights": [
+      "Preserved the Isaac Sim CNN/Transformer learning pipeline and extended the project through ROS 2 perception, C++ planning/execution, and Gazebo contact experiments during 2026.",
+      "Validated 11/11 expected reachable simulated arm goals with measured joint feedback; maximum terminal flange position error was 0.817 mm in that controlled Phase 3 set.",
+      "Evaluated frozen action-to-release and sliding models on 64 held-out conditions, separating prediction error from controller goal error and simpler-baseline comparisons.",
+      "Reproduced weak lateral contact transfer, diagnosed sliding, and confirmed a versioned two-cylinder correction on eight fresh unseen-seed conditions.",
+      "Retained estimator, online-identification, and lifecycle failures. All manipulation results are simulated; general planar control and live per-object adaptation remain unvalidated."
+    ],
+    "coverImage": "/projects/vision-guided-diff-physics/cover-current.svg",
+    "coverAlt": "Current technical illustration of RGB-D perception, C++ motion authority, sliding models, and contact diagnosis; not a hardware photograph",
+    "links": [
+      {
+        "type": "github",
+        "label": "GitHub source",
+        "href": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation"
+      },
+      {
+        "type": "docs",
+        "label": "Latest contact validation",
+        "href": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE6A1_VALIDATION.md"
+      },
+      {
+        "type": "docs",
+        "label": "Prediction evaluation",
+        "href": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE45_VALIDATION.md"
+      },
+      {
+        "type": "website",
+        "label": "Results",
+        "href": "#results"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Reachable arm goals",
+        "value": "11 / 11",
+        "context": "Phase 3 controlled Gazebo set; excludes deliberate rejection/cancel/reset cases from this denominator."
+      },
+      {
+        "label": "Maximum flange error",
+        "value": "0.817 mm",
+        "context": "Terminal position error across the 11 Phase 3 successes; not object stop error."
+      },
+      {
+        "label": "Release-position RMSE",
+        "value": "0.744 mm",
+        "context": "Phase 4.5 frozen pre-action model; 64 independent held-out conditions."
+      },
+      {
+        "label": "Stop-position RMSE",
+        "value": "2.834 mm",
+        "context": "Same 64 conditions; learned release + globally fitted friction, not adaptive task success."
+      },
+      {
+        "label": "Corrected contact confirmation",
+        "value": "8 / 8",
+        "context": "Phase 6A.1 fresh unseen seeds; two mirrored fixtures and bounded directions in simulation."
+      },
+      {
+        "label": "Clean scene lifecycles",
+        "value": "93 / 94",
+        "context": "Phase 6A.1 actual scene attempts, including engineering checks; strict all-clean gate FAILED."
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/cover-current.svg",
+        "alt": "Technical cover for the current simulated manipulation and contact research",
+        "caption": "Current technical illustration. Historical Isaac Sim assets remain preserved alongside the newer Gazebo experiments."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/architecture-current.svg",
+        "alt": "Current robotics architecture showing RGB-D perception, guarded C++ execution, Gazebo contact, and a separate differentiable surrogate",
+        "caption": "Current source-based architecture diagram. Historical Isaac Sim training is separate from Gazebo execution. Differentiation stops at the surrogate; it does not pass through Gazebo, MoveIt, or the trajectory controller."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/gazebo-contact.webp",
+        "alt": "Authentic Gazebo screenshot of a simulated Panda and corrected two-post pusher contacting the cube",
+        "caption": "Actual Gazebo capture: Phase 6A.1 geometry-v4, confirmation6a1-v2-005, contact stage. This is simulated hardware."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/phase45-stop-comparison.svg",
+        "alt": "Bar chart of held-out stop-position RMSE comparing nominal, training-mean, bounded-fit, and Warp-fit models",
+        "caption": "Recomputed from the 64 recorded Phase 4.5 per-episode forecast errors. Training-mean friction nearly matches fitted models; this is a prediction comparison, not a controller benchmark."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/phase6a1-lateral-confirmation.svg",
+        "alt": "Signed lateral displacement for the eight fresh corrected-fixture confirmation trials",
+        "caption": "Phase 6A.1 geometry-v4: eight predeclared unseen seeds, native object displacement at the frozen post-response endpoint. Both signs use mirrored fixtures; dashed lines mark the original ±3 mm requirement."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/rviz-contact.webp",
+        "alt": "Actual RViz capture of the Panda and corrected contact fixture in the selected confirmation scene",
+        "caption": "Actual RViz capture paired with confirmation6a1-v2-005. The loaded collision model is part of the versioned fixture validation."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/context-frame.png",
+        "alt": "Historical Isaac Sim context frame used in the original temporal-learning study",
+        "caption": "Preserved Isaac Sim visual input from the original portfolio. It belongs to the earlier learning workflow, not the later Gazebo validation."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/loss-curve.png",
+        "alt": "Archived Isaac Sim temporal-learning training curve from the earlier portfolio",
+        "caption": "Historical portfolio figure. Original trained logs are absent from the current reference snapshot; its numerical labels have not been independently reproduced in this update."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/ee-rollout.png",
+        "alt": "Archived predicted-versus-target eight-step end-effector rollout",
+        "caption": "Preserved historical learned trajectory figure. This prediction error is distinct from measured flange execution error and object stopping error."
+      },
+      {
+        "type": "image",
+        "src": "/projects/vision-guided-diff-physics/ablation-summary.png",
+        "alt": "Historical RGB and robot-state modality ablation figure",
+        "caption": "Archived modality-ablation figure from the original portfolio; retained as historical material, with source metric logs unavailable for fresh verification."
+      }
+    ],
+    "sections": [
+      {
+        "id": "objective",
+        "title": "Research motivation",
+        "paragraphs": [
+          "The project asks how visual observations, temporal learning, physical models, and explicit control contracts can work together in robotic manipulation. I developed the learning and integration code, experiment tooling, independent numerical checks, and failure analysis. Isaac Sim, ROS 2, MoveIt, Gazebo, and Warp provide the underlying frameworks.",
+          "All current robot and contact experiments are simulation-based. A simulated Panda reaching a goal, a learned trajectory matching data, and an object stopping near a target answer different questions and use different denominators."
+        ]
+      },
+      {
+        "id": "evolution",
+        "title": "Project evolution",
+        "paragraphs": [
+          "The original 2025 study used Isaac Sim RGB/state sequences and a CNN/Transformer policy. Development continued in 2026 through offline model audits, ROS 2 RGB-D geometry and state estimation, C++ Panda planning/execution, differentiable sliding, frozen release models, and controlled pushing.",
+          "Phase 5 established camera-conditioned pushing with a global friction fallback. Phase 6A exposed poor directional transfer in the original contact fixture. Phase 6A.1 reproduced the failure, investigated contact geometry and solver behavior, and validated a separately versioned correction in a narrow domain. These later reports take precedence over older roadmap entries that still describe contact work as future work."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "End-to-end system architecture",
+        "paragraphs": [
+          "RGB-D observations and acquisition-time transforms feed object measurements and validity-aware state estimates. Independent C++ planning/execution authority validates robot state, controller readiness, collisions, provenance, and task bounds before submitting Joint Trajectory Controller actions. Gazebo supplies the simulated plant; timestamped observation/contact recorders supply evaluation data.",
+          "The ML environment is isolated from the ROS runtime. Differentiable models produce bounded proposals through explicit interfaces; they do not own the controller. Native simulator state is separately labeled as a safety/evaluation guard and is not silently treated as camera-only deployed sensing."
+        ]
+      },
+      {
+        "id": "model",
+        "title": "Vision-conditioned temporal learning",
+        "paragraphs": [
+          "TemporalVisionFrankaPolicy encodes RGB images with a CNN, projects robot/scene state into the same embedding space, and fuses four context tokens with a two-layer, four-head Transformer. Separate heads predict eight future joint deltas and end-effector positions. The state includes joints, end-effector, object, target, and a time token.",
+          "Dataset preprocessing preserves episodes, supports episode-disjoint train/validation splits, and rejects discontinuous windows across resets. Rollout losses combine integrated joint prediction, end-effector trajectories, terminal error, smoothness, and joint limits. CUDA inference and architecture checks are reproducible; an untrained smoke checkpoint is explicitly not learned accuracy evidence."
+        ],
+        "bullets": [
+          "Historical figures and the Isaac Sim data workflow remain available. The earlier portfolio recorded 1.67 cm terminal and 1.37 cm mean end-effector prediction error with 976 ablation windows; original trained logs/weights are absent from the current source snapshot, so those labels remain historical and un-reproduced.",
+          "Visual-property illustrations from the earlier portfolio are conceptual. They do not establish measured mass, force, or general physical-property estimation."
+        ]
+      },
+      {
+        "id": "differentiable-physics",
+        "title": "Differentiable physics",
+        "paragraphs": [
+          "The later Warp model is an independent float64 planar-sliding surrogate. It integrates effective Coulomb friction, velocity-dependent smoothing, and optional drag. Tape gradients are checked against an independent NumPy implementation and finite differences on CPU and CUDA.",
+          "Differentiability applies to this approximate model, not Gazebo/DART contact discontinuities, MoveIt planning, or controller execution. Fitting unforced coast windows estimates effective friction; mass cancels from the unforced acceleration and is not identifiable from those observations."
+        ]
+      },
+      {
+        "id": "perception",
+        "title": "RGB-D perception and state estimation",
+        "paragraphs": [
+          "The ROS pipeline uses camera models, depth projection, TF2/SE(3) transformations, timestamps, covariance, and validity metadata. The constant-velocity estimator is named an EKF in the code, but its direct-position model is linear. It rejects malformed, stale, or statistically inconsistent updates and supports dataset replay and ROS bag workflows.",
+          "Filtering is not uniformly better: in the low-noise recorded annotation-proxy evaluation, EKF position RMSE was 0.115210 m versus 0.008718 m for raw observations. Abrupt annotated motion caused false rejection and failed reacquisition. Those are injected-noise proxy measurements, not calibrated physical RGB-D truth. Later known-cube geometry corrections and conservative uncertainty bounds are separately evaluated."
+        ]
+      },
+      {
+        "id": "ros-integration",
+        "title": "ROS 2 system integration",
+        "paragraphs": [
+          "The Jazzy packages separate perception messages/nodes, C++ diagnostics, planning, execution, simulation, and contact tasks. System Python ROS dependencies remain separate from the PyTorch/Warp environment. Scene/session epochs and acquisition/receive ordering prevent stale observations from gaining actuation authority.",
+          "Replayed bags, synthetic fixtures, rendered Gazebo RGB-D, native truth, and recorded annotations retain different provenance. Full world-reset recovery requires a clean relaunch and a new intent; a lost action result is not counted as an acknowledged cancellation."
+        ]
+      },
+      {
+        "id": "execution",
+        "title": "Motion planning and trajectory execution",
+        "paragraphs": [
+          "The verified execution route uses C++17, the direct MoveIt planning pipeline, Gazebo Harmonic, ros2_control, and the Joint Trajectory Controller. Collision-aware plans are timed and independently checked before submission; completion uses fresh measured joints, forward kinematics, and TF rather than the command alone.",
+          "The primary Phase 3 suites contain 25 requests: 11 expected reachable goals succeeded, 10 deliberate invalid requests were rejected, and 15 submitted actions include two intentional cancellations and two reset interruptions. Maximum terminal flange position error was 0.817 mm over the 11 successes. This small controlled set is not a held-out learned-policy success rate."
+        ]
+      },
+      {
+        "id": "contact",
+        "title": "Contact-rich manipulation",
+        "paragraphs": [
+          "Contact experiments record genuine simulated tool/object contact, release, native object motion, joint feedback, and command outcomes. Phase 4's frozen collection contains three training, one validation, and four held-out physical-parameter conditions, with 65,185 native motion samples. Samples are correlated observations within experiments, not independent trials.",
+          "Contact-rich collection adds strict release/coast labeling, missing-data rejection, allowed-collision rules, cancellation/hold checks, and complete attempt accounting. Contact geometry and motion are measurable here; force values remain unvalidated."
+        ]
+      },
+      {
+        "id": "identification",
+        "title": "System identification and release models",
+        "paragraphs": [
+          "Phase 4.5 fits a frozen physics-feature release model and a global sliding coefficient before collecting 64 held-out conditions. Pre-action release-position RMSE is 0.744 mm and release-velocity RMSE is 1.180 mm/s. The composed learned-release/fitted-friction stop-position RMSE is 2.834 mm versus 4.500 mm for heuristic release with nominal friction.",
+          "Most of the stopping improvement comes from a better global friction constant: the training-mean baseline is already 2.839 mm. Warp and bounded fitting have the same 2.834 mm result at reported precision; no meaningful gradient accuracy advantage is established. The post-contact correction also failed to improve release prediction. These forecasts use the same recorded actions, not successful adaptive controller episodes."
+        ]
+      },
+      {
+        "id": "adaptive-pushing",
+        "title": "Adaptive pushing and observation uncertainty",
+        "paragraphs": [
+          "Phase 5 runs camera-conditioned fixed, bounded-search, and Warp policies on 30 matched conditions, using a training-global friction fallback. Per-object identification is blocked: none of 24 diagnostic estimates met the confidence requirement. Execution therefore does not use an undisclosed current-object friction estimate.",
+          "The 90 simulated pushing executions required 94 attempts; 89/90 executed simulation workflows had clean teardown. First-attempt operational target successes were 29/30 fixed, 30/30 bounded search, and 28/30 Warp. The separate first-actuated-attempt analysis reports the broad 20 mm goal reached in 30/30 cases per policy. Warp did not establish an advantage over bounded search; later lifecycle repairs do not erase the original failure."
+        ],
+        "bullets": [
+          "Independent C++ authority checks camera timing, uncertainty, scene/model hashes, action bounds, controllers, collisions, and single-use prepare/commit proofs.",
+          "Phase 4.5's blocked adaptive-actuation study and Phase 5's later bounded global-model execution are separate milestones. Live per-object adaptive friction control remains blocked."
+        ]
+      },
+      {
+        "id": "controllability",
+        "title": "Contact-controllability experiments",
+        "paragraphs": [
+          "Phase 6A completed 20 simulated pushes but failed directional controllability: maximum absolute lateral object displacement was only 0.582 mm, below the frozen 3 mm extreme-direction requirement. Phase 6A.1 reproduced the mismatch and measured tangential tool sliding over the original X-facing contact surface. Rotating faces, offsets, and material-only changes did not solve the tested failure.",
+          "A separately versioned two-cylinder fixture transfers motion through an additional face contact. After retained geometry and camera-guard failures, geometry-v4 passed eight fresh unseen-seed confirmations, producing correctly signed lateral displacement of 18.448–27.801 mm. The two directions use mirrored fixtures, two starts, and one cube/material/mass; this establishes bounded contact feasibility, not arbitrary planar control."
+        ],
+        "bullets": [
+          "Observed sliding and the DART source are consistent with separately limited tangential response. This is a kinematic/source-supported diagnosis, not a validated force-balance measurement.",
+          "Final confirmation endpoints use a 100 ms median window ending one simulated second after task response. Intentional acknowledged release cancellations remain part of the protocol."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Quantitative results and experiment provenance",
+        "paragraphs": [
+          "Phase 3 reports measured arm execution. Phase 4.5 reports frozen release/stop forecasts on independent held-out condition IDs. Phase 5 reports matched simulated controller outcomes with initial failures retained. Phase 6A.1 reports narrow contact feasibility and all-scene lifecycle accounting. The displayed metrics deliberately keep these contexts separate.",
+          "The latest regression reports 444 unique passing cases with no failures/errors/skips. Its lifecycle audit found 93/94 actual scenes clean, including engineering and lifecycle checks; these are not 94 independent pushing trials. One zero-action planning rejection needed forced Gazebo teardown, so the strict all-clean gate failed and larger collection remains blocked."
+        ]
+      },
+      {
+        "id": "limitations",
+        "title": "Failure analysis and limitations",
+        "paragraphs": [
+          "The estimator can underperform raw observations; uncertainty bounds are conditional on the known-cube domain; some camera checks depend on simulator truth. Mass identification from coast data, calibrated force/impulse measurements, and real robot deployment are not validated.",
+          "The contact correction is an open-loop feasibility result with residual slip and yaw. It does not validate general planar goal control, learned directional policies, or successful live per-object adaptive execution. The unresolved teardown hang, narrow tested geometry, and all retained aborted/rejected attempts remain part of the engineering record."
+        ]
+      },
+      {
+        "id": "next-steps",
+        "title": "Future research directions",
+        "paragraphs": [
+          "The next milestone is reproducible lifecycle closure and a separately frozen broader contact study. It should preserve the original fixtures and failures, use independent observation validation, and establish controllability before scaling a learning dataset. Reliable online identification needs higher-information observations and an explicitly accepted actuator contract.",
+          "Physical Panda experiments would require calibrated sensors/frames, hardware-specific safety and execution validation, and a separate acceptance plan. The current simulation results do not substitute for that work."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adaptive-digital-assistant",
+    "title": "Adaptive Digital Assistant (ADA) — Privacy-First Personal AI System",
+    "year": 2026,
+    "category": "AI Systems Engineering",
+    "featured": true,
+    "order": 3,
+    "summary": "A privately hosted personal AI system connecting local LLM inference, source-linked memory, document retrieval, and an encrypted Kotlin Android client. I built explicit review, consent, and recovery boundaries across the stack, with separately recorded host validation and remaining physical-device voice acceptance gates.",
+    "role": "AI Systems, Backend & Android Engineering",
+    "tags": [
+      "Local LLMs",
+      "Self-Hosted AI",
+      "Retrieval-Augmented Generation",
+      "Android",
+      "AI Evaluation",
+      "Privacy"
+    ],
+    "tech": [
+      "Python",
+      "FastAPI",
+      "Ollama",
+      "PostgreSQL",
+      "SQLAlchemy",
+      "Kotlin",
+      "Jetpack Compose",
+      "Android Keystore",
+      "TypeScript",
+      "Tailscale",
+      "Caddy"
+    ],
+    "highlights": [
+      "Built authenticated Python APIs, PostgreSQL persistence, a Kotlin Android client, and read-only web monitoring around a server-hosted local LLM.",
+      "Implemented scoped memory and document retrieval with exact source spans, trust labels, bounded context assembly, and immutable request replay.",
+      "Designed encrypted Android journals that record reviewed operations before HTTP and reconcile restored state without silently resubmitting writes.",
+      "Integrated reviewed speech input, independent playback, and an optional local continuous-speech evaluation build; native wake and extended device acceptance remain open."
+    ],
+    "coverImage": "/projects/adaptive-digital-assistant/cover.svg",
+    "coverAlt": "ADA technical illustration of an Android client, scoped memory, and local inference; not an application screenshot",
+    "links": [
+      {
+        "type": "github",
+        "label": "GitHub source",
+        "href": "https://github.com/gourishankar27/adaptive-digital-assistant"
+      },
+      {
+        "type": "docs",
+        "label": "Architecture",
+        "href": "https://github.com/gourishankar27/adaptive-digital-assistant/blob/34f3c1028e167a033f8912211ca0be5e303cae1d/docs/ARCHITECTURE.md"
+      },
+      {
+        "type": "docs",
+        "label": "Validation & release gates",
+        "href": "https://github.com/gourishankar27/adaptive-digital-assistant/blob/34f3c1028e167a033f8912211ca0be5e303cae1d/plans/STATUS.md"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Android unit tests",
+        "value": "336",
+        "context": "Recorded per PersonalVoice / CoreRelease host build; not 672 independent tests or device acceptance."
+      },
+      {
+        "label": "Web unit tests",
+        "value": "72",
+        "context": "Private 1.0 preparation: units, lint, types, contracts, and production build passed."
+      },
+      {
+        "label": "OpenAPI paths",
+        "value": "166",
+        "context": "1.0 contract check; application version changed while existing paths stayed compatible."
+      },
+      {
+        "label": "API schemas",
+        "value": "220",
+        "context": "Same release-preparation contract snapshot as the 166 paths."
+      },
+      {
+        "label": "Database tables",
+        "value": "77",
+        "context": "Schema 0022 inventory, including metadata; a structural count, not a performance result."
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/adaptive-digital-assistant/cover.svg",
+        "alt": "ADA privacy and data-flow technical illustration",
+        "caption": "Technical illustration. Private personal release candidate; no application screen or conversation is depicted."
+      },
+      {
+        "type": "image",
+        "src": "/projects/adaptive-digital-assistant/architecture.svg",
+        "alt": "ADA architecture: Android and admin clients, authenticated API, scoped retrieval, local Ollama, and PostgreSQL",
+        "caption": "Source-based architecture diagram. Android reaches authenticated ADA APIs; it does not connect directly to Ollama or PostgreSQL. Optional speech runs locally on Android."
+      }
+    ],
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Project overview",
+        "paragraphs": [
+          "ADA is a personal AI system built around control over data, evidence, and execution. The application combines a server-hosted LLM with persistent memory, document context, Android interaction, and explicit user review. The 1.0 milestone is a private personal release candidate, prepared for the owner's own devices rather than public distribution.",
+          "My contribution spans the API and persistence model, source-aware retrieval, client workflows, consent rules, recovery protocols, and evaluation tooling. Ollama supplies model inference, PostgreSQL supplies storage, and Android supplies device services; the engineering work connects those components through explicit contracts."
+        ]
+      },
+      {
+        "id": "problem",
+        "title": "Motivation and problem",
+        "paragraphs": [
+          "A useful personal assistant needs continuity without silently converting every conversation or generated summary into a trusted fact. It also needs to recover from interrupted requests without duplicating actions or changing the evidence behind an earlier answer. I designed ADA around scoped ownership, reviewed memory changes, and traceable context so these behaviors can be inspected."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "System architecture",
+        "paragraphs": [
+          "A Kotlin/Jetpack Compose client talks to authenticated FastAPI endpoints over private HTTPS. The backend owns authorization, conversation state, retrieval, request reservation, and local Ollama calls. PostgreSQL stores versioned sources, claims, requests, and receipts. Read-only web monitoring exposes bounded operational metadata."
+        ],
+        "bullets": [
+          "Clients use ADA HTTP contracts; database credentials and the inference provider remain server-side.",
+          "The documented deployment uses one API worker and shared model admission. Inference runs outside database transactions; short transactions reserve and publish durable results.",
+          "Tailscale and Caddy provide the private remote connection path. No private network address is needed to explain the architecture."
+        ]
+      },
+      {
+        "id": "local-inference",
+        "title": "Self-hosted LLM infrastructure",
+        "paragraphs": [
+          "The Ollama adapter exposes bounded completion and streaming paths, configured context/output limits, model identity, timeouts, and explicit provider failures. Server-side token settings and conservative prompt-byte budgets constrain context before inference. The client receives the canonical saved response rather than treating streamed fragments as completed evidence.",
+          "Model and application evaluation are separate concerns. Deterministic fixtures check ownership, exact citations, and recovery; opt-in real-model probes assess behavior under their recorded conditions. Neither a successful API call nor an exact source span establishes that an answer is semantically useful."
+        ]
+      },
+      {
+        "id": "retrieval-memory",
+        "title": "Retrieval and persistent memory",
+        "paragraphs": [
+          "Retrieval filters ownership, scope, valid time, source availability, and ambiguity before ranking. Lexical, subject, and entity signals select complete evidence groups within a shared context budget. Claim cards and document cards retain original source versions and exact spans, so a saved answer remains explainable after later edits.",
+          "Document context is explicitly selected. Reviewed proposals can create endorsed memory with provenance, while imported documents and model-generated suggestions retain their trust labels. An optional exact-cosine semantic channel exists, with lexical degradation on incompatible or missing entries; it remains disabled by default and has no validated production relevance claim."
+        ]
+      },
+      {
+        "id": "android",
+        "title": "Android application",
+        "paragraphs": [
+          "The native app supports chat, memory review, documents, projects/tasks, preferences, and consent controls. Its encrypted session store uses Android Keystore and versioned journals. An operation's exact payload and key are saved before submission; restoration checks receipts with reads before offering an explicit retry.",
+          "Journal version 19 retains readers for earlier formats. Same-owner session renewal preserves an active continuous-capture lease while other private reads are fenced until identity is verified. Logout, expiry, revocation, or an identity change stops the relevant private activity."
+        ]
+      },
+      {
+        "id": "voice",
+        "title": "Reviewed voice interaction",
+        "paragraphs": [
+          "Speech becomes an editable draft. Explicit Send endorses the chosen wording, retaining the original generated transcript as separate provenance. Playback has its own Stop and audio lifecycle; stopping playback does not silently cancel server generation.",
+          "Ordinary builds use Android's on-device speech facilities and retain pause-sensitive recognition with the legacy 60-second route. The optional PersonalVoice build adds pinned local streaming recognition and neural playback. Longer narratives retain a separately reviewed excerpt for model context rather than automatically indexing the entire story as memory."
+        ],
+        "bullets": [
+          "Experimental wake service: explicitly armed from a verified visible conversation; a wake cues or opens ADA and does not authorize locked private speech or automatic Send.",
+          "Accelerated decoder streams and small native wake fixtures are recorded separately from real-time microphone, human locked-wake, battery, accessibility, and route-interruption acceptance."
+        ]
+      },
+      {
+        "id": "privacy",
+        "title": "Privacy, security, and data ownership",
+        "paragraphs": [
+          "Password sessions, revocable credentials, owner/scope checks, source trust, and content epochs protect private operations. Versioned encrypted backups include restoration verification and credential quarantine. Explicit erasure has its own preview, confirmation, and recovery implications; historical copies and backups are accounted for rather than implying instantaneous deletion everywhere."
+        ],
+        "bullets": [
+          "Scheduling requires both the server switch and owner consent, which are off by default. Reviewed reminders enter a durable inbox; an offline laptop cannot dispatch and an offline phone has no timely-notification guarantee.",
+          "Bounded tools and optional isolated public research have separate authorization contracts. Model output cannot grant itself new permissions or promote untrusted material into endorsed facts."
+        ]
+      },
+      {
+        "id": "reliability",
+        "title": "Reliability and recovery",
+        "paragraphs": [
+          "Request fingerprints, immutable source snapshots, attempt/lease fences, and durable receipts distinguish a retry from a new request. Streaming cancellation and final publication serialize against the same request state. A disconnect means observation was lost, while a completed replay returns its saved result without selecting newer evidence.",
+          "Android journals, server receipts, backup formats, API versions, and schema versions evolve independently. PersonalVoice, CoreDebug, and unsigned CoreRelease profiles stage identifiable artifacts with hashes, avoiding an assumption that a changed version label establishes a device-ready build."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Validation and engineering results",
+        "paragraphs": [
+          "The October 24 private 1.0 preparation records 336 Android unit tests for each selected host build profile and 72 web unit tests, with their accompanying lint/build checks. The contract snapshot has 166 paths and 220 schemas; the installed schema inventory is 0022 with 77 tables. These are different kinds of evidence, not an aggregate accuracy score.",
+          "An earlier Phase 32 full backend regression records 1,268 passes and 80 skips. Its skips include optional PDF and Ollama probes, and it is not a new full-suite result from the later release-preparation run. Physical-device observations, host builds, deterministic checks, and model probes remain separately attributed."
+        ]
+      },
+      {
+        "id": "limitations",
+        "title": "Current limitations and future development",
+        "paragraphs": [
+          "The private release still needs the remaining installation and physical voice acceptance checks. Native wake reliability, paced long microphone capture, permission/call/audio-route interruptions, accessibility, unplugged resource use, and native bundle redistribution review remain open. The native Release gate stays closed.",
+          "On-device text generation failed the documented quality checks and stays disabled; OCR is off. Watch integration and physiological-state inference are outside the supported implementation. The next useful milestone is bounded device acceptance and representative answer/retrieval evaluation before broader distribution."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mission-x-citycar",
+    "title": "Mission-X CityCar — Autonomous Mobile Robotics Platform",
+    "year": 2026,
+    "category": "Robotics",
+    "featured": true,
+    "order": 4,
+    "summary": "A ROS 2 mobile robotics platform connecting Gazebo city simulation, graph navigation, mecanum-drive control, sensor feedback, and a React control interface. I implemented reusable command and hardware interfaces, with explicit separation between source-supported simulation workflows and Raspberry Pi functionality that still needs measured physical validation.",
+    "role": "Robotics Software & Hardware Integration",
+    "tags": [
+      "Robotics",
+      "ROS 2",
+      "Autonomous Navigation",
+      "Motion Planning",
+      "Sensor Integration",
+      "Mecanum Drive"
+    ],
+    "tech": [
+      "Python",
+      "ROS 2 Jazzy",
+      "Gazebo Harmonic",
+      "ros_gz_bridge",
+      "TF2",
+      "OpenCV",
+      "React",
+      "TypeScript",
+      "roslib",
+      "Raspberry Pi",
+      "GPIO / PWM",
+      "TB6612FNG"
+    ],
+    "highlights": [
+      "Integrated ROS 2 Jazzy packages, a Gazebo Harmonic city scene, sensor bridges, named goals, and a React monitoring/control interface.",
+      "Implemented A* waypoint-graph planning, a corner-aware path follower, bounded stuck recovery, replanning, and pause/resume/cancel mission supervision.",
+      "Built a command chain with source arbitration, velocity limiting, robot-side arm/E-stop/heartbeat supervision, and configurable ultrasonic gating.",
+      "Separated body-velocity and wheel-speed interfaces from simulation and Raspberry Pi GPIO/PWM backends; physical autonomous performance is not established by driver code."
+    ],
+    "coverImage": "/projects/mission-x-citycar/cover.svg",
+    "coverAlt": "Mission-X technical illustration of graph navigation, command supervision, and mecanum wheel interfaces; not a robot photograph",
+    "links": [
+      {
+        "type": "github",
+        "label": "GitHub source",
+        "href": "https://github.com/gourishankar27/mission-x-car"
+      },
+      {
+        "type": "docs",
+        "label": "Bringup architecture",
+        "href": "https://github.com/gourishankar27/mission-x-car/blob/f8c48ee2ed68218c384a5e87ecb320979ec6b285/src/citycar_bringup/launch/mission_x_bringup.launch.py"
+      },
+      {
+        "type": "docs",
+        "label": "Navigation implementation",
+        "href": "https://github.com/gourishankar27/mission-x-car/tree/f8c48ee2ed68218c384a5e87ecb320979ec6b285/src/citycar_control/citycar_control"
+      }
+    ],
+    "metrics": [],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/mission-x-citycar/cover.svg",
+        "alt": "Mission-X navigation and drive technical illustration",
+        "caption": "Technical illustration of the implemented interfaces. Authentic CityCar photographs and simulator captures remain to be supplied."
+      },
+      {
+        "type": "image",
+        "src": "/projects/mission-x-citycar/architecture.svg",
+        "alt": "Mission-X ROS architecture from goals through A* planning, path following, command supervision, drive backends, and sensor feedback",
+        "caption": "Architecture diagram derived from the combined bringup launch and node configuration. Pi drivers are implemented interfaces; physical autonomy is not a validated result."
+      },
+      {
+        "type": "image",
+        "src": "/projects/mission-x-citycar/mecanum.svg",
+        "alt": "Mecanum inverse kinematics diagram with body-frame velocities and the four wheel angular-velocity equations",
+        "caption": "Kinematic diagram of base_driver.py. The geometry uses half wheelbase plus half wheel separation. Autonomous graph following currently commands no lateral strafe."
+      }
+    ],
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Project overview",
+        "paragraphs": [
+          "Mission-X connects a simulated city vehicle, graph-based navigation, sensing, operator control, and Raspberry Pi drive interfaces through a common ROS 2 architecture. My work covers the custom planner/follower, command pipeline, package bringup, hardware adapters, and web interface. ROS 2 and Gazebo provide the communication and simulation foundations.",
+          "The repository documents runnable simulation and Pi setup workflows. It does not contain a quantitative physical autonomous-navigation acceptance report, so this case study describes implemented behavior and its evidence limits separately."
+        ]
+      },
+      {
+        "id": "objectives",
+        "title": "Motivation and objectives",
+        "paragraphs": [
+          "The central engineering problem is keeping navigation and operator logic useful while the actuation backend changes. Simulation can provide pose and idealized sensors; a physical vehicle has GPIO, motor calibration, delayed feedback, and connection failures. I separated those responsibilities at explicit command, wheel-speed, and sensor topics rather than embedding hardware access in a planner."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "System architecture",
+        "paragraphs": [
+          "The combined bringup selects simulation or hardware mode and composes control, navigation, sensing, and optional GUI services. Named goals feed a graph planner; a separate follower turns the resulting Path into body-velocity commands. Arbitration and supervision precede the base driver, which computes wheel speeds and routes commands to the selected backend."
+        ],
+        "bullets": [
+          "citycar_control owns planning, mission state, teleoperation, command filtering, kinematics, and hardware nodes.",
+          "citycar_sim owns the city world, vehicle model, sensor bridges, and simulation launch; citycar_bringup composes the system.",
+          "citycar_slam adds camera calibration and an ORB-SLAM3 pose/odometry relay; the pinned third-party wrapper remains a separate dependency."
+        ]
+      },
+      {
+        "id": "ros-communication",
+        "title": "ROS 2 communication architecture",
+        "paragraphs": [
+          "PoseStamped goals, nav_msgs/Path plans, Twist commands, odometry, TF, and sensor messages keep the interfaces explicit. The planner publishes plans independently of execution. The GUI uses rosbridge/roslib to publish authority and safety controls and subscribe to telemetry; video transport is a separate interface.",
+          "The current chain is mux → velocity limiter → robot-side safety supervisor → ultrasonic gate → base driver. The mux forwards fresh messages from the selected source and publishes a stop on mode change, avoiding indefinite replay of the last command that would conceal stale input."
+        ]
+      },
+      {
+        "id": "kinematics",
+        "title": "Mecanum-drive kinematics",
+        "paragraphs": [
+          "The base driver maps forward velocity, lateral velocity, and yaw rate to front-left, front-right, rear-left, and rear-right angular velocities. Its lever arm is half the full wheelbase plus half the full wheel separation; each wheel expression is divided by wheel radius. A non-positive radius is rejected.",
+          "The simulation backend forwards Twist to Gazebo's mecanum plugin while publishing the calculated wheel-speed array. The hardware backend exposes that same array to a separate driver. This is implemented inverse kinematics; encoder-based forward-kinematic odometry is not established. The graph follower deliberately keeps lateral velocity at zero even though the base supports strafe."
+        ]
+      },
+      {
+        "id": "simulation",
+        "title": "Gazebo simulation environment",
+        "paragraphs": [
+          "The Harmonic scene contains the vehicle, a road-like city environment, camera, LiDAR, IMU, and a narrow ultrasonic-style scan. ros_gz bridges connect simulator and ROS messages. Launch/configuration and README instructions support keyboard driving, sensor inspection, and graph-goal workflows.",
+          "These are source-supported simulation workflows. No navigation-success percentage, localization RMSE, or sim-to-real transfer result is inferred from launch files or tuning constants."
+        ]
+      },
+      {
+        "id": "sensors-frames",
+        "title": "Sensor integration and coordinate frames",
+        "paragraphs": [
+          "Odometry and a TF broadcaster connect the vehicle base with camera, LiDAR, IMU, and ultrasonic frames. The graph follower uses map-to-base transforms for pose feedback. A scan-to-Range adapter gives the ultrasonic safety gate a common interface across simulation and hardware.",
+          "The source also includes an HTTP camera bridge and Pi camera streaming scripts. These adapters make image transport possible; they do not demonstrate calibrated physical LiDAR/IMU fusion or real-world localization accuracy."
+        ]
+      },
+      {
+        "id": "localization-mapping",
+        "title": "Localization and mapping",
+        "paragraphs": [
+          "The recent source adds ORB-SLAM3 integration scaffolding: camera-info configuration, wrapper launch, and a relay that converts incoming pose/odometry into the selected ROS frames. The repository pins slam_wrapper_v2 at commit a0e24ac1701896ff00c9eccb1c58ba0224781540.",
+          "This is experimental mapping/localization integration. The graph workflow can use simulator state and known maps; it does not establish an independently evaluated SLAM map, EKF fusion, or Nav2 deployment. Wrapper setup and sensor calibration still require their own acceptance evidence."
+        ]
+      },
+      {
+        "id": "navigation",
+        "title": "Autonomous navigation and path planning",
+        "paragraphs": [
+          "graph_planner.py runs A* on a YAML waypoint graph with road/intersection connectivity, producing a Path and supporting replans toward the last goal. The goal manager resolves named locations to poses. The GPS-style interface is a goal-selection workflow, not a verified satellite-navigation implementation.",
+          "The follower compresses collinear points, limits approach speed, stops and aligns at corners, and checks progress. Stuck recovery uses stop, reverse, alternating rotation, and optional replan stages with configured bounds. A separate OpenCV road-following autopilot exists as an alternative camera-based controller; its heuristic path is distinct from the graph planner."
+        ]
+      },
+      {
+        "id": "mission-safety",
+        "title": "Mission supervision and safety",
+        "paragraphs": [
+          "Mission supervision sequences named destinations and exposes pause, resume, and cancel. Operator authority can pause autonomous progression and gate the follower. Robot-side supervision checks armed state, E-stop, and optional UI heartbeat rather than relying on visible button state alone.",
+          "Safety behavior depends on configuration. The committed city ultrasonic profile sets fail_safe_stop_on_no_range=false, allowing motion without a valid range. A hardware deployment therefore needs deliberate range-failure policy, stale-command, heartbeat, braking, and disconnect validation. These software gates do not constitute a certified physical safety system."
+        ]
+      },
+      {
+        "id": "hardware",
+        "title": "Raspberry Pi hardware integration",
+        "paragraphs": [
+          "The TB6612 driver uses gpiozero digital outputs and PWM to map four signed wheel speeds to two TB6612FNG boards. Separate scripts and ROS nodes cover manual drive and HC-SR04 range sensing; a Pi Zero camera stream can feed the ROS camera bridge.",
+          "Driver implementations and operating instructions are available. Authentic hardware photographs, measured wheel calibration, encoder/odometry validation, braking tests, and end-to-end autonomous physical trials were not found in the inspected evidence. Their absence remains visible rather than treating executable code as a physical test result."
+        ]
+      },
+      {
+        "id": "monitoring",
+        "title": "User interface and monitoring",
+        "paragraphs": [
+          "The React/TypeScript interface provides manual drive controls, touch joystick, autonomy/mission controls, sensors, logs, connection profiles, plan visualization, and time-series telemetry. A shared control synchronizer publishes arm/E-stop/heartbeat state and manages mux authority.",
+          "Profiles separate connection and topic configuration from presentation. The UI can expose command and sensor age, but a browser connection by itself is not proof of robot readiness; enforcement remains in the robot-side command chain."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Demonstrated scope, limitations, and next work",
+        "paragraphs": [
+          "The defensible outcome is an integrated ROS 2 software platform with documented simulation workflows and implemented hardware interfaces. Available tests are package scaffolding/style checks, not a measured autonomy campaign. This page therefore has no invented performance cards.",
+          "The next milestone is a recorded acceptance matrix: first reproducible simulation missions and safety faults, then isolated Pi motor/sensor checks, then supervised physical navigation with calibrated state feedback. Mapping quality, recovery reliability, physical stopping distance, and deployment readiness remain unmeasured."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "autonomous-drone-navigation",
+    "title": "Autonomous Drone Navigation System",
+    "year": 2025,
+    "category": "Robotics",
+    "featured": true,
+    "order": 5,
+    "summary": "A vision-based landing system where a Parrot Mambo drone tracks a moving line-follower robot, stays aligned using image feedback, and executes a timed descent onto the platform.",
+    "role": "Solo Robotics Systems Engineer",
+    "tags": [
+      "Autonomous Drones",
+      "Computer Vision",
+      "Visual Servoing",
+      "Moving Platform Landing",
+      "Control Systems",
+      "MATLAB/Simulink"
+    ],
+    "tech": [
+      "MATLAB",
+      "Simulink",
+      "Parrot Mambo Minidrone",
+      "Image Processing",
+      "HSV Color Thresholding",
+      "Centroid Tracking",
+      "PI Control",
+      "State Machine"
+    ],
+    "highlights": [
+      "Built a complete vision-based landing prototype that combines platform detection, centroid and area extraction, PI alignment control, and timed landing logic.",
+      "Tracked a colored landing platform carried by a line-follower robot at speeds up to 0.2 m/s in indoor trials.",
+      "Achieved more than 95% platform detection reliability, average tracking error below 8 pixels, and 80% landing accuracy within 5 cm over 10 trials.",
+      "Designed the full hardware/software loop as a solo project, from robot setup and Simulink deployment to gain tuning and final evaluation."
+    ],
+    "coverImage": "/projects/autonomous-drone-navigation/cover.png",
+    "coverAlt": "Autonomous drone navigation and moving-platform landing cover",
+    "links": [
+      {
+        "type": "paper",
+        "label": "Final report",
+        "href": "/projects/autonomous-drone-navigation/final-report.pdf"
+      },
+      {
+        "type": "website",
+        "label": "Contact for project details",
+        "href": "/about#contact"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Detection reliability",
+        "value": ">95%",
+        "context": "Colored platform detected across moving trials"
+      },
+      {
+        "label": "Tracking error",
+        "value": "<8 px",
+        "context": "Average image-plane error during alignment"
+      },
+      {
+        "label": "Landing accuracy",
+        "value": "80%",
+        "context": "Within 5 cm of target endpoint over 10 trials"
+      },
+      {
+        "label": "Platform speed",
+        "value": "0.2 m/s",
+        "context": "Moving line-follower robot speed during tests"
+      },
+      {
+        "label": "Control logic",
+        "value": "4 states",
+        "context": "Takeoff, tracking, descent, and landing"
+      },
+      {
+        "label": "Implementation",
+        "value": "Solo",
+        "context": "Hardware setup, perception, control, deployment, and testing"
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/autonomous-drone-navigation/cover.png",
+        "alt": "Autonomous drone landing cover image",
+        "caption": "Generated project cover showing the Parrot Mambo drone, moving landing platform, control loop, and headline landing metrics."
+      },
+      {
+        "type": "image",
+        "src": "/projects/autonomous-drone-navigation/hardware-setup.png",
+        "alt": "Parrot Mambo drone and line-follower robot hardware setup",
+        "caption": "Hardware setup: a Parrot Mambo Minidrone observes a colored landing platform carried by a line-follower robot inside a controlled indoor testbed."
+      },
+      {
+        "type": "image",
+        "src": "/projects/autonomous-drone-navigation/system-diagram.png",
+        "alt": "Vision-based landing system diagram",
+        "caption": "System pipeline: downward camera input, HSV color mask, centroid and area extraction, PI alignment control, lead-distance estimate, and synchronized descent."
+      },
+      {
+        "type": "image",
+        "src": "/projects/autonomous-drone-navigation/control-state-machine.png",
+        "alt": "Drone landing control state machine",
+        "caption": "Landing logic: the drone takes off, tracks the moving platform, triggers descent when thresholds are satisfied, and completes synchronized touchdown."
+      },
+      {
+        "type": "image",
+        "src": "/projects/autonomous-drone-navigation/results-summary.png",
+        "alt": "Autonomous drone landing results summary",
+        "caption": "Results summary: >95% detection reliability, <8 px average tracking error, 80% landings within 5 cm, and tracking up to 0.2 m/s platform speed."
+      }
+    ],
+    "sections": [
+      {
+        "id": "problem",
+        "title": "Problem and objective",
+        "paragraphs": [
+          "Landing a drone on a moving platform is a compact but realistic autonomy problem: the system must perceive the target, estimate where it is, stay aligned while both bodies move, and trigger descent at the right moment.",
+          "This project built an indoor version of that problem using a Parrot Mambo Minidrone and a small line-follower robot carrying a colored landing platform. The objective was to make the drone detect the platform with its downward camera, center itself using visual feedback, and land near the end of the track."
+        ]
+      },
+      {
+        "id": "system-overview",
+        "title": "System overview",
+        "paragraphs": [
+          "The system has three hardware components: the Parrot Mambo drone, a line-follower ground robot, and a lightweight colored platform mounted on the robot. The drone observes the platform from above and uses image features to guide alignment and landing timing.",
+          "The software stack was implemented in MATLAB/Simulink so camera capture, image processing, control generation, state-machine logic, and deployment could be handled in one prototyping environment."
+        ],
+        "bullets": [
+          "Camera input: downward-facing drone camera observes the moving colored target.",
+          "Perception: HSV-style thresholding creates a binary mask for the landing platform.",
+          "Feature extraction: centroid gives image-plane alignment error; segmented area gives a rough distance/descent-readiness cue.",
+          "Control: PI alignment commands keep the platform near the image center.",
+          "Landing: a state machine manages takeoff, tracking, descent, and touchdown."
+        ]
+      },
+      {
+        "id": "vision-control",
+        "title": "Vision and control approach",
+        "paragraphs": [
+          "The perception pipeline converts the downward camera image into a thresholded platform mask, then extracts centroid and area measurements. The centroid is used as the main feedback signal: if the platform drifts away from image center, the controller corrects lateral motion and yaw to bring it back.",
+          "The landing decision uses an additional timing layer. The drone remains in tracking mode until the target is centered enough and appears large enough in the frame. A lead-distance estimate based on line-follower speed and drone descent rate then triggers landing near the end of the track."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Results",
+        "paragraphs": [
+          "The prototype worked reliably in a controlled indoor setting. In moving-platform trials, the drone kept the platform near the image center while the ground robot moved at speeds up to 0.2 m/s.",
+          "Across 10 runs, the system achieved more than 95% platform detection reliability, average tracking error below 8 pixels, and 80% landing accuracy within 5 cm of the target endpoint. The strongest part of the system was the vision pipeline: the colored platform was detected consistently in most test conditions."
+        ]
+      },
+      {
+        "id": "failure-modes",
+        "title": "Failure modes and engineering lessons",
+        "paragraphs": [
+          "The difficult part was not simply detecting the platform; it was landing at the right time while the platform was still moving. Lighting changes, floor reflections, and platform appearance changes could disturb the color mask, while aggressive gains could make hover behavior oscillatory and reduce touchdown repeatability.",
+          "The project reinforced a core robotics lesson: performance depends on the full sensing-to-action loop. A working vision block is only useful when camera timing, thresholding, controller tuning, state transitions, and physical robot motion are all consistent."
+        ]
+      },
+      {
+        "id": "contribution",
+        "title": "My contribution",
+        "paragraphs": [
+          "This was a solo project. I assembled and tested the line-follower robot, mounted the landing platform, built the image-processing pipeline, extracted centroid and area measurements, tuned the PI controller, created the landing state machine, deployed the Simulink model, and ran the experiments."
+        ]
+      },
+      {
+        "id": "next-steps",
+        "title": "Next steps",
+        "bullets": [
+          "Add adaptive thresholding to improve platform detection under changing lighting and reflections.",
+          "Estimate ground-robot speed online instead of depending on a fixed speed assumption for the descent trigger.",
+          "Use a more predictive controller to reduce delay during moving-platform tracking.",
+          "Add direct communication between the drone and ground robot so landing decisions can use both vision and platform state.",
+          "Upgrade the landing target with stronger visual markers instead of relying only on platform color."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "automated-goalie",
+    "title": "Automated Goalie: Ping Pong Ball Trajectory Prediction System",
+    "year": 2025,
+    "category": "Robotics",
+    "featured": true,
+    "order": 6,
+    "summary": "A closed-loop robot-learning prototype that detects a ping pong ball, estimates its 3D motion, predicts the landing point, and rotates a servo-driven blocker in real time on a Raspberry Pi-based hardware setup.",
+    "role": "Robotics Perception, Prediction & Controls Lead",
+    "tags": [
+      "Computer Vision",
+      "Trajectory Prediction",
+      "Embedded Systems",
+      "Real-Time Robotics",
+      "Robot Learning",
+      "Hardware Integration"
+    ],
+    "tech": [
+      "Python",
+      "YOLOv8",
+      "OpenCV",
+      "NumPy",
+      "Raspberry Pi 5",
+      "Pi Camera",
+      "Servo Motor",
+      "MQTT",
+      "Quadratic Regression",
+      "Camera Calibration"
+    ],
+    "highlights": [
+      "Designed the end-to-end perception-to-control loop: camera capture, YOLO-based ball detection, pixel-to-world mapping, motion buffering, quadratic trajectory prediction, and MQTT servo commands.",
+      "Fine-tuned a YOLO-family detector on more than 1,000 custom labeled ping pong ball images and reported 92% mAP with approximately 2.7 ms inference per frame.",
+      "Built a lightweight 3D position estimate from 2D bounding-box centers and apparent ball radius, then fit a quadratic model to predict the interception point on the goalie plane.",
+      "Integrated Raspberry Pi 5, Pi Camera, and a servo-driven blocker into a functional real-time hardware demo, with servo alignment typically within 5-10 degrees of a good blocking angle.",
+      "Analyzed system-level failure cases caused by noisy detections, single-camera depth uncertainty, bounce timing, limited field of view, and fixed-frame-rate assumptions."
+    ],
+    "coverImage": "/projects/automated-goalie/cover.png",
+    "coverAlt": "Automated goalie robot project cover",
+    "links": [
+      {
+        "type": "paper",
+        "label": "Final report",
+        "href": "/projects/automated-goalie/final-report.pdf"
+      },
+      {
+        "type": "slides",
+        "label": "Presentation slides",
+        "href": "/projects/automated-goalie/presentation-slides.pdf"
+      },
+      {
+        "type": "website",
+        "label": "Discuss project",
+        "href": "/about#contact"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Detector mAP",
+        "value": "92%",
+        "context": "Reported custom ping pong ball detector performance"
+      },
+      {
+        "label": "Inference latency",
+        "value": "2.7 ms",
+        "context": "Average per-frame processing in the project conclusion"
+      },
+      {
+        "label": "Training data",
+        "value": "1,000+",
+        "context": "Custom labeled images from the project setup"
+      },
+      {
+        "label": "Camera rate",
+        "value": "60 FPS",
+        "context": "Pi camera stream used for real-time detection"
+      },
+      {
+        "label": "Workspace",
+        "value": "40 x 23 cm",
+        "context": "Approximate physical play area"
+      },
+      {
+        "label": "Servo alignment",
+        "value": "5-10°",
+        "context": "Typical blocking-angle error during testing"
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/cover.png",
+        "alt": "Automated goalie project cover",
+        "caption": "Generated cover summarizing the end-to-end robotics loop: detect the ball, estimate its motion, predict the landing point, and command the servo blocker."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/demo.gif",
+        "alt": "Automated goalie hardware demo frame",
+        "caption": "Demo frame from the physical prototype showing the servo-driven blocker inside the small ping pong test arena."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/system-diagram.png",
+        "alt": "Automatic goalie perception, prediction, and control system diagram",
+        "caption": "System diagram from the final report: camera input flows through YOLO detection, 2D-to-3D mapping, motion buffering, trajectory prediction, and MQTT servo control."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/hardware-architecture.png",
+        "alt": "Raspberry Pi camera and servo hardware architecture slide",
+        "caption": "Hardware architecture: Raspberry Pi 5, Pi Camera, servo motor, 60 FPS detection, z-depth from apparent ball radius, and servo-angle mapping from predicted position."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/yolo-detection-pipeline.png",
+        "alt": "YOLO detector training examples and real-time pipeline slide",
+        "caption": "Detection and control implementation: fine-tuned YOLO-family detector, image-to-world coordinate mapping, quadratic trajectory prediction, and servo command publishing."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/trajectory-modeling.png",
+        "alt": "Pixel-to-world mapping and quadratic trajectory prediction slide",
+        "caption": "Trajectory modeling workflow: map pixel coordinates and ball diameter into approximate x, y, z positions, collect trajectory data, fit a quadratic curve, and predict the interception point where z reaches the goalie plane."
+      },
+      {
+        "type": "image",
+        "src": "/projects/automated-goalie/prototype-results-slide.png",
+        "alt": "Automatic goalie prototype conclusion slide",
+        "caption": "Prototype result slide: the system produced a functional real-time demo, delivered accurate predictions on multiple target positions, and averaged about 2.7 ms processing per frame."
+      }
+    ],
+    "sections": [
+      {
+        "id": "problem",
+        "title": "Problem and objective",
+        "paragraphs": [
+          "This project reduced the table-tennis robot problem into a compact automatic goalie: observe a ping pong ball in a small arena, predict where it will land, and rotate a blocker before impact.",
+          "The key challenge was not only training a detector. The system had to close the loop across perception, calibration, prediction, communication, and actuation under real timing constraints on lightweight hardware."
+        ]
+      },
+      {
+        "id": "hardware",
+        "title": "Hardware and sensing setup",
+        "paragraphs": [
+          "The prototype used a Raspberry Pi 5, Pi Camera, and servo motor inside an approximately 40 cm by 23 cm workspace. The camera observed the ball from above while the servo rotated a simple goalie arm across the interception region.",
+          "The design intentionally used affordable hardware so the main engineering challenge was software integration: reliable detection, approximate 3D position estimation, fast trajectory prediction, and responsive servo control."
+        ],
+        "bullets": [
+          "Pi Camera stream at 60 FPS for fast visual feedback.",
+          "Servo-driven blocker mounted at the front of the arena.",
+          "MQTT interface separating prediction logic from motor command publishing."
+        ]
+      },
+      {
+        "id": "perception",
+        "title": "Perception and calibration",
+        "paragraphs": [
+          "The perception stack used a custom YOLO-family detector trained on more than 1,000 labeled images collected from the project setup. The detector localized the orange ping pong ball in each frame and produced bounding boxes used for downstream position estimation.",
+          "After detection, the system converted the bounding-box center into approximate workspace x-y coordinates. The apparent radius or diameter of the ball was used as a depth cue for z, which kept the setup simple but introduced sensitivity to small detection-size errors."
+        ],
+        "bullets": [
+          "Reported detector performance: 92% mAP.",
+          "Average processing latency: approximately 2.7 ms per frame.",
+          "Calibration mapped image coordinates and ball size into approximate real-world position."
+        ]
+      },
+      {
+        "id": "prediction-control",
+        "title": "Trajectory prediction and servo control",
+        "paragraphs": [
+          "The system stored a short buffer of recent ball positions, smoothed noisy measurements, and fit a quadratic trajectory model. The prediction target was the landing or interception position where the ball would cross the goalie plane.",
+          "The predicted x-y point was mapped to a servo angle and published through MQTT. This kept the software modular while allowing the servo controller to rotate the blocker toward the predicted landing region."
+        ],
+        "bullets": [
+          "Used quadratic regression as a lightweight physics-inspired predictor suitable for Raspberry Pi deployment.",
+          "Mapped predicted landing points to servo commands for reactive blocking.",
+          "Logged throw outputs so errors could be traced to detection, calibration, timing, or actuation."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Results and representative predictions",
+        "paragraphs": [
+          "The prototype produced strong results on several test throws. Representative targets at (0, 20) cm and (40, 10) cm were predicted exactly as (0.0, 20.0) cm and (40.0, 10.0) cm, while a mid-field target at (20, 18) cm was predicted as (20.5, 20.0) cm.",
+          "The system also exposed clear failure modes. Low-y targets were often overestimated, and aggressive extrapolation sometimes pushed the prediction toward the workspace boundary. These errors were usually linked to noisy paths, bounce ambiguity, or mismatch between real timing and the fixed 60 FPS assumption."
+        ],
+        "bullets": [
+          "Exact predictions on selected corner and side targets in representative tests.",
+          "Servo usually moved within about 5-10 degrees of a good blocking angle.",
+          "Demonstrated a real closed-loop robot behavior rather than only offline ball detection."
+        ]
+      },
+      {
+        "id": "contribution",
+        "title": "My contribution",
+        "paragraphs": [
+          "I led the design of the full pipeline and hardware setup. My work covered detector training, camera calibration, trajectory prediction logic, and integration of the MQTT servo-control loop with the rest of the system.",
+          "This made the project a complete robotics integration exercise: data collection, model training, calibration, real-time inference, prediction, motor command publishing, and hardware testing all had to work together."
+        ]
+      },
+      {
+        "id": "lessons",
+        "title": "Lessons learned and next steps",
+        "paragraphs": [
+          "The project showed that robotics performance depends on the full sensing-to-action chain. A detector can work well on individual frames but still miss the block if calibration, timing, or servo response is off.",
+          "A practical next version would add a Kalman filter or similar state estimator, dynamic frame-rate handling, better bounce detection, more robust lighting tests, and improved depth estimation through stereo vision or stronger calibration."
+        ],
+        "bullets": [
+          "Improve trajectory tracking with a Kalman filter instead of a simple moving average.",
+          "Handle variable frame timing rather than assuming fixed 60 FPS.",
+          "Upgrade depth estimation using stereo vision or a more reliable calibration model.",
+          "Test under varied lighting and backgrounds for robustness."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sp500-deep-learning-forecasting",
+    "title": "S&P 500 Deep Learning Forecasting System",
+    "year": 2025,
+    "category": "Financial ML",
+    "featured": true,
+    "order": 7,
+    "summary": "A research-grade forecasting system that evaluates Temporal Fusion Transformers against LSTM and ARIMAX baselines for S&P 500 return prediction using mixed-frequency market and macroeconomic data, then extends TFT with regime-aware attention and interpretability diagnostics.",
+    "role": "ML Research Engineer / Time-Series Modeling",
+    "tags": [
+      "Financial ML",
+      "Time-Series Forecasting",
+      "Temporal Fusion Transformer",
+      "Regime-Aware Attention",
+      "Mixed-Frequency Data",
+      "Quantile Forecasting",
+      "Model Interpretability",
+      "Experiment Design"
+    ],
+    "tech": [
+      "Python",
+      "PyTorch",
+      "PyTorch Forecasting",
+      "Temporal Fusion Transformer",
+      "LSTM",
+      "ARIMAX",
+      "Pandas",
+      "NumPy",
+      "Matplotlib",
+      "ALFRED / FRED",
+      "VIX Regime Features",
+      "Quantile Loss"
+    ],
+    "highlights": [
+      "Built a mixed-frequency financial forecasting pipeline spanning January 1991 to October 2025, combining daily market variables such as VIX, Treasury yields, and yield spreads with monthly CPI-derived inflation releases.",
+      "Aligned macroeconomic variables using ALFRED vintage dates to reduce look-ahead bias, then evaluated models across chronological train, validation, and test windows covering COVID-19, post-pandemic, and Fed-tightening regimes.",
+      "Implemented and compared TFT, LSTM, and ARIMAX baselines, then added domain-specific TFT modifications including directional-diversity penalties, regime-conditional outputs, multi-task classification, and VIX-conditioned attention gates.",
+      "Found that regime-aware attention improved weekly directional accuracy from 57.9% to 59.4% and Sharpe ratio from 1.05 to 1.22, while learned gates dampened attention in low-volatility regimes and amplified it in high-volatility regimes.",
+      "Used attention gates, variable-selection weights, gradient-flow plots, prediction variance, and directional-bias diagnostics to explain when the model learned useful regime structure and when the output layer collapsed."
+    ],
+    "coverImage": "/projects/sp500-deep-learning-forecasting/cover.png",
+    "coverAlt": "S&P 500 deep learning forecasting system cover",
+    "links": [
+      {
+        "type": "github",
+        "label": "Source repository",
+        "href": "https://github.com/gourishankar27/financial-market-prediction"
+      },
+      {
+        "type": "paper",
+        "label": "Final project report",
+        "href": "/projects/sp500-deep-learning-forecasting/final-report.pdf"
+      },
+      {
+        "type": "website",
+        "label": "Discuss project",
+        "href": "/about#contact"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Data window",
+        "value": "1991-2025",
+        "context": "Daily S&P 500 + mixed-frequency macro indicators"
+      },
+      {
+        "label": "Weekly accuracy",
+        "value": "59.4%",
+        "context": "Regime-aware TFT directional accuracy"
+      },
+      {
+        "label": "Sharpe ratio",
+        "value": "1.22",
+        "context": "Weekly long-only strategy after regime attention"
+      },
+      {
+        "label": "Attention gates",
+        "value": "4 params",
+        "context": "2 VIX regimes x 2 attention heads"
+      },
+      {
+        "label": "Bear-market VIX weight",
+        "value": "0.74",
+        "context": "Regime-aware VSN focus during 2022 stress period"
+      },
+      {
+        "label": "Baselines",
+        "value": "TFT / LSTM / ARIMAX",
+        "context": "Transformer, recurrent, and statistical comparisons"
+      }
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "/projects/sp500-deep-learning-forecasting/cover.png",
+        "alt": "S&P 500 forecasting project cover",
+        "caption": "Project cover summarizing the mixed-frequency forecasting problem, model family, and regime-aware evaluation loop."
+      },
+      {
+        "type": "image",
+        "src": "/projects/sp500-deep-learning-forecasting/architecture.svg",
+        "alt": "Modified Temporal Fusion Transformer architecture for financial forecasting",
+        "caption": "System architecture: mixed-frequency features enter a TFT encoder, then branch into quantile regression, optional classification, mixture-of-experts output, and regime-aware attention gates."
+      },
+      {
+        "type": "image",
+        "src": "/projects/sp500-deep-learning-forecasting/regime-gates.svg",
+        "alt": "Learned regime-aware attention gates by volatility regime",
+        "caption": "Regime-aware attention results: weekly directional accuracy improved from 57.9% to 59.4%, Sharpe increased from 1.05 to 1.22, and high-volatility gates amplified attention while low-volatility gates dampened it."
+      },
+      {
+        "type": "image",
+        "src": "/projects/sp500-deep-learning-forecasting/feature-weights.svg",
+        "alt": "Variable selection weights by market period",
+        "caption": "Variable-selection interpretation: baseline feature weights shift gradually, while regime-aware attention focuses more sharply on VIX in the 2022 bear market and yield spread in the 2024-2025 bull-market setting."
+      }
+    ],
+    "sections": [
+      {
+        "id": "overview",
+        "title": "Overview",
+        "paragraphs": [
+          "This project investigates whether Temporal Fusion Transformers can forecast S&P 500 returns when market data arrives at different temporal resolutions. Daily variables such as VIX update continuously, while macroeconomic variables such as CPI-derived inflation arrive monthly and can become stale before the next release.",
+          "The portfolio version emphasizes the engineering story: building the dataset correctly, avoiding look-ahead bias, comparing strong baselines, diagnosing model collapse, and adding regime-aware mechanisms that make the model behavior more interpretable."
+        ]
+      },
+      {
+        "id": "problem",
+        "title": "Problem and constraints",
+        "bullets": [
+          "Financial returns are noisy and close to random-walk behavior, so even small directional improvements must be treated carefully and evaluated over multiple market regimes.",
+          "Mixed-frequency features create a stale-information problem: a 30-day-old macro release should not be treated with the same freshness as yesterday's volatility signal.",
+          "Market non-stationarity creates regime shifts where relationships between volatility, yields, inflation, and returns change across bull, bear, crisis, and tightening periods.",
+          "The project is framed as an evaluation and interpretability system, not a claim of deployable trading alpha."
+        ]
+      },
+      {
+        "id": "data-pipeline",
+        "title": "Data pipeline",
+        "paragraphs": [
+          "The dataset spans January 1991 to October 2025 and combines S&P 500 returns with daily market indicators and lower-frequency macroeconomic releases. Features include VIX, 10-year Treasury yield, 10Y-2Y yield spread, and CPI-derived inflation with publication lag handling.",
+          "To reduce look-ahead bias, macroeconomic records were aligned using ALFRED vintage dates so each historical prediction only sees data that would have been available at that point in time."
+        ],
+        "bullets": [
+          "Chronological split: train on 1991-2015, validate on 2015-2020, test on 2020-2025.",
+          "Validation covers COVID-era disruption; testing covers post-pandemic conditions and 2022-2023 Fed-tightening regimes.",
+          "VIX-based regime labels are used for interpretability, attention gating, and rolling-window robustness analysis."
+        ]
+      },
+      {
+        "id": "modeling",
+        "title": "Modeling approach",
+        "bullets": [
+          "Temporal Fusion Transformer: LSTM encoder/decoder for local temporal structure plus interpretable multi-head attention for longer-range dependencies and variable selection.",
+          "Quantile forecasting: predicts seven quantiles (0.02, 0.10, 0.25, 0.50, 0.75, 0.90, 0.98) using quantile loss to represent asymmetric uncertainty.",
+          "Baselines: ARIMAX for statistical comparison and a three-layer LSTM baseline for recurrent deep learning comparison on the same prediction task.",
+          "Training controls: constrained TFT hidden size after larger hidden dimensions produced degenerate positive-return predictions with low output variance."
+        ]
+      },
+      {
+        "id": "regime-aware-attention",
+        "title": "Regime-aware attention",
+        "paragraphs": [
+          "The central architectural experiment adds lightweight VIX-conditioned attention gates. Each attention head is multiplied by a learned regime-specific gate, letting the model specialize attention behavior under low- and high-volatility conditions with only four learned parameters for two regimes and two heads.",
+          "The resulting gates learned intuitive behavior: low-volatility periods dampened attention to about 0.46, while high-volatility periods amplified attention to about 0.57. In the weekly setting this lifted directional accuracy from 57.9% to 59.4% and improved Sharpe ratio from 1.05 to 1.22."
+        ],
+        "bullets": [
+          "Low-volatility regime: attention is dampened, suggesting the model relies less on sharp historical re-weighting when markets are calmer.",
+          "High-volatility regime: attention is amplified, suggesting the model searches harder for regime-specific temporal signals during stress periods.",
+          "Feature-weight analysis showed VIX becoming dominant during the 2022 bear market and yield spread becoming more important in later bull-market windows."
+        ]
+      },
+      {
+        "id": "failure-analysis",
+        "title": "Failure analysis and diagnostics",
+        "paragraphs": [
+          "A major learning from the project was that validation loss alone was not enough. Multiple experiments converged to similar validation loss while producing very different downstream behavior, including prediction collapse.",
+          "Gradient-flow diagnostics showed cases where encoder and decoder layers continued learning useful structure while the output layer collapsed early, indicating a mismatch between representation learning and the final prediction objective."
+        ],
+        "bullets": [
+          "Tracked prediction variance, directional bias, gradient norms, quantile loss, directional accuracy, hit rate, Sharpe ratio, RMSE, MAE, and max drawdown.",
+          "Added directional-diversity and anti-collapse penalties to discourage batches where almost all predictions share the same sign.",
+          "Used multi-task classification to test whether the encoder could learn VIX-based regime structure even when daily direction prediction remained noisy."
+        ]
+      },
+      {
+        "id": "results",
+        "title": "Results and interpretation",
+        "bullets": [
+          "Weekly regime-aware attention improved directional accuracy from 57.9% to 59.4%, a 1.5 percentage-point lift in a very noisy forecasting task.",
+          "The same weekly setting improved Sharpe ratio from 1.05 to 1.22, suggesting that the regime-conditioned attention mechanism improved the quality of selected signals, not just the raw classification metric.",
+          "Variable-selection weights became more regime-adaptive: VIX rose to about 0.74 during the 2022 bear market compared with about 0.31 in the baseline visualization, while yield spread dominated the 2024 bull-market window at about 0.54.",
+          "The project ultimately shows both promise and limits: transformer encoders can learn meaningful regime structure, but noisy financial targets require careful evaluation, interpretation, and failure-mode analysis."
+        ]
+      },
+      {
+        "id": "engineering-contribution",
+        "title": "Engineering contribution",
+        "bullets": [
+          "Designed reproducible data preprocessing and chronological evaluation workflows for mixed-frequency financial time series.",
+          "Implemented TFT, LSTM, and ARIMAX experiments with comparable inputs and evaluation metrics.",
+          "Built diagnostics to expose output collapse, gradient disconnect, prediction diversity, and regime-specific attention behavior.",
+          "Produced clear visualizations for attention gates, variable-selection weights, rolling regimes, and architecture-level modifications."
+        ]
+      },
+      {
+        "id": "next-steps",
+        "title": "Next steps",
+        "bullets": [
+          "Add multi-horizon and multi-target forecasting across S&P 500 constituents rather than a single index-level target.",
+          "Compare additional architectures such as Informer, Autoformer, and non-stationarity-aware time-series models on the same vintage-aligned dataset.",
+          "Add a Streamlit or Next.js demo that allows users to inspect a forecast window, attention weights, feature weights, and regime classification side-by-side.",
+          "Turn the notebook/report artifacts into a fully reproducible experiment package with locked data snapshots and automated figure generation."
+        ]
+      }
+    ]
+  }
+]
