@@ -1,0 +1,26 @@
+# Cost envelope and hosting choices
+
+**Current incremental service spend is $0 per month.** Studio runs on demand on Windows. SQLite, Node, local files, deterministic browser search, an optional installed model and local builds introduce no metered service. Existing electricity, device wear, spare storage, internet access and domain renewal remain owner expenses. No card, analytics, new hosting, automatic upgrade, credit-based API, free trial, keep-alive or tunnel is configured.
+
+## Recommendation
+
+Keep the existing Next deployment model. After a separate authorization, prepare an approved-only content change against reviewed website source in a clean publication checkout. Validate its diff and any changed redirects, preview the build, then use the approved Git workflow for the verified host. Never synchronize Studio or the private data directory. A deployed build serves public content while this machine is off. An edit or scheduled release cannot occur on a powered-off authoring machine.
+
+Provider documentation was consulted for this review on 27 Dec 2026 local time. Confirm the applicable terms, linked account, shared usage, repository eligibility and any changes before authorizing a deployment. These are planning limits. No live account usage or billing data was read.
+
+| Option | Constraints and failure response |
+| --- | --- |
+| Existing Next host or eligible Vercel Hobby | [Hobby](https://vercel.com/docs/plans/hobby) includes 100 GB fast transfer, 10 GB origin transfer, 1 million CDN requests and 1 million function invocations. The [limits](https://vercel.com/docs/limits) include 100 deployments/day, 45-minute builds and a 100 MB Hobby CLI source upload ceiling. Image transformations and CPU have separate caps. Check [personal, noncommercial eligibility](https://vercel.com/legal/terms) before use. A cap can suspend a feature or require a wait. Keep the last build, reduce usage and avoid paid fallback. |
+| Cloudflare static alternative | [Direct static requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) are free and unlimited. [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) allows 20,000 assets per version, 25 MiB per asset and 100,000 Worker requests/day when invoked. [Pages Free](https://developers.cloudflare.com/pages/platform/limits/) allows 500 builds per month with a 20-minute timeout. If too large, compress or omit raw material. Dynamic features would require their own tested path. |
+| Existing Supabase adapter | Keep local fixtures and SQL tests only. The brief reports active capacity already used. [Pricing](https://supabase.com/pricing) and [billing rules](https://supabase.com/docs/guides/platform/billing-on-supabase) describe two free active projects, 500 MB database per project, 1 GB file storage and 5 GB egress. Inactive projects can pause after a week. No client database reuse. Only consider a single remote editor after tested authentication, storage policies, free capacity and authorization. |
+| Future Cloudflare D1 | [Pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [limits](https://developers.cloudflare.com/d1/platform/limits/) include 500 MB per Free database, 5 GB per account, 5 million read rows and 100,000 written rows per day. Queries can fail at quota. It would still require private auth, uploads, monitoring and conflict handling. No second backend is recommended today. |
+
+[Phase 2's hosting trial](../phase-2/PHASE_2G_RELEASE_READINESS.md) encountered request-time OG generation. Filters, arbitrary future articles, image optimization, legacy redirects and share images still need appropriate hosting behavior. See [Next static export restrictions](https://nextjs.org/docs/app/guides/static-exports). A versioned content export is compatible with a normal Next server build. No new static host trial or migration was performed.
+
+## Budget monitoring
+
+The owner candidate carries 29,293,907 bytes of approved content and assets. This measures the inventory, excluding dependencies and compiled outputs. It cannot predict visitor transfer, billed hosting size or the CLI upload size. Keep raw recordings and full-resolution experiments private. Load large payloads only on demand. A 20 MiB file warning and 25 MiB fallback limit protect the alternative hosting plan.
+
+In [System health](http://localhost:3300/#system), set the cap, month-to-date GB, measurement date and alert percentages. The defaults are 70% and 90%. Usage −1 means unknown. Data older than 30 days is stale. The editor has no background usage collector. Decimal planning arithmetic gives 20 GB/month for 10,000 visits at 2 MB per visit. Another 15 MB per visit would add 150 GB. Review team totals and request counts separately. Do not infer traffic from Lighthouse.
+
+Use a provider subdomain only after approval if custom-domain renewal becomes undesirable. Turn off the optional [local model](https://docs.ollama.com/faq) to avoid resource use. Loss of an optional editor service does not stop the deployed public build. Host-wide outages and exhausted public hosting limits can still interrupt visitors. Keep a verified candidate and a second private backup.

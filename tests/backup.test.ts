@@ -13,7 +13,7 @@ import {
   encryptedCopies,
 } from "../studio/backup";
 import { hash } from "../studio/paths";
-import { emit } from "../studio/project";
+import { compose, emit } from "../studio/project";
 import { scan, markers } from "../studio/release";
 test("Checksummed SQLite backup, encrypted copy, restore to empty storage and output parity", () => {
   const dir = mkdtempSync(join(tmpdir(), "gs-restore-")),
@@ -47,6 +47,21 @@ test("Checksummed SQLite backup, encrypted copy, restore to empty storage and ou
   }
   assert.throws(() => decrypt(db, b.id, "incorrect"));
   assert.equal(decrypt(db, b.id, pass).contentHash, x.contentHash);
+  db.transition("measurement:flange-error", 1, "withdrawn");
+  const prior = recover(db, folder);
+  const recovered = new Store(join(dir, "restores", prior.id));
+  try {
+    const claim = recovered.get("measurement:flange-error");
+    assert.equal(claim.state, "withdrawn");
+    assert(!JSON.stringify(compose(recovered).records).includes("0.817"));
+    recovered.transition(claim.key, claim.rev, "review");
+    assert.throws(
+      () => recovered.transition(claim.key, claim.rev, "approved", true),
+      /Withdrawn/,
+    );
+  } finally {
+    recovered.close();
+  }
   writeFileSync(join(folder, "studio.sqlite"), "invalid");
   assert.throws(() => verify(db, b.id));
   assert.equal(db.check(), b.records);

@@ -56,7 +56,24 @@ test("Home, chronological checks and independent PDF replacement and recovery", 
     before.assets.get(String(robot.data.pdfPath)),
   );
   assert.deepEqual(compose(db).assets, before.assets);
+  db.transition(m.key, 1, "review");
+  assert.throws(
+    () => db.transition(m.key, 1, "approved", true),
+    /distribution/,
+  );
+  db.save([{ ...m, base: 1, data: { ...m.data, distribution: true } }]);
+  for (const key of [m.key, ai.key]) {
+    db.transition(key, 2, "review");
+    db.transition(key, 2, "approved", true);
+  }
+  const approved = compose(db);
+  assert.deepEqual(approved.assets, after.assets);
+  assert(!approved.assets.has(String(m.data.path)));
   db.restore(ai.key, 2, 1);
+  assert.deepEqual(compose(db).assets, approved.assets);
+  db.transition(ai.key, 3, "review");
+  db.transition(ai.key, 3, "approved", true);
+  assert.deepEqual(compose(db).assets, before.assets);
   assert.deepEqual(compose(db, "draft").assets, before.assets);
   db.close();
 });
