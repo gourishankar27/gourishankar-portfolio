@@ -779,7 +779,7 @@ export function forecast(s: Inputs["forecast"]) {
 }
 
 export const initial = {
-  sphere: { yaw: 15, pitch: 17, fov: 37, sensor: false },
+  sphere: { yaw: 15, pitch: 17, fov: 37, sensor: false, speed:30 },
   rfq: { size: 32, offer: 1, qty: 4, approved: false },
   arm: { x: 159, y: 112, flip: false },
   memory: { choice: 0, saved: -1, rev: 0, ask: false },

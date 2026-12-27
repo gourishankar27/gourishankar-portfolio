@@ -8,3 +8,6 @@ Compared the desktop and mobile sheets. Added evidence introductions, practical 
 
 ## P2B.1–4
 Built the typed contract, versioned sharing, comparison and CityCar pilot. Pilot unit check, typecheck and three browser cases passed including restore after refresh and history. Reviewed pilot1440 and pilot390, then moved controls closer to the phone map and compacted comparison type. See city390.png. Added immediate detour text.
+
+## P2C.1–4
+Added seven navigable steps, a synthetic motion model, speed and observation goal. Fixed a fractional SVG hydration discrepancy and a chapter history reset discovered by browser testing. Typecheck, optics, context loss and six chapter/pilot browser cases passed. Review captures in star1440.png and star390.png. Production measurements follow in 2G.

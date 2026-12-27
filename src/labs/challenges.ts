@@ -1,4 +1,4 @@
-import {initial,plan,type Inputs,type Model} from "./models"
+import {initial,plan,models,type Inputs,type Model} from "./models"
 import {catalog,type ProjectId} from "./catalog"
 import {questions} from "./questions"
 
@@ -15,6 +15,14 @@ function define<K extends Model>(model:K,project:ProjectId,spec:Omit<Challenge<K
 }
 const original=plan(initial.city.walls)
 export const challenges={
+sphere:define("sphere","event-based-star-tracking",{
+ id:"window",start:initial.sphere,parameters:{yaw:[-180,180],pitch:[-65,65],fov:[20,65],sensor:[0,1],speed:[0,90]},
+ objective:"Change rotation from 15° and bring at least 60 points into view.",
+ hint:"Set rotation to 0°, keep tilt at 17° and try 65% frame width.",
+ explanation:"Rotation changes which rays face the camera. A wider frame admits more points. A count cannot establish attitude accuracy. The fixed synthetic sky uses seed 83.",
+ evaluate(s){const n=models.sphere(s).n,success=s.yaw!==15&&n>=60
+ return {baseline:"20 stars · 37% width",current:n+" stars · "+s.fov+"% width",success,feedback:success?"At least 60 directions fit the new window.":s.yaw===15?"Rotate the field away from its initial angle.":"Widen the window or search another part of the sky."}}
+}),
 city:define("city","mission-x-citycar",{
  id:"detour",start:{...initial.city,cursor:89},parameters:{walls:[0,111]},
  objective:"Close the outlined street and find a longer route to the amber goal.",

@@ -3,21 +3,21 @@ import {createContext,useContext,useEffect,useState, type ReactNode} from "react
 import {challengeFor,encode,restore,type Available,type Assessment} from "./challenges"
 import type {Inputs} from "./models"
 
-const Route=createContext({token:null as string|null, restart:(_token:string|null)=>{}})
+const Route=createContext({token:null as string|null, restart:(_token:string|null)=>{},mark:(_token:string)=>{}})
 export function Sessions({children}:{children:ReactNode}){
  const [address,set]=useState({token:null as string|null,revision:0})
  function restart(token:string|null){set(v=>({token,revision:v.revision+1}))}
  useEffect(()=>{
- function read(){const params=new URLSearchParams(location.search).getAll("exp"); restart(params.length>1?"":params[0]??null)}
+ function read(){const params=new URLSearchParams(location.search).getAll("exp"); const token=params.length>1?"":params[0]??null;set(v=>v.token===token?v:{token,revision:v.revision+1})}
  if(new URLSearchParams(location.search).has("exp"))queueMicrotask(read)
  window.addEventListener("popstate",read)
  return ()=>window.removeEventListener("popstate",read)
  },[])
- return <Route.Provider value={{...address,restart}}><div key={address.revision} className="experiment">{children}</div></Route.Provider>
+ return <Route.Provider value={{...address,restart,mark:token=>set(v=>({...v,token}))}}><div key={address.revision} className="experiment">{children}</div></Route.Provider>
 }
 export type Session={guided:boolean;start:(guided:boolean)=>void;share:()=>void;message:string;url:string;result:Assessment;model:Available}
 export function useExperiment<K extends Available>(model:K){
- const {token,restart}=useContext(Route)
+ const {token,restart,mark}=useContext(Route)
  const [base]=useState(()=>restore(model,token))
  const [s,set]=useState<Inputs[K]>(base.s)
  const [report,reportLink]=useState({message:"",url:"",snapshot:""})
@@ -37,6 +37,7 @@ export function useExperiment<K extends Available>(model:K){
  u.searchParams.set("exp",snapshot)
  u.hash="demo"
  if(location.href!==u.href)history.pushState(null,"",u)
+ mark(snapshot)
  try{await navigator.clipboard.writeText(u.href);reportLink({message:"Experiment link copied",url:u.href,snapshot})}
  catch{reportLink({message:"Select and copy this link",url:u.href,snapshot})}
  }

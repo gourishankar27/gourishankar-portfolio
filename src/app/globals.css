@@ -1908,3 +1908,17 @@ th {
  .experiment .compare{order:5}
  .experiment .depthCanvas{margin-bottom:14px}
 }
+
+.sequence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6%;align-items:start}
+.sequence aside{position:sticky;top:14vh}
+.plate{background:#08131e;border:1px solid var(--line);border-radius:12px}
+.plate svg{width:100%;max-height:56vh;display:block}
+.sequence nav{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.sequence nav a{display:grid;place-items:center;min-height:40px;width:12%;max-width:44px;font-family:Mono,monospace;border-bottom:2px solid var(--line)}
+.sequence nav [aria-current]{border-color:var(--a);color:var(--a)}
+.sequence [data-index]{scroll-margin-top:24vh;min-height:56vh;padding:6vh 0;border-bottom:1px solid var(--line)}
+.sequence h3{margin-top:18px;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.16}
+.controls p.trail{font-size:.91rem;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.plate svg{animation:resolve .42s ease-out}@keyframes resolve{from{opacity:.55;transform:translateY(5px)}}}
+@media(max-width:760px){.sequence{display:block}.sequence aside{top:0;background:var(--paper);z-index:1;padding:6px 0}.plate svg{max-height:27vh}.sequence [data-index]{scroll-margin-top:calc(27vh + 70px);min-height:0;padding:36px 0}}
+@media(max-height:500px){.sequence aside{position:static}.sequence [data-index]{scroll-margin-top:1em}}

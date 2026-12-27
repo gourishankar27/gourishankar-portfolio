@@ -18,6 +18,7 @@ import {
   type Inputs,
 } from "./models";
 import {Sessions, Mode, Comparison, Share, useExperiment, type Session} from "./Session"
+import {observation} from "./optics"
 import type { Demo } from "./catalog";
 
 const Depth = dynamic(() => import("./Depth"), {
@@ -234,10 +235,12 @@ function usePlayback(
   }, [advance]);
   useEffect(() => {
     if (mode !== "running") return;
+    let active=true;
+    const observer=new IntersectionObserver(([e])=>{active=e.isIntersecting});const stage=document.getElementById("demo");if(stage)observer.observe(stage);
     let frame = 0,
       previous = 0;
     const tick = (time: number) => {
-      if (document.hidden) previous = 0;
+      if (document.hidden||!active) previous = 0;
       else if (!previous || time - previous >= 33) {
         elapsed.current += previous ? Math.min(100, time - previous) : 0;
         previous = time;
@@ -251,7 +254,7 @@ function usePlayback(
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {observer.disconnect();cancelAnimationFrame(frame)};
   }, [mode, duration]);
   return {
     running: mode === "running",
@@ -284,11 +287,11 @@ function usePlayback(
 }
 type Props = { demo: Demo };
 function Sphere({ demo }: Props) {
-  const [s, set] = useState(initial.sphere),
+  const [s, set,session] = useExperiment("sphere"),measurement=observation(s.speed),
     [depth, show] = useState(false);
   const start = useRef(s.yaw);
   const anim = usePlayback(
-    14400,
+    360000 / Math.max(1,s.speed),
     (t) => {
       if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches)
         start.current = s.yaw;
@@ -315,7 +318,7 @@ function Sphere({ demo }: Props) {
     <Frame
       demo={demo}
       running={anim.running}
-      figure={models.sphere(s)}
+      session={session} figure={models.sphere(s)}
       reset={() => {
         update(initial.sphere);
         show(false);
@@ -324,7 +327,7 @@ function Sphere({ demo }: Props) {
         move: (_, d) => rotate(d.x * 0.75, d.y * 0.65),
         arrows: (x, y) => rotate(x * 3, y * 3),
       }}
-      extra={depth && <Depth state={s} />}
+      extra={<>{depth && <Depth state={s} />}</>}
     >
       <Range
         id="yaw"
@@ -353,8 +356,10 @@ function Sphere({ demo }: Props) {
         unit="%"
         change={(fov) => update({ fov })}
       />
+      <Range id="angular" label="Angular speed" min={0} max={90} value={s.speed} unit="°/s" change={speed=>update({speed})}/>
+      <p className="trail">Synthetic ray · 40 ms at f = 240 px. Mean offset {measurement.center.toFixed(2)} px → first-order estimate {measurement.extrapolated.toFixed(5)} px. Spread {measurement.spread.toFixed(2)} px.</p>
       <div className="run">
-        {anim.play("Rotate")}
+        {anim.play("Rotate", !s.speed)}
         <button
           aria-pressed={s.sensor}
           onClick={() => update({ sensor: !s.sensor })}

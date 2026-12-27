@@ -10,6 +10,7 @@ import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";
 import { introductions } from "@/labs/questions";
+import { Research } from "@/labs/Research";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
 import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
@@ -65,7 +66,7 @@ export default async function ProjectPage({ params }: Props) {
         {demo.date}
       </div>
       <h1>{demo.title}</h1>
-      <p className="brief">{demo.pitch} {introductions[demo.model]} <a className="textlink" href="#results">Evidence ↓</a></p>
+      <p className="brief">{demo.pitch} {introductions[demo.model]} <a className="textlink" href="#results">Evidence ↓</a> {demo.model==="sphere"&&<a className="textlink" href="#research-story">Seven research chapters ↓</a>}</p>
 <Chips list={demo.skills} />
       <Lab demo={demo} />
       <p className="limit">
@@ -102,6 +103,7 @@ export default async function ProjectPage({ params }: Props) {
           Full case study ↓
         </a>
       </div>
+{demo.model==="sphere"&&<Research/>}
       <div className="case">
         <StoryRail
           model={demo.model}
