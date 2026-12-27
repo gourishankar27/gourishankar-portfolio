@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
+import { profileCopy } from "@/lib/profile-copy";
 import { useState } from "react";
 import { api, size, type View } from "./api";
 import {
@@ -168,7 +169,7 @@ export function Special({
     "downloadFilename",
     "publishedAt",
   ];
-  const fields = { ...v };
+  const fields: Fields = { ...(kind === "profile" ? profileCopy : {}), ...v };
   const [columns, setColumns] = useState<string[]>([]),
     [message, show] = useState("");
   const options: Record<string, string[]> = {};

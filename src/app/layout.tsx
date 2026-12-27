@@ -103,7 +103,7 @@ export default function RootLayout({
         jobTitle: siteConfig.role,
         affiliation: {
           "@type": "Organization",
-          name: "Arizona State University",
+          name: siteConfig.organization,
         },
         email: siteConfig.email,
         // telephone: siteConfig.phone,

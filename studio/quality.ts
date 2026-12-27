@@ -1,3 +1,4 @@
+import { described } from "./editorial";
 import { graph } from "./graph";
 import { type Doc, route } from "./model";
 export function contrast(a: string, b: string) {
@@ -32,7 +33,7 @@ export function health(docs: Doc[]) {
     if (["project", "article"].includes(d.kind)) paths.add(route(d));
     if (d.kind === "media") paths.add(String(d.data.path));
   }
-  for (const d of docs) {
+  for (const d of described(docs)) {
     const v = d.data,
       warn = (m: string) => warnings.push(d.key + " · " + m),
       fail = (m: string) => errors.push(d.key + " · " + m);
@@ -78,9 +79,11 @@ export function health(docs: Doc[]) {
       !docs.some(
         (x) =>
           x.kind === "project" &&
-          JSON.stringify([x.data.tech, x.data.tags])
-            .toLowerCase()
-            .includes(String(v.label).toLowerCase()),
+          [v.label, ...(v.aliases as string[])].some((term) =>
+            JSON.stringify([x.data.tech, x.data.tags])
+              .toLowerCase()
+              .includes(String(term).toLowerCase()),
+          ),
       )
     )
       warn("Check skill against technology aliases or link a project");

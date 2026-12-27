@@ -14,8 +14,19 @@ import { homedir } from "node:os";
 export const root = process.cwd();
 export const dataDir = resolve(
   process.env.STUDIO_HOME ||
-    join(process.env.LOCALAPPDATA || homedir(), "GShankarStudio"),
+    join(process.env.LOCALAPPDATA || homedir(), "GShankarStudioPhase4"),
 );
+function protectOriginal(dir: string) {
+  const original = resolve(
+    process.env.LOCALAPPDATA || homedir(),
+    "GShankarStudio",
+  );
+  const path = existsSync(dir) ? realpathSync(dir) : resolve(dir);
+  const rel = relative(original, path);
+  if (!rel || (!isAbsolute(rel) && !rel.startsWith("..")))
+    throw Error("Phase 3 storage is read-only. Use an isolated Phase 4 copy.");
+}
+protectOriginal(dataDir);
 export const hash = (v: Buffer | string) =>
   createHash("sha256").update(v).digest("hex");
 export function child(dir: string, ...pieces: string[]) {
@@ -32,6 +43,7 @@ export function child(dir: string, ...pieces: string[]) {
   return path;
 }
 export function home(dir: string) {
+  protectOriginal(dir);
   mkdirSync(dir, { recursive: true });
   const rel = relative(realpathSync(root), realpathSync(dir));
   if (!isAbsolute(rel) && !rel.startsWith(".."))

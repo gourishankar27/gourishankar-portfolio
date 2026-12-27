@@ -31,7 +31,7 @@ export default async function About({
             jobTitle: siteConfig.role,
             affiliation: {
               "@type": "Organization",
-              name: "Arizona State University",
+              name: siteConfig.organization,
             },
           },
         }}
@@ -51,16 +51,9 @@ export default async function About({
           <p>{siteConfig.bio}</p>
 
           <div>
-            <p>
-              I&apos;m a software engineer working at the intersection of
-              robotics, artificial intelligence, and reliable software systems.
-            </p>
-            <p>
-              What interests me most is understanding a complete system: how its
-              components interact, where it can fail, and what the measurements
-              actually tell us. I enjoy turning research ideas into working
-              implementations and improving them through careful evaluation.
-            </p>
+            {siteConfig.biography.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
         </div>
       </div>

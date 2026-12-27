@@ -131,7 +131,7 @@ function Login({ refresh }: { refresh: () => void }) {
         </button>
         <p role="alert">{error}</p>
         <small>
-          Find owner.key in %LOCALAPPDATA%\\GShankarStudio. The key never
+          Find owner.key in %LOCALAPPDATA%\\GShankarStudioPhase4. The key never
           belongs in a public export.
         </small>
       </form>
@@ -447,7 +447,7 @@ function App() {
           </div>
           <span className="status">
             <i />
-            Local only
+            Private Studio
           </span>
           <a
             className="btn"

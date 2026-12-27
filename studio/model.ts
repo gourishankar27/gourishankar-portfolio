@@ -99,6 +99,8 @@ export const specs = {
     location: line,
     socials: z.object({ github: name, linkedin: name }),
     bio: name,
+    biography: lines.optional(),
+    organization: name.optional(),
   }),
   home: z.strictObject({
     intro: name,

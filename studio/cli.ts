@@ -7,8 +7,8 @@ import { child, home, dataDir, json, write } from "./paths";
 import { initialize } from "./db";
 import { operations } from "./operations";
 import { counts, seed } from "./import";
-const editor = Number(process.env.STUDIO_PORT || 3300),
-  preview = Number(process.env.PREVIEW_PORT || 3301);
+const editor = Number(process.env.STUDIO_PORT || 3400),
+  preview = Number(process.env.PREVIEW_PORT || 3401);
 const command = process.argv[2] || "both";
 function busy(port: number) {
   return new Promise<boolean>((resolve) => {

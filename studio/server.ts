@@ -1,3 +1,4 @@
+import { described } from "./editorial";
 import sharp from "sharp";
 import { createServer, type IncomingMessage } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
@@ -24,7 +25,7 @@ import { upload } from "./files";
 import { compose } from "./project";
 import { blob } from "./paths";
 export function state(db: Store, preview: number) {
-  const docs = db.all(),
+  const docs = described(db.all()),
     relations = graph(docs);
   const report = health(docs);
   return {
@@ -153,8 +154,8 @@ const mime: Record<string, string> = {
 };
 export async function serve(
   db: Store,
-  admin = 3300,
-  preview = 3301,
+  admin = 3400,
+  preview = 3401,
   mode = "both",
 ) {
   const sessions = new Sessions(owner(db.dir), "gs_" + admin, db.dir);
@@ -323,8 +324,8 @@ export function start() {
   const db = initialize();
   return serve(
     db,
-    Number(process.env.STUDIO_PORT || 3300),
-    Number(process.env.PREVIEW_PORT || 3301),
+    Number(process.env.STUDIO_PORT || 3400),
+    Number(process.env.PREVIEW_PORT || 3401),
     process.argv[3],
   );
 }

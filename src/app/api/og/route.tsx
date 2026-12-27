@@ -69,7 +69,9 @@ export async function GET(request: Request) {
             <div style={{ fontWeight: 700 }}>
               Robotics & AI Software Engineer
             </div>
-            <div style={{ opacity: 0.85 }}>gshankar.me</div>
+            <div style={{ opacity: 0.85 }}>
+              {new URL(siteConfig.url).hostname}
+            </div>
           </div>
           <div
             style={{

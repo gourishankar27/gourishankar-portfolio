@@ -1,5 +1,7 @@
+import { profileCopy } from "./profile-copy";
 import profile from "@/snapshot/profile.json";
 export const siteConfig = {
+  ...profileCopy,
   ...profile,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? profile.url,
 };

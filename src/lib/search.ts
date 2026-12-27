@@ -34,6 +34,12 @@ export const lookup: SearchProvider = (q, data) => {
   const selected = (...ids: string[]) =>
     ids.flatMap((id) => data.filter((a) => a.id === id));
   if (!hasResume) {
+    if (/\bspacecraft attitude\b/.test(v)) return selected("star");
+    if (
+      /\b(asu|arizona state university)\b/.test(v) &&
+      /\b(study|studied|degree|education|gpa)\b/.test(v)
+    )
+      return selected("education");
     if (/\b(panda|franka|robot arm)\b/.test(v)) return selected("panda");
     if (/\b(goalie|interception)\b/.test(v)) return selected("goalie");
     if (
