@@ -42,7 +42,8 @@ export function getRelatedProjects(projectId: string, limit = 3): Project[] {
   const baseTags = base.tags ?? [];
   const baseTech = base.tech ?? [];
 
-  const scored = getAllProjects()
+  const preferred=(base as Project&{related?:string[]}).related??[]
+ const scored = getAllProjects()
     .filter((p) => p.id !== projectId)
     .map((p) => {
       const tagOverlap = overlapCount(baseTags, p.tags);
@@ -50,7 +51,7 @@ export function getRelatedProjects(projectId: string, limit = 3): Project[] {
       const sameCategory = p.category === base.category;
 
       // Weighted score tuned for autonomy portfolios: tags matter most.
-      const score = tagOverlap * 3 + (sameCategory ? 2 : 0) + techOverlap * 1;
+      const score = (preferred.includes(p.id)?10000:0)+tagOverlap * 3 + (sameCategory ? 2 : 0) + techOverlap * 1;
 
       return { p, score, tagOverlap, techOverlap };
     })

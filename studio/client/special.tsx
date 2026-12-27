@@ -28,10 +28,13 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  const patch=(x:Fields)=>update({...v,...x})
  const omit=['hash','webHash','bytes','webBytes','path','format','model','template','pdfPath','downloadFilename','publishedAt']
  const fields={...v}
+ const [columns,setColumns]=useState<string[]>([]),[message,show]=useState('')
  const options:Record<string,string[]>={}
  const docs=(k:string)=>view.docs.filter(x=>x.kind===k&&x.state!=='archived')
  const projects=docs('project').map(d=>d.id)
  if(['education','experience','publication','achievement','node','skills'].includes(kind))Object.assign(fields,{order:v.order??999,...(kind!=='skills'&&kind!=='node'?{projects:v.projects||[],document:v.document||''}:{})})
+ if(kind==='dataset'&&columns.length){options.x=columns;options.y=columns}
+ if(kind==='project'){Object.assign(fields,{art:v.art||'',related:v.related||[]})}
  if(kind==='theme')options.font=['Man','Arial','system-ui']
  if(kind==='measurement')options.classification=[...classes]
  if(kind==='dataset'){options.chart=[...charts];options.missing=['Reject','Skip'];options.asset=docs('media').filter(d=>d.data.category==='Raw dataset').map(d=>d.id)}
@@ -42,6 +45,8 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  if(kind==='seo'&&!d)omit.splice(omit.indexOf('path'),1)
  const url='/api/media/'+(kind==='resume'?v.asset:d?.id)
  return <>
+ {kind==='dataset'&&<><button disabled={!v.asset} onClick={async()=>{try{const t=await api('columns',{key:'media:'+v.asset});setColumns(t.keys);show(t.count+' records · '+t.keys.join(', '))}catch(e){show((e as Error).message)}}}>Load columns</button><p>{message}</p></>}
+ {kind==='preset'&&<button disabled={!v.project} onClick={()=>{const demo=docs('demo').find(x=>x.id===v.project)?.data;if(demo)patch({parameters:Object.fromEntries(Object.keys(demo.bounds as Fields).map(k=>[k,(demo.defaults as Fields)[k]]))})}}>Load template controls</button>}
  {kind==='theme'&&<div className="actions"><button onClick={()=>update({...defaults})}>Night Sky · default</button><button onClick={()=>update({...defaults,background:'#101029',accent:'#c6b1ff',density:256})}>Nebula</button><button onClick={()=>update({...defaults,motion:0,density:72,orbits:false})}>Still</button></div>}
  {kind==='home'&&<fieldset><legend>Featured order</legend>{(v.featured as string[]).map((id,i,a)=><label key={i}>Slot {i+1}<select value={id} onChange={e=>{const next=[...a],j=a.indexOf(e.target.value);if(j!==-1)next[j]=id;next[i]=e.target.value;patch({featured:next})}}>{projects.map(k=><option key={k}>{k}</option>)}</select></label>)}</fieldset>}
  {kind==='resume'&&<><Upload category="Resume PDF" done={async m=>{await refresh();if(confirm('Select this private PDF as the draft version?'))patch({asset:m.id})}}/><a href={url} target="_blank" rel="noreferrer">Open selected PDF ↗</a><object aria-label="Selected resume" data={url} type="application/pdf" width="100%" height="320"/><p>{String(v.pdfPath)} · Approve the PDF in Media before approving this version.</p></>}

@@ -6,6 +6,7 @@ import {owner,Sessions,guard} from './auth'
 import {compile} from './bundle'
 import {graph} from './graph'
 import {clean} from './model'
+import {newProject,table,derivative,experiment,verifyDoc,preset} from './engineering'
 import {create} from './create'
 import {upload} from './files'
 import {compose} from './project'
@@ -27,7 +28,12 @@ export async function action(db:Store,input:Record<string,unknown>,preview:numbe
  case 'state':return state(db,preview)
  case 'history':return db.history(key)
  case 'restore':return db.restore(key,base,Number(input.revision))
- case 'transition':db.transition(key,base,z.enum(['draft','review','approved','archived','withdrawn']).parse(input.state),input.checked===true);return true
+ case 'project':return newProject(db,input.data,input.copy?String(input.copy):undefined)
+ case 'trial':return experiment(db.all(),db.get(key).id)
+ case 'preset':return preset(db.all(),db.get(key).data)
+ case 'columns':{const t=table(db,db.get(key));return {keys:t.keys,rows:t.rows.slice(0,6),count:t.rows.length}}
+ case 'plot':return derivative(db,db.all(),db.get(key).data)
+ case 'transition':if(input.state==='approved')verifyDoc(db,db.get(key));db.transition(key,base,z.enum(['draft','review','approved','archived','withdrawn']).parse(input.state),input.checked===true);return true
  case 'save':{
  const d=db.get(key),v=z.record(z.string(),z.unknown()).parse(input.data)
  const locked:Record<string,string[]>={media:['hash','webHash','bytes','webBytes','path','format'],resume:['pdfPath','downloadFilename'],challenge:['model'],demo:['model'],seo:['path'],project:['template']}

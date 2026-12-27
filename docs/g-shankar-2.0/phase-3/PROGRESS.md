@@ -9,3 +9,5 @@
 - [x] P3B • Chromium changed only a test measurement, verified draft and approved frames side by side, identified the robotics PDF and restored v1. Workflow test checked linked search, withdrawal, all 88 asset paths and deep equality for twelve Phase 2 data sets after restoration. Fixed surplus demo fields uncovered by the comparison.
 
 - [x] P3C • Profile, home, bounded theme, career and constellation inputs. Chromium screenshots for home, design and PDF manager. Test passed for independent PDF hashes, draft isolation, previous version, portrait fields, ordering and date checks. Typecheck and public validator passed.
+
+- [x] P3D • Wizard and linked packages, challenge configuration, deterministic trial, presets, claim references and CSV/JSON mapping. Eight solvers and negative limits, 18-step detour, dataset sampling, private ninth project and typecheck passed. Reviewed wizard and challenge captures.

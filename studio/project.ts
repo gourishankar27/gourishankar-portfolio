@@ -1,5 +1,6 @@
 import type {Store} from './db'
 import {type Doc,type Fields} from './model'
+import {experiment,derivative,preset} from './engineering'
 import {targets} from './import'
 import {graph} from './graph'
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
@@ -42,11 +43,14 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  const {defaults,bounds,access,documentation,...item}=d.data
  const challenge=find('challenge:'+d.id)
  if(!find('project:'+d.id)||!challenge)continue
- catalog[d.id]=item
+ const project=value('project:'+d.id)
+ catalog[d.id]={...item,...(project.template?{template:project.template,project:d.id,customEvidence:value('evidence:'+d.id)}:{}),...(project.art?{art:project.art}:{})}
+ if(!drafts)experiment(docs,d.id)
+ settings[d.id]={...challenge.data,defaults,bounds,access,documentation}
  const m=String(item.model)
  if(!find('project:'+d.id)?.data.template){
  evidence[m]=value('evidence:'+d.id)
- settings[m]={...challenge.data,defaults,bounds,access,documentation}
+ 
  }
  }
  const articles=groups('article').filter(d=>!drafts||d.key===selected||!selected||!!d.approved).map(d=>{
@@ -56,7 +60,7 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  })
  const links=groups('article').map(d=>({slug:d.id,related:d.data.related,preset:d.data.preset,dataset:d.data.dataset}))
  const measurements=groups('measurement').map(({id,data:v})=>({id,project:v.project,name:v.name,value:v.value,unit:v.unit,source:v.source,classification:v.classification,definition:v.definition,limitations:v.limitations,conditions:v.conditions}))
- const extensions={measurements,links,presets:groups('preset').map(d=>({id:d.id,...d.data})),datasets:[] as Fields[]}
+ const extensions={measurements,links,presets:groups('preset').map(d=>({id:d.id,project:d.data.project,name:d.data.name,description:d.data.description,token:preset(docs,d.data)})),datasets:groups('dataset').map(d=>({id:d.id,...derivative(db,docs,d.data)}))}
  Object.assign(records,{catalog,evidence,settings,extensions,profile:value('profile:profile'),home:value('home:home'),theme:value('theme:theme'),routes:(value('navigation:menu').items as Fields[]).map(v=>[v.label,v.href]),seo:groups('seo').map(d=>d.data),constellation:groups('node').map(d=>d.data),published:articles})
  // Expand references as plain text, never as executable source or unescaped JSON.
  const output=JSON.parse(JSON.stringify(records),(_,v)=>typeof v==='string'?v.replace(/\{\{([a-z0-9-]+)(:number)?\}\}/g,(_s,id,n)=>{

@@ -8,6 +8,7 @@ export function Field({name,v,set}:{name:string,v:unknown,set:(x:unknown)=>void}
  if(typeof v==='boolean')return <label><input type="checkbox" checked={v} onChange={e=>set(e.target.checked)}/>{title}</label>
  if(typeof v==='number')return <label>{title}<input type="number" step="any" value={text??String(v)} onChange={e=>{change(e.target.value);set(e.target.valueAsNumber)}}/></label>
  if(Array.isArray(v)){
+ if(!v.length&&["links","media","metrics","sections"].includes(name))return <button onClick={()=>set([({links:{label:"",href:"",type:"docs"},media:{type:"image",src:"",alt:""},metrics:{label:"",value:""},sections:{id:"",title:"",paragraphs:[]}} as Fields)[name]])}>Add {title}</button>
  if(v.every(x=>typeof x==='string'||typeof x==='number'))return <label>{title} <small>One entry per line</small><textarea rows={Math.min(9,v.length+1)} value={text??v.join('\n')} onChange={e=>{const a=e.target.value;change(a);const lines=a.split('\n').filter(Boolean);set(typeof v[0]==='number'||name==='walls'?lines.map(Number):lines)}}/></label>
  return <details><summary>{title} · {v.length}</summary>{v.map((x,i)=><fieldset key={i}><legend>{x.title||x.label||i+1}</legend><Form data={x} update={a=>set(v.map((y,j)=>i===j?a:y))}/><button onClick={()=>confirm('Remove this entry?')&&set(v.filter((_,j)=>j!==i))}>Remove entry</button></fieldset>)}<button onClick={()=>set([...v,structuredClone(v.at(-1))])}>Add {title}</button></details>
  }

@@ -24,7 +24,7 @@ export function ProjectCard({
     >
       <div className="cover">
         <Image
-          src={"/figures/" + id + ".svg"}
+          src={item.art||"/figures/" + (item.template||id) + ".svg"}
           fill
           sizes="(max-width: 760px) 90vw, (max-width: 1190px) 45vw, 30vw"
           style={{ objectFit: "contain" }}

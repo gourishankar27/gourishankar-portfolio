@@ -14,14 +14,15 @@ import {
   type Available,
   type Assessment,
 } from "./challenges";
+import {config,assess,clampInputs,type Settings} from './configuration'
 import type { Inputs } from "./models";
 
 const Route = createContext<{
-  token: string | null;
+  project?:string;token: string | null;
   restart: (token: string | null) => void;
   mark: (token: string) => void;
 }>({ token: null, restart: () => {}, mark: () => {} });
-export function Sessions({ children }: { children: ReactNode }) {
+export function Sessions({ children,project }: {project?:string; children: ReactNode }) {
   const [address, set] = useState({
     token: null as string | null,
     revision: 0,
@@ -46,7 +47,7 @@ export function Sessions({ children }: { children: ReactNode }) {
   return (
     <Route.Provider
       value={{
-        ...address,
+        ...address,project,
         restart,
         mark: (token) => set((v) => ({ ...v, token })),
       }}
@@ -64,18 +65,20 @@ export type Session = {
   message: string;
   url: string;
   result: Assessment;
-  model: Available;
+  model: Available;settings?:Settings;
 };
 export function useExperiment<K extends Available>(model: K) {
-  const { token, restart, mark } = useContext(Route);
+  const { token, restart, mark,project } = useContext(Route);
   const [base] = useState(() => restore(model, token));
-  const [s, set] = useState<Inputs[K]>(base.s);
+  const settings=config(project||challengeFor(model).project)
+ const [s,change]=useState<Inputs[K]>(()=>!token&&settings?settings.defaults as Inputs[K]:base.s)
+ function set(next:React.SetStateAction<Inputs[K]>){change(old=>clampInputs(typeof next==='function'?next(old):next,settings))}
   const [report, reportLink] = useState({ message: "", url: "", snapshot: "" });
   const c = challengeFor(model),
     guided = base.guided,
     snapshot = encode(model, s, guided);
   function start(guided: boolean) {
-    const token = guided ? encode(model, c.start, true) : null;
+    const token = guided ? encode(model, (settings?.start as Inputs[K])??c.start, true) : null;
     const u = new URL(location.href);
     if (token) u.searchParams.set("exp", token);
     else u.searchParams.delete("exp");
@@ -105,7 +108,7 @@ export function useExperiment<K extends Available>(model: K) {
     guided,
     start,
     share,
-    result: c.evaluate(s),
+    result: assess(model,s,settings),settings,
     message:
       report.snapshot === snapshot
         ? report.message
@@ -118,7 +121,7 @@ export function useExperiment<K extends Available>(model: K) {
 }
 export function Mode({ session }: { session: Session }) {
   const { guided, model, start } = session,
-    c = challengeFor(model);
+    c = session.settings??challengeFor(model);
   return (
     <div className="modes">
       <div role="group" aria-label="Experiment mode" className="options">
@@ -151,7 +154,7 @@ export function Comparison({
   running?: boolean;
 }) {
   const { result: r, model, guided } = session,
-    c = challengeFor(model);
+    c = session.settings??challengeFor(model);
   return (
     <div className="compare">
       <dl>

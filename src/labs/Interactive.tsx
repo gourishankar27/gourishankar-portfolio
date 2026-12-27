@@ -819,7 +819,7 @@ const components = {
 export default function Interactive({ demo }: Props) {
   const Lab = components[demo.model];
   return (
-    <Sessions>
+    <Sessions project={demo.project}>
       <Lab demo={demo} />
     </Sessions>
   );

@@ -1,5 +1,6 @@
 import type { Model } from "./models";
 export interface Demo {
+ project?:string;template?:string;art?:string;customEvidence?:{kind:string;label:string;source:string}
   model: Model;
   color: string;
   skill: string;
