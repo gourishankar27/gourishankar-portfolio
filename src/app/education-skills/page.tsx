@@ -1,3 +1,5 @@
+import {CareerLinks} from '@/components/CareerLinks'
+import nodesData from '@/snapshot/constellation.json'
 import { meta } from "@/lib/meta";
 import { Heading, Entry, Bullets } from "@/components/UI";
 import { education } from "@/data/education";
@@ -15,36 +17,13 @@ export const metadata = meta(
 );
 export default function Education() {
   const projects = getAllProjects();
-  const nodes = [
-    "ROS 2",
-    "Gazebo",
-    "C++",
-    "Navigation",
-    "MoveIt 2",
-    "Planning",
-    "Python",
-    "Sensors",
-    "PyTorch",
-    "OpenCV",
-    "FastAPI",
-    "Retrieval",
-  ]
-    .map((label) => ({
+  const nodes = (nodesData as {label:string,aliases:string[],projects:string[],related:string[]}[]).map(({label,aliases,projects:ids,related})=>({related,aliases,
       label,
       projects: projects
-        .filter((p) =>
-          [...(p.tech ?? []), ...(p.tags ?? []), ...demoFor(p.id).skills].some(
+        .filter((p) => ids.length ? ids.includes(p.id) : [...(p.tech ?? []), ...(p.tags ?? []), ...demoFor(p.id).skills].some(
             (t) =>
-              t
-                .toLowerCase()
-                .includes(
-                  (label === "Sensors"
-                    ? "sensor integration"
-                    : label
-                  ).toLowerCase(),
-                ),
-          ),
-        )
+              [label,...aliases].some(a=>t.toLowerCase().includes(a.toLowerCase()))),
+          )
         .map((p) => {
           const d = demoFor(p.id);
           return {
@@ -87,7 +66,7 @@ export default function Education() {
             <p>{e.details}</p>
             <Bullets items={e.highlights} />
           </details>
-        </Entry>
+        <CareerLinks entry={e}/></Entry>
       ))}
       <Constellation
         nodes={nodes}

@@ -2,7 +2,8 @@ import {useState,useEffect,useRef} from 'react'
 import {Save,History,ChevronLeft,Columns2,Undo2,Plus} from 'lucide-react'
 import {Listing,modules,type Page} from './main'
 import {api,stamp,type View} from './api'
-import {Form} from './fields'
+import {New,Special} from './special'
+import {blanks} from '../create'
 import {type Doc,type Fields,type State,label} from '../model'
 import {Preview} from './preview-pane'
 export type Props={view:View,page:Page,id?:string,refresh:()=>Promise<void>,notify:(msg:string)=>void}
@@ -11,8 +12,9 @@ export function Workspace(props:Props){
  const {view,page,id}=props,rows=view.docs.filter(x=>x.kind===page),single=['home','theme','profile','navigation'].includes(page)
  const d=rows.find(x=>x.id===id)||(single?rows[0]:undefined)
  const [filter,search]=useState('')
+ if(id==="new")return <New {...props}/>
  if(d)return <Editor {...props} d={d}/>
- return <section className="card"><div className="between"><h1>{modules[page][0]}</h1>{!single&&<a className="btn primary" href={'#'+page+'/new'}><Plus/>New record</a>}</div><input type="search" aria-label="Filter records" placeholder="Filter by name or state" value={filter} onChange={e=>search(e.target.value)}/><Listing docs={rows.filter(d=>(label(d)+' '+d.state).toLowerCase().includes(filter.toLowerCase()))}/></section>
+ return <section className="card"><div className="between"><h1>{modules[page][0]}</h1>{!single&&(page==="project"||page==="media"||Object.hasOwn(blanks,page))&&<a className="btn primary" href={'#'+page+'/new'}><Plus/>New record</a>}</div><input type="search" aria-label="Filter records" placeholder="Filter by name or state" value={filter} onChange={e=>search(e.target.value)}/><Listing docs={rows.filter(d=>(label(d)+' '+d.state).toLowerCase().includes(filter.toLowerCase()))}/></section>
 }
 function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  const [v,update]=useState(d.data),[status,show]=useState('Saved'),[history,list]=useState<Revision[]>([]),[preview,split]=useState(true),[epoch,bump]=useState(0)
@@ -51,6 +53,6 @@ function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  <button disabled={dirty} onClick={()=>transition('archived')}>Archive</button><button disabled={dirty} onClick={()=>transition('withdrawn')}>Withdraw</button></>}
  <button onClick={async()=>list(history.length?[]:await api('history',{key}))}><History/>History</button></div>
  {history.map(h=><details key={h.rev}><summary>v{h.rev} · {h.summary} · {stamp(h.updated)}</summary>{Object.keys({...v,...h.data}).filter(k=>JSON.stringify(h.data[k])!==JSON.stringify(v[k])).map(k=><div key={k}><b>{k}</b><div className="pair"><pre>{JSON.stringify(h.data[k],null,2)}</pre><pre>{JSON.stringify(v[k],null,2)}</pre></div></div>)}<button disabled={dirty||d.rev===h.rev} onClick={()=>confirm('Restore as a new private revision?')&&run(async()=>{const item=await api('restore',{key,base:d.rev,revision:h.rev});reset(item.data);list([])})}>Restore v{h.rev}</button></details>)}</section>
- <section className="card" key={epoch}><h2>{modules[d.kind][0]}</h2><Form data={v} update={update} omit={['hash','webHash','bytes','webBytes','path','format','model','template','pdfPath','downloadFilename','publishedAt']}/></section></div>
+ <section className="card" key={epoch}><h2>{modules[d.kind][0]}</h2><Special kind={d.kind} {...{v,view,refresh,d,update}}/></section></div>
  {preview&&<Preview d={d} port={view.preview}/>}</div></>
 }

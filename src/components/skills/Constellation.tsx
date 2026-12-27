@@ -9,7 +9,7 @@ type Entry = {
   experience: string;
   url: string;
 };
-export type NodeData = { label: string; projects: Entry[] };
+export type NodeData = { label:string;projects:Entry[];aliases?:string[];related?:string[]};
 const points = [
   [43, 44],
   [17, 13],
@@ -35,22 +35,23 @@ export function Constellation({
   const [query, search] = useState(""),
     [group, filter] = useState("All"),
     [chosen, select] = useState("ROS 2"),
-    [list, toggle] = useState(false);
+    [forced, toggle] = useState(false);
+ const list=forced||nodes.length>points.length;
   const matches = nodes.filter(
     (n) =>
-      normalize(n.label).includes(normalize(query)) &&
+      [n.label,...(n.aliases??[])].some(k=>normalize(k).includes(normalize(query))) &&
       n.projects.some((p) => group === "All" || p.group === group),
   );
   const selected = matches.find((n) => n.label === chosen) ?? matches[0];
   const links = selected
     ? nodes.filter(
         (n) =>
-          n !== selected &&
+          n !== selected && (selected.related?.includes(n.label)||
           n.projects.some(
             (p) =>
               (group === "All" || group === p.group) &&
               selected.projects.some((t) => t.id === p.id),
-          ),
+          )),
       )
     : [];
   const active = matches.indexOf(selected);

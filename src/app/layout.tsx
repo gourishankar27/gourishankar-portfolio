@@ -1,3 +1,4 @@
+import {Appearance} from '@/components/Appearance'
 import { articles } from "@/content/articles";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.title,
-    template: "%s | Gourishankar Bansode",
+    template: "%s | "+siteConfig.name,
   },
   description: siteConfig.description,
   keywords: [
@@ -126,7 +127,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className="antialiased"><Appearance/>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"

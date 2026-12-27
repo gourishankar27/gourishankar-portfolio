@@ -1,3 +1,4 @@
+import home from '@/snapshot/home.json'
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig, absoluteUrl } from "@/lib/seo";
@@ -38,7 +39,7 @@ export default async function About({
       <Heading eyebrow={siteConfig.name} title="About & Resumes" />
       <div className="profile">
         <Image
-          src="/images/avatar.jpg"
+          src={home.photo}
           width={1444}
           height={1383}
           sizes="280px"
@@ -48,10 +49,7 @@ export default async function About({
         <div id="bio">
           <h2>From software to robotics</h2>
           <p>
-            I started in computer vision and software engineering in India. At
-            Tata Advanced Systems, I led a team working on telemetry and
-            automation. I moved to Arizona to study robotics and autonomous
-            systems at ASU.
+            {siteConfig.bio}
           </p>
 
           <div>

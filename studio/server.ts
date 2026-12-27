@@ -6,6 +6,8 @@ import {owner,Sessions,guard} from './auth'
 import {compile} from './bundle'
 import {graph} from './graph'
 import {clean} from './model'
+import {create} from './create'
+import {upload} from './files'
 import {compose} from './project'
 import {blob} from './paths'
 export function state(db:Store,preview:number){
@@ -20,6 +22,8 @@ async function parse(req:IncomingMessage){
 export async function action(db:Store,input:Record<string,unknown>,preview:number){
  const key=String(input.key),base=Number(input.base)
  switch(input.action){
+ case 'create':return create(db,clean(input as unknown as Parameters<typeof clean>[0]))
+ case 'upload':return upload(db,String(input.name),Buffer.from(String(input.value),'base64'),String(input.category),input.replace?String(input.replace):undefined,base)
  case 'state':return state(db,preview)
  case 'history':return db.history(key)
  case 'restore':return db.restore(key,base,Number(input.revision))

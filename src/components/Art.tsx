@@ -1,3 +1,4 @@
+import theme from '@/snapshot/theme.json'
 export function Orbit() {
   return (
     <svg
@@ -38,7 +39,7 @@ function background() {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
-  const dots = Array.from({ length: 192 }, (_, i) => (
+  const dots = Array.from({ length: theme.density }, (_, i) => (
     <circle
       key={i}
       cx={Math.floor(random() * 1000)}

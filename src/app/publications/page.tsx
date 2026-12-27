@@ -1,3 +1,4 @@
+import {CareerLinks} from '@/components/CareerLinks'
 import Link from "next/link";
 import { meta } from "@/lib/meta";
 import { publications } from "@/data/publications";
@@ -57,7 +58,7 @@ export default function Publications() {
               <pre>{p.bibtex}</pre>
             </details>
           )}
-        </Entry>
+        <CareerLinks entry={p}/></Entry>
       ))}
       <section className="panel space">
         <p className="cap">Current research</p>
