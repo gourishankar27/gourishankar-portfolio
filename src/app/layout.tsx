@@ -1,34 +1,40 @@
+import { articles } from "@/content/articles";
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter, Space_Grotesk } from "next/font/google";
 import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { PageShell } from "@/components/layout/PageShell";
 import { absoluteUrl, ogImageUrl, siteConfig } from "@/lib/seo";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-});
 
 export const metadata: Metadata = {
+  robots:
+    process.env.NODE_ENV === "development" || process.env.PRIVATE_REVIEW === "1"
+      ? { index: false, follow: false }
+      : undefined,
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.title,
     template: "%s | Gourishankar Bansode",
   },
   description: siteConfig.description,
-  keywords: ["AI Engineer", "Applied AI", "Robotics Software Engineer", "Autonomous Systems", "Self-Hosted LLMs", "Retrieval-Augmented Generation", "ROS 2", "C++", "Python", "Computer Vision", "Motion Planning", "FastAPI", "Software Engineering"],
+  keywords: [
+    "AI Engineer",
+    "Applied AI",
+    "Robotics Software Engineer",
+    "Autonomous Systems",
+    "Self-Hosted LLMs",
+    "Retrieval-Augmented Generation",
+    "ROS 2",
+    "C++",
+    "Python",
+    "Computer Vision",
+    "Motion Planning",
+    "FastAPI",
+    "Software Engineering",
+  ],
   alternates: {
     canonical: "/",
+    types: { "application/rss+xml": "/feed.xml" },
   },
   openGraph: {
     type: "website",
@@ -67,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   // Prevent theme “flash” by applying the persisted user preference as early as possible.
-  // If no preference is stored, we fall back to prefers-color-scheme via CSS.
+  // If no preference is stored, Night Sky is the default.
   const themeInitScript = `(() => {
     try {
       const stored = localStorage.getItem('theme');
@@ -87,7 +93,10 @@ export default function RootLayout({
         name: siteConfig.name,
         url: siteConfig.url,
         jobTitle: siteConfig.role,
-        affiliation: { "@type": "Organization", name: "Arizona State University" },
+        affiliation: {
+          "@type": "Organization",
+          name: "Arizona State University",
+        },
         email: siteConfig.email,
         // telephone: siteConfig.phone,
         address: {
@@ -116,30 +125,41 @@ export default function RootLayout({
   };
 
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
-      suppressHydrationWarning
-    >
-      <body
-        className="antialiased"
-      >
-        <script
-          dangerouslySetInnerHTML={{ __html: themeInitScript }}
-        />
+    <html lang="en" suppressHydrationWarning>
+      <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData),
+            __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
           }}
         />
-        <div className="min-h-screen flex flex-col bg-[color:var(--canvas)] text-[color:var(--text)]">
-          <Header />
-          <PageShell>{children}</PageShell>
-          <Footer />
-        </div>
-        <Analytics />
-        <SpeedInsights />
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <noscript>
+          <style>
+            {
+              ".controls button,.controls .range,.controls fieldset,.tools,.foot button,.filters{display:none!important}"
+            }
+          </style>
+        </noscript>
+        <Header
+          notes={articles.map((a) => ({
+            id: a.slug,
+            label: a.title,
+            answer: a.summary,
+            terms: [
+              a.title.toLowerCase(),
+              ...a.topics.map((t) => t.toLowerCase()),
+            ],
+            source: "/articles/" + a.slug,
+          }))}
+        />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

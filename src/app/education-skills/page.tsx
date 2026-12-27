@@ -1,47 +1,54 @@
-import type { Metadata } from "next";
-import { EducationTimeline } from "@/components/education/EducationTimeline";
+import { meta } from "@/lib/meta";
+import { Heading, Entry, Bullets } from "@/components/UI";
+import { education } from "@/data/education";
 import { SkillsGrid } from "@/components/skills/SkillsGrid";
-import { absoluteUrl, ogImageUrl } from "@/lib/seo";
-
-const description = "Education in Robotics and Autonomous Systems at Arizona State University and Intelligent Systems at MIT-ADT University, with skills across applied AI, robotics, software engineering, and research evaluation.";
-export const metadata: Metadata = {
-  title: "Education & Skills",
-  description,
-  alternates: { canonical: "/education-skills" },
-  openGraph: { title: "Education & Skills | Gourishankar Bansode", description, url: absoluteUrl("/education-skills"), images: [ogImageUrl({ title: "Education & Skills", subtitle: "AI · Robotics · Software Engineering" })] },
-  twitter: { card: "summary_large_image", title: "Education & Skills | Gourishankar Bansode", description, images: [ogImageUrl({ title: "Education & Skills", subtitle: "AI · Robotics · Software Engineering" })] },
-};
-
-export default function EducationSkillsPage() {
+import { catalog } from "@/labs/catalog";
+import Link from "next/link";
+export const metadata = meta(
+  "/education-skills",
+  "Education & Skills",
+  "Robotics and AI at Arizona State University, computer science at MIT-ADT and interactive demonstrations of engineering skills.",
+);
+export default function Education() {
   return (
-    <div className="space-y-10">
-      <header>
-        <h1
-          className="text-2xl sm:text-3xl font-semibold tracking-tight"
-          style={{ fontFamily: "var(--font-display)" }}
+    <div className="wrap reading">
+      <Heading eyebrow="Academic background" title="Education & Skills" />
+      {education.map((e) => (
+        <Entry
+          key={e.id}
+          id={e.id}
+          date={e.period}
+          title={e.school}
+          subtitle={e.degree + " · " + e.field}
         >
-          Education &amp; Skills
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-[color:var(--muted-2)] max-w-3xl">
-          Academic study in robotics, autonomous systems, and intelligent systems,
-          alongside practical work in LLM applications, perception, planning,
-          backend software, and research evaluation.
-        </p>
-      </header>
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-[color:var(--muted)] uppercase tracking-[0.18em]">
-          Education
-        </h2>
-        <EducationTimeline />
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-[color:var(--muted)] uppercase tracking-[0.18em]">
-          Skills
-        </h2>
-        <SkillsGrid />
-      </section>
+          <p>
+            {e.gpa && (
+              <>
+                GPA {e.gpa.value} / {e.gpa.scale} ·{" "}
+              </>
+            )}
+            {e.location}
+          </p>
+          <details className="record">
+            <summary>Coursework and projects</summary>
+            <p>{e.details}</p>
+            <Bullets items={e.highlights} />
+          </details>
+        </Entry>
+      ))}
+      <h2 className="space">Skills in practice</h2>
+      <div className="skills">
+        {Object.entries(catalog).map(([id, d]) => (
+          <Link key={id} prefetch={false} href={"/projects/" + id + "#demo"}>
+            <b>{d.skill}</b>
+            <span>{d.title} →</span>
+          </Link>
+        ))}
+      </div>
+      <h2 className="space" id="skills">
+        Technical skills
+      </h2>
+      <SkillsGrid />
     </div>
   );
 }

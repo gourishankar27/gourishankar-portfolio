@@ -7,7 +7,6 @@ export const siteConfig = {
     "Robotics and AI Software Engineer with professional C++ and Python experience, specializing in self-hosted LLMs, AI agents, retrieval systems, autonomous navigation, computer vision, state estimation, and reliable software engineering.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://gshankar.me",
   email: "gourishankar@asu.edu",
-  // phone: "+1-602-491-8770",
   location: "Tempe, Arizona, United States",
   socials: {
     github: "https://github.com/gourishankar27",

@@ -1,27 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getAllProjects } from "@/lib/projects";
 import { absoluteUrl } from "@/lib/seo";
-
+import { routes } from "@/lib/meta";
+import { articles } from "@/content/articles";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  const staticRoutes = [
-    "/",
-    "/about",
-    "/education-skills",
-    "/experience",
-    "/projects",
-    "/achievements",
-    "/publications",
-  ].map((route) => ({
-    url: absoluteUrl(route),
-    lastModified: now,
-  }));
-
-  const projectRoutes = getAllProjects().map((p) => ({
-    url: absoluteUrl(`/projects/${p.id}`),
-    lastModified: now,
-  }));
-
-  return [...staticRoutes, ...projectRoutes];
+  return [
+    ...routes.map(([, url]) => ({ url: absoluteUrl(url) })),
+    ...getAllProjects().map((p) => ({ url: absoluteUrl("/projects/" + p.id) })),
+    ...articles.map((a) => ({
+      url: absoluteUrl("/articles/" + a.slug),
+      lastModified: a.updatedAt,
+    })),
+  ];
 }
+
+export const dynamic = "force-static";

@@ -1,43 +1,53 @@
-import type { Metadata } from "next";
-import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
-import { DefenseHudCanvas } from "@/components/experience/DefenseHudCanvas";
-import { absoluteUrl, ogImageUrl } from "@/lib/seo";
-
-const description = "Professional C++ and Python software engineering, telemetry, automation, computer vision, and spacecraft attitude-estimation research at Arizona State University.";
-export const metadata: Metadata = {
-  title: "Professional Experience",
-  description,
-  alternates: { canonical: "/experience" },
-  openGraph: { title: "Professional Experience | Gourishankar Bansode", description, url: absoluteUrl("/experience"), images: [ogImageUrl({ title: "Professional Experience", subtitle: "Software Engineering · Applied AI · Robotics Research" })] },
-  twitter: { card: "summary_large_image", title: "Professional Experience | Gourishankar Bansode", description, images: [ogImageUrl({ title: "Professional Experience", subtitle: "Software Engineering · Applied AI · Robotics Research" })] },
-};
-
-export default function ExperiencePage() {
+import { meta } from "@/lib/meta";
+import { experiences } from "@/data/experience";
+import { Heading, Entry, Bullets, Chips } from "@/components/UI";
+import Link from "next/link";
+export const metadata = meta(
+  "/experience",
+  "Experience",
+  "Research at Arizona State University, engineering at Tata Advanced Systems and computer vision at Softnautics.",
+);
+export default function Experience() {
   return (
-    <div className="space-y-10">
-      <header>
-        <h1
-          className="text-2xl sm:text-3xl font-semibold tracking-tight"
-          style={{ fontFamily: "var(--font-display)" }}
+    <div className="wrap reading">
+      <Heading eyebrow="Professional history" title="Experience" />
+      {experiences.map((e) => (
+        <Entry
+          key={e.id}
+          id={e.id}
+          date={e.period}
+          title={e.role}
+          subtitle={e.company + " · " + e.location}
         >
-          Professional Experience
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-[color:var(--muted-2)] max-w-3xl">
-          More than two years of professional C++ and Python engineering,
-          followed by research in event-based vision and spacecraft attitude
-          estimation. My work connects dependable backend systems, applied AI,
-          and robotics evaluation.
-        </p>
-      </header>
-
-      <section className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
-        <div>
-          <ExperienceTimeline />
-        </div>
-        <div>
-          <DefenseHudCanvas />
-        </div>
-      </section>
+          <p>{e.description}</p>
+          <details className="record">
+            <summary>Responsibilities and results</summary>
+            <Bullets items={e.bullets} />
+          </details>
+          <Chips list={e.tech} />
+          {e.id === "asu-research-assistant-nasa-alphacore" && (
+            <Link
+              href="/projects/event-based-star-tracking"
+              className="textlink"
+            >
+              Try the star tracker →
+            </Link>
+          )}
+          {e.id === "softnautics-intern" && (
+            <Link href="/projects/automated-goalie" className="textlink">
+              Related computer vision project →
+            </Link>
+          )}
+          {e.id === "tata-advanced-systems" && (
+            <Link
+              href="/projects/mission-x-citycar#monitoring"
+              className="textlink"
+            >
+              Related work in telemetry →
+            </Link>
+          )}
+        </Entry>
+      ))}
     </div>
   );
 }
