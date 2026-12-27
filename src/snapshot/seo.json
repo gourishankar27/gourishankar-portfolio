@@ -1,5 +1,85 @@
 [
   {
+    "path": "/projects/event-based-star-tracking",
+    "title": "Event-Based Star Tracking for Spacecraft Attitude Estimation",
+    "description": "A Speed-Aware EBS-EKF research prototype for event-camera star tracking that improves low-light spacecraft attitude estimation by making centroid correction depend on both brightness and image-plane speed.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/ownerpilot-ai-operating-copilot",
+    "title": "OwnerPilot — AI-Powered Business and Procurement Intelligence",
+    "description": "An end-to-end AI application joining SMB operating analytics with reviewed RFQ extraction, hybrid catalog retrieval, and tool-using procurement research. I built durable workflows, source-bound evidence verification, deterministic quote calculations, and human approval controls, then evaluated local-model research on independently frozen fictional procurement cases.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/vision-guided-diff-physics",
+    "title": "Vision-Guided Robotic Manipulation and Differentiable Physics",
+    "description": "A simulation-based robotics project spanning vision-conditioned temporal learning, ROS 2 perception, collision-aware Panda execution, and differentiable contact models. I built and evaluated the integration from RGB-D observations to controlled pushing, including held-out prediction studies, uncertainty gates, and a diagnosed contact-geometry failure with a versioned fixture correction.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/adaptive-digital-assistant",
+    "title": "Adaptive Digital Assistant (ADA) — Privacy-First Personal AI System",
+    "description": "A privately hosted personal AI system connecting local LLM inference, source-linked memory, document retrieval, and an encrypted Kotlin Android client. I built explicit review, consent, and recovery boundaries across the stack, with separately recorded host validation and remaining physical-device voice acceptance gates.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/mission-x-citycar",
+    "title": "Mission-X CityCar — Autonomous Mobile Robotics Platform",
+    "description": "A ROS 2 mobile robotics platform connecting Gazebo city simulation, graph navigation, mecanum-drive control, sensor feedback, and a React control interface. I implemented reusable command and hardware interfaces, with explicit separation between source-supported simulation workflows and Raspberry Pi functionality that still needs measured physical validation.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/autonomous-drone-navigation",
+    "title": "Autonomous Drone Navigation System",
+    "description": "A vision-based landing system where a Parrot Mambo drone tracks a moving line-follower robot, stays aligned using image feedback, and executes a timed descent onto the platform.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/automated-goalie",
+    "title": "Automated Goalie: Ping Pong Ball Trajectory Prediction System",
+    "description": "A closed-loop robot-learning prototype that detects a ping pong ball, estimates its 3D motion, predicts the landing point, and rotates a servo-driven blocker in real time on a Raspberry Pi-based hardware setup.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects/sp500-deep-learning-forecasting",
+    "title": "S&P 500 Deep Learning Forecasting System",
+    "description": "A research-grade forecasting system that evaluates Temporal Fusion Transformers against LSTM and ARIMAX baselines for S&P 500 return prediction using mixed-frequency market and macroeconomic data, then extends TFT with regime-aware attention and interpretability diagnostics.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
     "path": "/",
     "title": "Gourishankar Bansode | Robotics & AI Software Engineer",
     "description": "Robotics and AI Software Engineer with professional C++ and Python experience, specializing in self-hosted LLMs, AI agents, retrieval systems, autonomous navigation, computer vision, state estimation, and reliable software engineering.",

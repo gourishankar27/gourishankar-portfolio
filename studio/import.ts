@@ -50,8 +50,8 @@ export function seed(
         Object.assign(data, { asset: identity(data.pdfPath), notes: "" });
       add(kind as Kind, id, data);
     }
-  read("constellation").forEach((data: Fields, i: number) =>
-    add("node", "star-" + (i + 1), data),
+  read("constellation").forEach(({ id, ...data }: Fields, i: number) =>
+    add("node", String(id ?? "star-" + (i + 1)), data),
   );
   for (const [id, d] of Object.entries(
     read("catalog") as Record<string, { model: Model }>,
@@ -110,22 +110,41 @@ export function seed(
     verified: true,
     distribution: true,
   });
-  for (const p of read("projects"))
-    add("seo", p.id, {
-      path: "/projects/" + p.id,
-      title: p.title,
-      description: p.summary,
-      index: true,
-      sitemap: true,
-      image: "",
-      socialTitle: "",
-      socialDescription: "",
-    });
-  for (const data of read("seo"))
-    add("seo", data.path.slice(1) || "home", data);
-  for (const f of files("public")) {
+  const seo: Fields[] = read("seo");
+  for (const p of read("projects")) {
+    const path = "/projects/" + p.id;
+    add(
+      "seo",
+      p.id,
+      seo.find((page) => page.path === path) ?? {
+        path: "/projects/" + p.id,
+        title: p.title,
+        description: p.summary,
+        index: true,
+        sitemap: true,
+        image: "",
+        socialTitle: "",
+        socialDescription: "",
+      },
+    );
+  }
+  for (const data of seo) {
+    const path = String(data.path);
+    if (!path.startsWith("/projects/"))
+      add("seo", path.slice(1) || "home", data);
+  }
+  // Preserve Studio's original inventory without serving unused originals from Next.js.
+  const archive = "docs/archive/legacy-media";
+  const sources = new Map<string, string>();
+  for (const dir of ["public", archive]) {
+    for (const f of files(dir)) {
+      if (sources.has(f)) throw Error("Duplicate media path: " + f);
+      sources.set(f, dir);
+    }
+  }
+  for (const f of [...sources.keys()].sort()) {
     const path = "/" + f,
-      b = readFileSync(child("public", f)),
+      b = readFileSync(child(sources.get(f)!, f)),
       digest = destination ? store(destination, b) : hash(b);
     add("media", identity(path), {
       name: basename(f),

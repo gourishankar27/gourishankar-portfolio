@@ -91,7 +91,8 @@ for (const old of original.featuredProjects) {
   for (const path of [old.coverImage, ...(old.media ?? []).map((m) => m.src)]) {
     if (path?.startsWith("/projects/"))
       assert.ok(
-        existsSync(join(root, "public", path)),
+        existsSync(join(root, "public", path)) ||
+          existsSync(join(root, "docs/archive/legacy-media", path)),
         `Historical asset retained: ${path}`,
       );
   }

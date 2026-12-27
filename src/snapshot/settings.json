@@ -1,1 +1,341 @@
-{}
+{
+  "event-based-star-tracking": {
+    "model": "sphere",
+    "title": "How many stars can you bring into the sensor frame?",
+    "objective": "Change rotation from 15° and bring at least 60 points into view.",
+    "hint": "Set rotation to 0°, keep tilt at 17° and try 65% frame width.",
+    "explanation": "Rotation changes which rays face the camera. A wider frame admits more points. A count cannot establish attitude accuracy. The fixed synthetic sky uses seed 83.",
+    "start": {
+      "yaw": 15,
+      "pitch": 17,
+      "fov": 37,
+      "sensor": false,
+      "speed": 30
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 60,
+    "defaults": {
+      "yaw": 15,
+      "pitch": 17,
+      "fov": 37,
+      "sensor": false,
+      "speed": 30
+    },
+    "bounds": {
+      "yaw": [
+        -180,
+        180
+      ],
+      "pitch": [
+        -65,
+        65
+      ],
+      "fov": [
+        20,
+        65
+      ],
+      "sensor": [
+        0,
+        1
+      ],
+      "speed": [
+        0,
+        90
+      ]
+    },
+    "access": "Drag the sphere or adjust the viewing angles. Watch which stars fall inside the camera frame.",
+    "documentation": ""
+  },
+  "ownerpilot-ai-operating-copilot": {
+    "model": "rfq",
+    "title": "Which supplier line is safe to approve?",
+    "objective": "Approve a priced match for four 32 GB modules. Check the original lines first.",
+    "hint": "A is too small. B has no price. Compare line C with the request.",
+    "explanation": "A matching product still needs an attributable price. Every input change clears human approval. The link carries only the public RFQ configuration.",
+    "start": {
+      "size": 32,
+      "offer": 1,
+      "qty": 4,
+      "approved": false
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "defaults": {
+      "size": 32,
+      "offer": 1,
+      "qty": 4,
+      "approved": false
+    },
+    "bounds": {
+      "size": [
+        16,
+        32,
+        16,
+        32
+      ],
+      "offer": [
+        0,
+        2
+      ],
+      "qty": [
+        1,
+        10
+      ]
+    },
+    "access": "A buyer needs DDR5 memory. Compare the capacity and price on three offers, then approve an eligible draft.",
+    "documentation": ""
+  },
+  "vision-guided-diff-physics": {
+    "model": "arm",
+    "title": "Can two elbow positions reach the same point?",
+    "objective": "Find the opposite elbow pose for (159, 112) mm within 1 mm. Then try moving X beyond 232 mm.",
+    "hint": "Use Flip elbow in inverse mode. Try the horizontal slider at its maximum, then restore the target.",
+    "explanation": "Two rigid links can fold in either direction. The tip follows the sum of their rotated vectors. The dashed pose is the other inverse solution. The mint trail interpolates the joint angles, without collision checks.",
+    "start": {
+      "x": 159,
+      "y": 112,
+      "flip": false,
+      "manual": false,
+      "shoulder": 64,
+      "elbow": -67
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 1,
+    "defaults": {
+      "x": 159,
+      "y": 112,
+      "flip": false,
+      "manual": false,
+      "shoulder": 64,
+      "elbow": -67
+    },
+    "bounds": {
+      "x": [
+        36,
+        270
+      ],
+      "y": [
+        32,
+        245
+      ],
+      "flip": [
+        0,
+        1
+      ],
+      "manual": [
+        0,
+        1
+      ],
+      "shoulder": [
+        -30,
+        130
+      ],
+      "elbow": [
+        -150,
+        150
+      ]
+    },
+    "access": "Drag the amber target or set its coordinates. Flip the elbow to find a second joint configuration for the same endpoint.",
+    "documentation": ""
+  },
+  "adaptive-digital-assistant": {
+    "model": "memory",
+    "title": "Can a draft change an approved answer?",
+    "objective": "Change the approved Python note to C++ and retrieve the approved revision.",
+    "hint": "Select C++, ask before approval, then approve and ask again.",
+    "explanation": "The draft and approved record are separate. Only the owner can replace the approved note. Links open the original fictional scenario and never include the notes.",
+    "start": {
+      "choice": 0,
+      "saved": 0,
+      "rev": 1,
+      "ask": true
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "defaults": {
+      "choice": 0,
+      "saved": -1,
+      "rev": 0,
+      "ask": false
+    },
+    "bounds": {},
+    "access": "Approve a preference, change the draft, then ask which language you prefer. Does an unapproved change affect the answer?",
+    "documentation": ""
+  },
+  "mission-x-citycar": {
+    "model": "city",
+    "title": "Can the car still reach its destination after a road closure?",
+    "objective": "Close the outlined street and find a longer route to the amber goal.",
+    "hint": "Choose Block route or press Space in column 6, row 7. Undo reopens the last closure.",
+    "explanation": "A* adds the steps already taken to the remaining Manhattan distance. A blocked intersection can force the car away from the goal first. Each grid step costs one unit.",
+    "start": {
+      "walls": [
+        4,
+        18,
+        32,
+        46,
+        60,
+        74,
+        37,
+        51,
+        65,
+        79,
+        93,
+        107,
+        55,
+        17,
+        82,
+        83,
+        12,
+        29
+      ],
+      "progress": 0,
+      "cursor": 89
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 1,
+    "defaults": {
+      "walls": [
+        4,
+        18,
+        32,
+        46,
+        60,
+        74,
+        37,
+        51,
+        65,
+        79,
+        93,
+        107,
+        55,
+        17,
+        82,
+        83,
+        12,
+        29
+      ],
+      "progress": 0,
+      "cursor": -1
+    },
+    "bounds": {
+      "walls": [
+        0,
+        111
+      ]
+    },
+    "access": "Tap any square to toggle a wall. On the map, use the arrow keys and Space, or block the current route below.",
+    "documentation": ""
+  },
+  "autonomous-drone-navigation": {
+    "model": "drone",
+    "title": "Can you land within 5 cm of a moving target?",
+    "objective": "At 15 cm/s, finish a landing within 5 cm of the platform.",
+    "hint": "Keep integral gain at 0.32, try proportional gain 1.4 and run the landing.",
+    "explanation": "The position term reacts to current error. Integral action accumulates persistent lag. The dashed reference uses gains 0.6 and 0.32 at your chosen speed.",
+    "start": {
+      "speed": 15,
+      "k": 6,
+      "integral": 32,
+      "progress": 1
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 5,
+    "defaults": {
+      "speed": 15,
+      "k": 14,
+      "integral": 32,
+      "progress": 0.7
+    },
+    "bounds": {
+      "speed": [
+        0,
+        20
+      ],
+      "k": [
+        3,
+        30
+      ],
+      "integral": [
+        0,
+        80
+      ]
+    },
+    "access": "Set the platform speed and tracking gain. Run a landing and try to finish within 5 cm of the moving target.",
+    "documentation": ""
+  },
+  "automated-goalie": {
+    "model": "goalie",
+    "title": "How much camera noise can the blocker tolerate?",
+    "objective": "Fit the noisy observations and launch a shot that lands within ±16 px of the paddle center.",
+    "hint": "Reduce detection noise to 1 px or collect more observations, then launch.",
+    "explanation": "A quadratic fit extrapolates to the goal line. Noise is generated with seed 103. The reference uses 5 px noise on the same shot and sample count. Paddle reach can limit a good estimate.",
+    "start": {
+      "rise": 224,
+      "noise": 5,
+      "samples": 11,
+      "progress": 0.46
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 16,
+    "defaults": {
+      "rise": 224,
+      "noise": 5,
+      "samples": 11,
+      "progress": 0.46
+    },
+    "bounds": {
+      "rise": [
+        132,
+        300
+      ],
+      "noise": [
+        0,
+        12
+      ],
+      "samples": [
+        6,
+        16
+      ]
+    },
+    "access": "Fit a trajectory to the observed points. Add camera noise or change the number of samples, then launch the ball.",
+    "documentation": ""
+  },
+  "sp500-deep-learning-forecasting": {
+    "model": "forecast",
+    "title": "Will a heavier recent weight improve this forecast?",
+    "objective": "Beat five correct directions over 15 synthetic weeks.",
+    "hint": "Try putting less than 10% on the latest week.",
+    "explanation": "The previous two observations split the remaining weight equally. A correct sign can hide a large numerical error. Tuning on this example gives no out-of-sample guarantee.",
+    "start": {
+      "gate": 57
+    },
+    "difficulty": "Guided",
+    "failure": "",
+    "success": "",
+    "target": 5,
+    "defaults": {
+      "gate": 57
+    },
+    "bounds": {
+      "gate": [
+        0,
+        100
+      ]
+    },
+    "access": "Compare each week with an estimate from the preceding three weeks. Change the newest observation’s weight and watch the predictions move.",
+    "documentation": ""
+  }
+}

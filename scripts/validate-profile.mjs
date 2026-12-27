@@ -186,11 +186,20 @@ const protectedDiff = execFileSync(
   ["diff", "--name-only", contentBase, "--", ...protectedPaths],
   { cwd: root, encoding: "utf8" },
 ).trim();
-assert.equal(
-  protectedDiff,
-  "",
-  `Source evidence files remain identical: ${protectedDiff}`,
-);
+// Legacy media still belongs to the evidence archive, outside the served tree.
+// Every moved path must retain its original Git blob. No other changes qualify.
+for (const path of protectedDiff.split("\n").filter(Boolean)) {
+  assert.match(path, /^public\/(?:images|projects)\//);
+  assert(!existsSync(join(root, path)), "Changed public evidence: " + path);
+  const archive = path.replace(/^public\//, "docs/archive/legacy-media/");
+  const blob = (...args) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  assert.equal(
+    blob("hash-object", "--path=" + path, archive),
+    blob("rev-parse", contentBase + ":" + path),
+    "Archived source bytes: " + path,
+  );
+}
 const sourceFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()

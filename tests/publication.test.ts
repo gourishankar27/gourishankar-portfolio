@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { files, hash } from "../studio/paths";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -22,6 +23,18 @@ test("Only approved content enters the release with no unreferenced legacy perso
       { ...d, base: d.rev, data: { ...d.data, intro: "GS_PRIVATE_CANARY" } },
     ]);
     const next = snapshot(db);
+    assert.deepEqual(
+      files("public"),
+      [...next.data.assets.keys()].map((p) => p.slice(1)).sort(),
+    );
+    for (const [path, digest] of next.data.assets)
+      assert.equal(hash(readFileSync("public" + path)), digest, path);
+    for (const name of ["settings", "extensions", "constellation", "seo"])
+      assert.deepEqual(
+        JSON.parse(readFileSync("src/snapshot/" + name + ".json", "utf8")),
+        next.data.records[name],
+        name,
+      );
     assert.equal(before.revision, next.revision);
     assert(!JSON.stringify(next.data.records).includes("GS_PRIVATE_CANARY"));
     assert(!next.data.assets.has("/cover-letter.pdf"));

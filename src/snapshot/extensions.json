@@ -1,1 +1,19 @@
-{}
+{
+  "measurements": [
+    {
+      "id": "flange-error",
+      "project": "vision-guided-diff-physics",
+      "name": "Maximum terminal flange error",
+      "value": 0.817,
+      "unit": "mm",
+      "source": "/projects/vision-guided-diff-physics#execution",
+      "classification": "Recorded simulation",
+      "definition": "Maximum terminal flange position error over successful simulated executions",
+      "limitations": "Simulation only. No physical accuracy, arbitrary targets or object stopping claim.",
+      "conditions": "11 designated reachable goals with measured joint feedback"
+    }
+  ],
+  "links": [],
+  "presets": [],
+  "datasets": []
+}

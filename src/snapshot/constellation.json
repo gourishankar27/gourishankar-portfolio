@@ -4,49 +4,56 @@
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-1"
   },
   {
     "label": "Gazebo",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-2"
   },
   {
     "label": "C++",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-3"
   },
   {
     "label": "Navigation",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-4"
   },
   {
     "label": "MoveIt 2",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-5"
   },
   {
     "label": "Planning",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-6"
   },
   {
     "label": "Python",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-7"
   },
   {
     "label": "Sensors",
@@ -55,34 +62,39 @@
     ],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-8"
   },
   {
     "label": "PyTorch",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-9"
   },
   {
     "label": "OpenCV",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-10"
   },
   {
     "label": "FastAPI",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-11"
   },
   {
     "label": "Retrieval",
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": []
+    "experience": [],
+    "id": "star-12"
   }
 ]
