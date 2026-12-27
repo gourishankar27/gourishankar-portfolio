@@ -6,13 +6,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Store } from "../studio/db";
 import {
+  target,
   assertDestination,
   pin,
   safeError,
   deploymentHost,
   type Facts,
 } from "../studio/publish/targets";
-import { readDeployment, type Provider, cli } from "../studio/publish/provider";
+import {
+  provider,
+  readDeployment,
+  type Provider,
+  cli,
+} from "../studio/publish/provider";
 import {
   deliver,
   interrupt,
@@ -98,6 +104,38 @@ const release: Manifest = {
   id: randomUUID(),
   digest: "b".repeat(64),
 };
+test("A beta target can be staged privately but cannot upload without explicit digest and verified private source", () => {
+  const db = new Store(mkdtempSync(join(tmpdir(), "gs-beta-gate-")));
+  try {
+    const file = join(db.dir, "beta-grant.json");
+    const beta = {
+      ...grant,
+      permission: "prepare-beta",
+      environment: "beta",
+      name: "g-shankar-night-sky-beta",
+      host: "g-shankar-night-sky-beta.vercel.app",
+    };
+    writeFileSync(file, JSON.stringify(beta));
+    const m = { ...release, target: target(db, "beta", false) };
+    assert.throws(() => provider(db, m), /separate decision/);
+    writeFileSync(
+      file,
+      JSON.stringify({
+        ...beta,
+        permission: "public-beta",
+        betaDigest: m.digest,
+      }),
+    );
+    assert.throws(() => provider(db, m), /verified private project/);
+    writeFileSync(
+      join(db.dir, "review-grant.json"),
+      JSON.stringify({ ...grant, project: "prj_1234567891" }),
+    );
+    assert.throws(() => provider(db, m), /Verify the private release/);
+  } finally {
+    db.close();
+  }
+});
 const request = randomUUID();
 const d = {
   id: "dpl_example",

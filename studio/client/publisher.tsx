@@ -84,6 +84,12 @@ export function Publisher({ notify, refresh }: Props) {
   const locked = busy || data.busy,
     current = data.queue[0],
     host = data.grants.find((g) => g?.environment === env);
+  const betaBlocked =
+    chosen?.target.environment === "beta" &&
+    chosen.target.provider === "vercel" &&
+    !data.grants.some(
+      (g) => g?.environment === "beta" && g.digest === chosen.digest,
+    );
   const blocked = env !== "local" && !sim && !host;
   function tab(name: string) {
     select(name);
@@ -539,7 +545,10 @@ export function Publisher({ notify, refresh }: Props) {
                       <button
                         className="primary"
                         disabled={
-                          locked || chosen.archived || !chosen.available
+                          locked ||
+                          chosen.archived ||
+                          !chosen.available ||
+                          betaBlocked
                         }
                         onClick={() =>
                           run(
@@ -567,7 +576,9 @@ export function Publisher({ notify, refresh }: Props) {
                             : "Simulate " +
                               labels[chosen.target.environment].toLowerCase()
                           : chosen.target.environment === "beta"
-                            ? "Publish public beta"
+                            ? betaBlocked
+                              ? "Awaiting beta approval"
+                              : "Publish public beta"
                             : "Publish to private review"}
                       </button>
                     )}

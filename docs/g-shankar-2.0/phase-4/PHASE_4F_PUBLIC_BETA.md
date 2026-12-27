@@ -1,0 +1,9 @@
+# 4F · Public beta is locked
+
+Only an offline rehearsal exists. Public content still needs the owner's rights and scientific review. The simulator uses a reserved .invalid origin for metadata and exposes the app on loopback only. It exercises the public package, explicit approval and verification. The beta permits crawling so [noindex can be read](https://developers.google.com/search/docs/crawling-indexing/block-indexing). It provides no confidentiality.
+
+Before a second decision, show the owner the verified private review URL and build, exact proposed separate provider URL, project identity and capacity, complete changed inventory, privacy checks and historical access, remaining issues, current production comparison and withdrawal/recovery plan. Do not change review protection or repurpose an existing project.
+
+For a separately sanctioned future beta destination, preparation intent is distinct from public-beta permission. The server requires an explicit beta grant with an exact approved digest, a different project, the current verified private channel with matching revision and commit, provider checks and user confirmation. The real button stays disabled without that digest. There is no such grant here. Any changed release needs a new decision.
+
+A private preview has a unique URL. A generated production address can move on production deployment even if custom domains are skipped. [Promoting a preview](https://vercel.com/docs/deployments/promoting-a-deployment) may rebuild with different environment settings. Staged production can reuse a production build. Always recheck the delivered bytes, routes and access at both unique and generated addresses. The adapter targets a deliberate fresh provider build for a future beta. It cannot make a failed external publish atomic. A stable URL can change before probes finish. Use a newly reviewed corrective release or the [recovery procedure](ROLLBACK_GUIDE.md).

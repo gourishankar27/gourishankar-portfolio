@@ -17,7 +17,7 @@ export const pin = z.strictObject({
   account: z.string().regex(/^[a-z0-9-]+$/),
   scope: z.string().regex(/^[a-z0-9-]+$/),
   placeholder: z.string().regex(/^dpl_[a-zA-Z0-9]+$/),
-  permission: z.literal("protected-review"),
+  permission: z.enum(["protected-review", "prepare-beta", "public-beta"]),
   protectedProbe: z.literal(true),
   personalUse: z.literal(true),
   sharedQuota: z.literal(true),
@@ -39,7 +39,12 @@ export function permission(db: Store, env: Destination): Grant | undefined {
     (!g.host.startsWith(g.name + ".") && !g.host.startsWith(g.name + "-"))
   )
     throw Error("Grant is for another destination");
-  if ((env === "review" && g.betaDigest) || (env === "beta" && !g.betaDigest))
+  if (
+    (env === "review" &&
+      (g.permission !== "protected-review" || g.betaDigest)) ||
+    (env === "beta" &&
+      g.permission !== (g.betaDigest ? "public-beta" : "prepare-beta"))
+  )
     throw Error("Separate review and beta authorizations");
   return g;
 }
@@ -118,8 +123,10 @@ export function assertDestination(
     throw Error("Custom, wildcard or unexpected domain");
   if (
     t.environment === "review"
-      ? f.protection !== "all"
-      : f.protection !== "all_except_custom_domains" || g.betaDigest !== digest
+      ? g.permission !== "protected-review" || f.protection !== "all"
+      : g.permission !== "public-beta" ||
+        f.protection !== "all_except_custom_domains" ||
+        g.betaDigest !== digest
   )
     throw Error("Protection or beta authorization mismatch");
   if (

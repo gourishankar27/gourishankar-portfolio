@@ -7,6 +7,7 @@ import type { Store } from "../db";
 import { child, hash, json } from "../paths";
 import {
   type Manifest,
+  getManifest,
   location,
   copyExact,
   index,
@@ -420,5 +421,28 @@ export function provider(db: Store, m: Manifest): Provider {
   if (m.target.provider === "simulation") return simulate(db);
   const g = permission(db, m.target.environment);
   if (!g) throw Error("External publishing is disabled");
+  if (m.target.environment === "beta") {
+    if (g.permission !== "public-beta" || g.betaDigest !== m.digest)
+      throw Error(
+        "A separate decision for this exact public beta is required.",
+      );
+    const review = permission(db, "review");
+    if (!review || review.project === g.project || review.host === g.host)
+      throw Error("A separate verified private project is required.");
+    const verified = db.db
+      .prepare(
+        "SELECT release FROM jobs JOIN channels ON jobs.id=channels.job WHERE channels.target=? AND jobs.verified IS NOT NULL",
+      )
+      .get(["vercel", "review", review.team, review.project].join("/"));
+    if (!verified)
+      throw Error("Verify the private release before publishing a beta.");
+    const prior = getManifest(db, String(verified.release));
+    if (
+      prior.target.host !== review.host ||
+      prior.revision !== m.revision ||
+      prior.commit !== m.commit
+    )
+      throw Error("Review the changed content and source privately first.");
+  }
   return vercel(db, g);
 }

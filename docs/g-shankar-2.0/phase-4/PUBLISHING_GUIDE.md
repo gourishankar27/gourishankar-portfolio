@@ -35,14 +35,19 @@ If a browser opens under a different account, cancel. Use the device authorizati
 ```powershell
 $Account = Read-Host 'Intended Vercel username'
 $Team = Read-Host 'Intended team slug'
+function Get-NightSkyFingerprint([string]$Value) {
+    $Algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($Algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes($Value))).Replace('-','').ToLowerInvariant() }
+    finally { $Algorithm.Dispose() }
+}
+if ((Get-NightSkyFingerprint $Account) -eq '7a32b0dd99cd719e028bb89395dd07ffcb5279285f64bc059cf07fa988e2c79d' -or (Get-NightSkyFingerprint $Team) -eq '995e7d5a089c194c6ec0cae938ea362dded89c285f95673896c1944ca3c8884d') { throw 'Excluded account or team. Stop.' }
 $Who = Invoke-NightSkyVercel whoami --scope $Team --json | ConvertFrom-Json
 $Who.username
 $Who.team.slug
 $Who.team.id
 $Who.plan
 if ($Who.username -ne $Account -or $Who.team.slug -ne $Team -or $Who.plan -ne 'hobby' -or $Who.team.id -notmatch '^team_[a-zA-Z0-9]+$') { throw 'Unexpected identity or plan' }
-$IdentityHash = [Security.Cryptography.SHA256]::Create()
-$TeamFingerprint = [BitConverter]::ToString($IdentityHash.ComputeHash([Text.Encoding]::UTF8.GetBytes($Who.team.id))).Replace('-','').ToLowerInvariant()
+$TeamFingerprint = Get-NightSkyFingerprint $Who.team.id
 if ($TeamFingerprint -eq 'aba275666e98e64837c63e8a4093170e1244ea141034e88fb4a01bb04e56d4b8') { throw 'Excluded team. Stop.' }
 Invoke-NightSkyVercel billing usage --scope $Team --json
 ```
@@ -55,6 +60,8 @@ The following [project command](https://vercel.com/docs/cli/project) creates a r
 
 ```powershell
 $Name = 'g-shankar-night-sky-review'
+if (!$TeamFingerprint -or $TeamFingerprint -eq 'aba275666e98e64837c63e8a4093170e1244ea141034e88fb4a01bb04e56d4b8' -or !$Who.team.id -or $Who.team.slug -ne $Team -or $Who.username -ne $Account -or $Who.plan -ne 'hobby') { throw 'Stop. Recheck the account.' }
+if ((Read-Host "Create only the new empty $Name project in $Team for $Account? Type CREATE") -cne 'CREATE') { throw 'Stopped' }
 Invoke-NightSkyVercel project create $Name --scope $Team
 ```
 

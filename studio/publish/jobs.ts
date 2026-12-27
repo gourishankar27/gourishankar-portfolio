@@ -351,6 +351,7 @@ export function statusPage(db: Store) {
             host: g.host,
             scope: g.scope,
             project: g.project,
+            digest: g.betaDigest,
           }
         : null;
     })
