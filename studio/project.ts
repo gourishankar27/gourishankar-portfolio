@@ -1,0 +1,80 @@
+import type {Store} from './db'
+import {type Doc,type Fields} from './model'
+import {targets} from './import'
+import {graph} from './graph'
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs'
+import {dirname} from 'node:path'
+import {child,write,blob,hash} from './paths'
+export type Snapshot=Record<string,unknown>
+export type Exported={records:Snapshot,assets:Map<string,string>,docs:Doc[]}
+export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selected=''):Exported{
+ const withdrawn=new Set(db.db.prepare('SELECT key FROM withdrawals').all().map(x=>x.key))
+ const drafts=mode==='draft'
+ const docs=db.all(drafts?'rev':mode==='live'?'live':'approved').filter(d=>!withdrawn.has(d.key)&&(!drafts||d.state!=='archived'||d.key===selected))
+ const groups=(k:string)=>docs.filter(d=>d.kind===k).sort((a,b)=>Number(a.data.order??999)-Number(b.data.order??999))
+ const find=(key:string)=>docs.find(d=>d.key===key)
+ const value=(key:string)=>{const d=find(key);if(!d)throw Error('Missing '+key);return d.data}
+ if(!drafts){
+ const issues=graph(docs).missing.filter(x=>!withdrawn.has(x.split(' → ')[1]))
+ if(issues.length)throw Error('Unresolved references: '+issues.slice(0,4).join(', '))
+ }
+ const records:Snapshot={},assets=new Map<string,string>()
+ for(const d of groups('media')){
+ if(d.data.category==='Raw dataset'||d.data.category==='Resume PDF')continue
+ if(!drafts&&!d.data.distribution)throw Error('File rights unconfirmed')
+ assets.set(String(d.data.path),String(d.data.webHash))
+ }
+ for(const d of groups('resume')){
+ const m=value('media:'+d.data.asset)
+ if(m.format!=='pdf')throw Error('PDF required')
+ assets.set(String(d.data.pdfPath),String(m.webHash))
+ }
+ for(const [kind,file] of Object.entries(targets)){
+ records[file]=groups(kind).map(({id,data})=>{
+ const row={...data,id} as Fields
+ if(kind==='resume'){delete row.asset;delete row.notes}
+ if(kind==='knowledge'&&String(data.answer).match(/\{\{([\w-]+)\}\}/g)?.some(x=>withdrawn.has('measurement:'+x.slice(2,-2))))return null
+ return row
+ }).filter(Boolean)
+ }
+ const catalog:Record<string,Fields>={},evidence:Record<string,Fields>={},settings:Record<string,Fields>={}
+ for(const d of groups('demo')){
+ const {defaults,bounds,access,documentation,...item}=d.data
+ const challenge=find('challenge:'+d.id)
+ if(!find('project:'+d.id)||!challenge)continue
+ catalog[d.id]=item
+ const m=String(item.model)
+ if(!find('project:'+d.id)?.data.template){
+ evidence[m]=value('evidence:'+d.id)
+ settings[m]={...challenge.data,defaults,bounds,access,documentation}
+ }
+ }
+ const articles=groups('article').filter(d=>!drafts||d.key===selected||!selected||!!d.approved).map(d=>{
+ const {related,preset,dataset,...fields}=d.data
+ void related;void preset;void dataset
+ return {...fields,slug:d.id,status:'published',revision:d.rev,updatedAt:d.updated,publishedAt:fields.publishedAt||d.updated}
+ })
+ const links=groups('article').map(d=>({slug:d.id,related:d.data.related,preset:d.data.preset,dataset:d.data.dataset}))
+ const measurements=groups('measurement').map(({id,data:v})=>({id,project:v.project,name:v.name,value:v.value,unit:v.unit,source:v.source,classification:v.classification,definition:v.definition,limitations:v.limitations,conditions:v.conditions}))
+ const extensions={measurements,links,presets:groups('preset').map(d=>({id:d.id,...d.data})),datasets:[] as Fields[]}
+ Object.assign(records,{catalog,evidence,settings,extensions,profile:value('profile:profile'),home:value('home:home'),theme:value('theme:theme'),routes:(value('navigation:menu').items as Fields[]).map(v=>[v.label,v.href]),seo:groups('seo').map(d=>d.data),constellation:groups('node').map(d=>d.data),published:articles})
+ // Expand references as plain text, never as executable source or unescaped JSON.
+ const output=JSON.parse(JSON.stringify(records),(_,v)=>typeof v==='string'?v.replace(/\{\{([a-z0-9-]+)(:number)?\}\}/g,(_s,id,n)=>{
+ const found=measurements.find(m=>m.id===id)
+ if(!found){if(withdrawn.has('measurement:'+id))return 'withdrawn';if(drafts)return '[missing measurement]';throw Error('Missing measurement '+id)}
+ return String(found.value)+(n?'':' '+found.unit)
+ }):v)
+ return {records:output,assets,docs}
+}
+export function emit(db:Store,dir:string,candidate=compose(db)){
+ const list:Record<string,string>={}
+ for(const [key,data]of Object.entries(candidate.records)){
+ const target=key==='published'?'src/content/published.json':key==='answers'?'src/data/answers.json':'src/snapshot/'+key+'.json'
+ const file=child(dir,target);write(file,data);list[target]=hash(readFileSync(file))
+ }
+ for(const [url,digest]of candidate.assets){
+ const file=child(dir,'public'+url)
+ mkdirSync(dirname(file),{recursive:true});writeFileSync(file,blob(db.dir,digest),{flag:'wx'});list['public'+url]=digest
+ }
+ return list
+}

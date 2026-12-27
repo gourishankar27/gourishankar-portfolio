@@ -1,11 +1,12 @@
 import {createServer,type IncomingMessage} from 'node:http'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {z} from 'zod'
 import {initialize,type Store} from './db'
 import {owner,Sessions,guard} from './auth'
 import {compile} from './bundle'
 import {graph} from './graph'
 import {clean} from './model'
+import {compose} from './project'
 import {blob} from './paths'
 export function state(db:Store,preview:number){
  const docs=db.all(),relations=graph(docs)
@@ -62,8 +63,21 @@ export async function serve(db:Store,admin=3300,preview=3301,mode='both'){
  if(p==='/app.css')return end(bundle.css,'text/css')
  if(/^\/fonts\/(man|bold|mono)\.ttf$/.test(p))return end(readFileSync('public'+p),'font/ttf')
  if(p==='/favicon.ico'||p==='/icon.svg')return end(readFileSync('src/app/icon.svg'),'image/svg+xml')
+ if(isPreview&&/^\/(?:images|projects|figures|resumes)\/[a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+$/.test(p)&&!p.includes('..')&&existsSync('public'+p))return end(readFileSync('public'+p),mime[p.split('.').at(-1)!]||'application/octet-stream')
  if(p.startsWith('/api/')){
  if(!sessions.valid(req))return deny()
+ if(isPreview&&p==='/api/preview'){
+ const version=url.searchParams.get('mode')==='approved'?'approved':'draft'
+ const {records,assets}=compose(db,version,url.searchParams.get('selected')||'')
+ const content=JSON.parse(JSON.stringify(records),(_,v)=>typeof v==='string'&&assets.has(v)&&(!existsSync('public'+v)||v.startsWith('/resumes/'))?'/api/file/'+assets.get(v)+'/'+v.split('/').at(-1):v)
+ return end(JSON.stringify({__records:content}))
+ }
+ if(isPreview&&p.startsWith('/api/file/')){
+ const id=p.split('/')[3]
+ const asset=[...db.all(),...db.all('approved')].find(d=>d.kind==='media'&&d.data.webHash===id)
+ if(!asset)return deny()
+ return end(blob(db.dir,id),mime[String(asset.data.format)]||'application/octet-stream')
+ }
  if(p.startsWith('/api/media/')){
  const d=db.get('media:'+p.slice(11))
  return end(blob(db.dir,d.data.webHash),mime[String(d.data.format)]||'application/octet-stream')
