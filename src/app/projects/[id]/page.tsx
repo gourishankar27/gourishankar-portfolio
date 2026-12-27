@@ -100,7 +100,9 @@ export default async function ProjectPage({ params }: Props) {
             {l.label}
           </a>
         ))}
-        <a className="textlink" href="#case-study">
+        <Link prefetch={false} className="textlink" href={demo.cat==="AI"?"/about?resume=ai#resume":"/about?resume=robotics#resume"}>{demo.cat==="AI"?"AI":"Robotics"} résumé →</Link>
+<Link prefetch={false} className="textlink" href="/about#contact">Contact me →</Link>
+<a className="textlink" href="#case-study">
           Full case study ↓
         </a>
       </div>

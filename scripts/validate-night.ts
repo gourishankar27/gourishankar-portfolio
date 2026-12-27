@@ -17,6 +17,7 @@ validateLabs(projects.map((p) => p.id));
 const links = new Set<string>([
   ...routes.map((r) => r[1]),
   ...experiences.map((e) => "/experience#" + e.id),
+  "/journal",
   "/about#resume",
   "/about#contact",
   "/about#research",
@@ -24,7 +25,7 @@ const links = new Set<string>([
 ]);
 for (const p of projects) {
   const url = "/projects/" + p.id;
-  links.add(url);
+  links.add(url);links.add(url+"#demo");
   const model = demoFor(p.id).model;
   assert.equal(challenges[model].project,p.id);
   const svg = renderModel(model, initial[model]).svg;

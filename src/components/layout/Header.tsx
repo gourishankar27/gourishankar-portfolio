@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Orbit, Lens } from "../Art";
 import { routes } from "@/lib/meta";
+import {resumes} from "@/data/resumes"
 import { lookup, type Answer } from "@/lib/search";
 import records from "@/data/answers.json";
 
@@ -50,6 +51,8 @@ export function Header({ notes }: { notes: Answer[] }) {
     };
   }, [open]);
   const answers = lookup(query, index);
+  const first=answers[0]
+  const follow=first?.source.startsWith("/projects/")?(["rfq","owner","ada","forecast"].includes(first.id)?"AI resume":"Robotics resume"):first?.id.startsWith("resume")?"Contact him":"What ran on hardware?"
   return (
     <>
       <header
@@ -153,9 +156,9 @@ export function Header({ notes }: { notes: Answer[] }) {
         </form>
         <div className="options">
           {[
-            "Star tracking",
+            ...(query&&first?[follow]:["Star tracking"]),
             "ROS 2",
-            "AI resume",
+            ...(follow==="AI resume"&&query?["OwnerPilot"]:["AI resume"]),
             "Drone",
             "Goalie",
             "Forecasting",
@@ -191,9 +194,11 @@ export function Header({ notes }: { notes: Answer[] }) {
           {answers.map((a) => (
             <div key={a.id}>
               <p>{a.answer}</p>
-              <Link prefetch={false} href={a.source} className="textlink">
+              <Link prefetch={false} href={answers.length>1&&/demo/i.test(query)&&a.source.startsWith("/projects/")?a.source.split("#")[0]+"#demo":a.source} className="textlink">
                 {a.label} →
               </Link>
+              {resumes.filter(r=>"resume-"+r.id===a.id).map(r=><a key={r.id} className="textlink" download={r.downloadFilename} href={r.pdfPath}>Download PDF ↓</a>)}
+              {answers.length===1&&a.source.startsWith("/projects/")&&<Link prefetch={false} className="textlink" href={a.source.split("#")[0]+"#demo"}>Try the demonstration →</Link>}
             </div>
           ))}
           {query && !answers.length && (

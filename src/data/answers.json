@@ -29,9 +29,15 @@
       "startracking",
       "372",
       "event cameras",
-      "astrometry"
+      "astrometry",
+      "8.17",
+      "8.47",
+      "event based vision",
+      "asu research",
+      "stellar",
+      "spacecraft orientation"
     ],
-    "answer": "As a research assistant at Arizona State University, Gourishankar worked on event-based star tracking. He used image-plane speed to correct star locations before estimating spacecraft orientation. One representative three-second sequence contained about 8.7 million events in 372 batches. A reference orientation is still needed to quantify accuracy.",
+    "answer": "As a research assistant at Arizona State University, Gourishankar worked on event-based star tracking. He corrected centroids using image speed and weighted fast or weak observations less in the Wahba solve. Mean batch latency changed from 8.47 to 8.17 ms. One representative three-second sequence contained about 8.7 million events in 372 batches. A reference orientation is still needed to quantify accuracy.",
     "source": "/projects/event-based-star-tracking#results"
   },
   {
@@ -64,9 +70,15 @@
       "2.834",
       "0.582",
       "inverse kinematics",
-      "lateral"
+      "lateral",
+      "cpp",
+      "gazebo harmonic",
+      "moveit 2",
+      "motion planning",
+      "arm simulation",
+      "robotic manipulation"
     ],
-    "answer": "In Gazebo, a simulated Panda reached all 11 goals designated as reachable. Its largest final flange position error was 0.817 mm. In a separate study, object stopping predictions had a 2.834 mm root mean square error across 64 held-out conditions. These results describe simulation only.",
+    "answer": "Gourishankar used ROS 2 and C++17 with MoveIt 2. In Gazebo, a simulated Panda reached all 11 goals designated as reachable. Its largest final flange position error was 0.817 mm. In a separate study, object stopping predictions had a 2.834 mm root mean square error across 64 held-out conditions. These results describe simulation only. On the original contact fixture, lateral motion reached only 0.582 mm.",
     "source": "/projects/vision-guided-diff-physics#results"
   },
   {
@@ -92,7 +104,10 @@
       "gazebo",
       "planner",
       "robot",
-      "robotics projects"
+      "robotics projects",
+      "road closure",
+      "a star",
+      "sensor integration"
     ],
     "answer": "Mission-X connects an A* route planner, path follower and recovery logic to a ROS 2 vehicle. The same wheel interface supports Gazebo and Raspberry Pi drivers. The project has no published physical autonomous-navigation success rate.",
     "source": "/projects/mission-x-citycar#navigation"
@@ -129,7 +144,10 @@
       "quotations",
       "supplier",
       "supplier offers",
-      "requests for quotations"
+      "requests for quotations",
+      "52 of 60",
+      "source coverage",
+      "document intelligence"
     ],
     "answer": "OwnerPilot extracts requests for quotations and helps reviewers match products to supplier offers. Its selected hybrid inspected sources for 324 of 324 line items and completed 52 of 60 held-out fictional requests. The best alternative completed 56, below the target of 57. People approve final quotes.",
     "source": "/projects/ownerpilot-ai-operating-copilot#results"
@@ -157,7 +175,8 @@
       "voice",
       "python",
       "private",
-      "fastapi"
+      "fastapi",
+      "preference"
     ],
     "answer": "ADA pairs an Android client with a privately hosted language model. Retrieved passages retain links to their sources, and the owner reviews proposed memory changes. The project records 336 Android unit tests per selected host build. Physical voice checks remain open.",
     "source": "/projects/adaptive-digital-assistant#results"
@@ -184,7 +203,8 @@
       "automation",
       "telemetry",
       "health monitor",
-      "sdk"
+      "sdk",
+      "cpp"
     ],
     "answer": "At Tata Advanced Systems, Gourishankar worked on C++ and Python systems, telemetry and automation. He led a six-engineer team. At Arizona State University he has worked on event-based spacecraft attitude estimation.",
     "source": "/experience"
@@ -275,7 +295,10 @@
       "reach",
       "connect",
       "github",
-      "get in touch"
+      "get in touch",
+      "reach him",
+      "contact him",
+      "connect with"
     ],
     "answer": "Use the contact section for Gourishankar’s public email, LinkedIn and GitHub profiles.",
     "source": "/about#contact"
@@ -296,7 +319,10 @@
       "landing platform",
       "pi controller",
       "indoor",
-      "quadcopter"
+      "quadcopter",
+      "indoor trials",
+      "5 cm",
+      "80"
     ],
     "source": "/projects/autonomous-drone-navigation#results",
     "answer": "Gourishankar used a PI controller to align a drone with a moving platform. In 10 indoor trials, 80% of landings were within 5 cm."
@@ -315,10 +341,13 @@
       "trajectory prediction",
       "detection",
       "opencv",
-      "pingpong"
+      "pingpong",
+      "map",
+      "92",
+      "interception"
     ],
     "source": "/projects/automated-goalie#results",
-    "answer": "A camera tracks the ball and a quadratic fit estimates where the blocker should move. The reported 92% mAP measures detection performance."
+    "answer": "A Raspberry Pi 5 and Pi Camera were integrated with a servo blocker. A camera tracks the ball and a quadratic fit estimates where the blocker should move. The reported 92% mAP measures detection performance. A physical interception rate was not established."
   },
   {
     "id": "forecast",

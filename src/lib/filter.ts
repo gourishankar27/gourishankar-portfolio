@@ -1,3 +1,5 @@
+import {disciplines} from "./disciplines"
+import {demoFor} from "@/labs/catalog"
 import type { Project } from "@/types/project";
 export type CardData = Pick<
   Project,
@@ -5,6 +7,7 @@ export type CardData = Pick<
 > & { group: string; alias: string };
 export function filters(sp: URLSearchParams) {
   return {
+    discipline: sp.get("discipline")??"",
     q: sp.get("q") ?? "",
     category: sp.get("category") || "All",
     tech: sp.get("tech") ?? "",
@@ -32,6 +35,7 @@ export function matches(p: CardData, f: ReturnType<typeof filters>) {
     .join(" ")
     .toLowerCase();
   return (
+    (!Object.hasOwn(disciplines,f.discipline)||disciplines[f.discipline].models.includes(demoFor(p.id).model)) &&
     (!f.featured || p.featured) &&
     [p.category, p.group, "All"].includes(f.category) &&
     (!f.tags.length || f.tags.some((t) => p.tags?.includes(t))) &&

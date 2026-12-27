@@ -2,6 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { filters, matches, type CardData } from "@/lib/filter";
+import {disciplines} from "@/lib/disciplines"
 import { Lens } from "../Art";
 import { ProjectCard } from "./ProjectCard";
 export function ProjectExplorer({ projects }: { projects: CardData[] }) {
@@ -30,7 +31,7 @@ export function ProjectExplorer({ projects }: { projects: CardData[] }) {
     else history.pushState(null, "", url);
   }
   const active =
-    f.tags.length || f.tech || f.q || f.featured || f.category !== "All";
+    f.discipline || f.tags.length || f.tech || f.q || f.featured || f.category !== "All";
   return (
     <>
       <div className="filters">
@@ -45,6 +46,8 @@ export function ProjectExplorer({ projects }: { projects: CardData[] }) {
             </button>
           ))}
         </div>
+<select className="discipline" aria-label="Discipline" value={f.discipline} onChange={e=>update("discipline",e.target.value)}>
+<option value="">All disciplines</option>{Object.entries(disciplines).map(([key,item])=><option key={key} value={key}>{item.label}</option>)}</select>
         <details className="advanced">
           <summary>
             Filters{f.tech || f.tags.length || f.featured ? " •" : ""}

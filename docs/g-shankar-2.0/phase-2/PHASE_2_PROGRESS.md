@@ -17,3 +17,6 @@ Extended six more labs with forward and inverse inspection, source review, revis
 
 ## P2E.1–4
 Journal, restricted MDX, article navigation, chart labels and supported failure sections implemented. Three private previews rendered outside the repository, with 4/5/4 section links and zero KaTeX errors. Fixed the preview path guard for a sibling path with a shared prefix. Five content cases passed, including markup rejection. Journal desktop and phone inspected. Snapshot unchanged.
+
+## P2F.1–3
+Skills, five discipline groups, contextual resume actions, hardware-aware retrieval and evidence links implemented. Reviewed the map at 390 and 1440 px. Narrowed a request for a single robotics demonstration to the two guided navigation and manipulation choices. 70 combined model and retrieval tests passed plus three discovery browser tests, one per engine.
