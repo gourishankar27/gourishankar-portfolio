@@ -15,18 +15,33 @@ export function validateLabs(
   ids: string[],
   registry: Record<string, Demo> = catalog,
 ) {
-  const keys = Object.keys(registry).filter(k=>!registry[k].template);
- for(const [id,d] of Object.entries(registry))if(d.template&&(!ids.includes(id)||expected[id]||d.project!==id||expected[d.template]!==d.model))throw Error('Invalid reused template')
+  const keys = Object.keys(registry).filter((k) => !registry[k].template);
+  for (const [id, d] of Object.entries(registry))
+    if (
+      d.template &&
+      (!ids.includes(id) ||
+        expected[id] ||
+        d.project !== id ||
+        expected[d.template] !== d.model)
+    )
+      throw Error("Invalid reused template");
   if (
     ids.length !== new Set(ids).size ||
-    new Set(keys.map(k=>registry[k].model)).size !== keys.length
+    new Set(keys.map((k) => registry[k].model)).size !== keys.length
   )
     throw Error("Duplicate project or demo");
-  if (Object.keys(registry).length !== ids.length || keys.length !== Object.keys(expected).length)
+  if (
+    Object.keys(registry).length !== ids.length ||
+    keys.length !== Object.keys(expected).length
+  )
     throw Error("Incomplete registry");
   for (const id of ids) {
     const d = registry[id];
-    if (!d || expected[d.template||id] !== d.model || !Object.hasOwn(models, d.model))
+    if (
+      !d ||
+      expected[d.template || id] !== d.model ||
+      !Object.hasOwn(models, d.model)
+    )
       throw Error("Incorrect demo for " + id);
   }
 }

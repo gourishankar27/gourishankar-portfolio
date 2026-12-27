@@ -1,4 +1,4 @@
-import theme from '@/snapshot/theme.json'
+import theme from "@/snapshot/theme.json";
 export function Orbit() {
   return (
     <svg

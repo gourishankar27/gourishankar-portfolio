@@ -1,5 +1,8 @@
 import profile from "@/snapshot/profile.json";
-export const siteConfig={...profile,url:process.env.NEXT_PUBLIC_SITE_URL??profile.url};
+export const siteConfig = {
+  ...profile,
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? profile.url,
+};
 
 export function absoluteUrl(path: string): string {
   try {

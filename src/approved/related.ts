@@ -3,14 +3,14 @@ import { featuredProjects, miniProjects } from "@/approved/projects";
 
 export function getFeaturedProjects(): Project[] {
   return [...featuredProjects].sort(
-    (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id)
+    (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id),
   );
 }
 
 export function getMiniProjects(): Project[] {
-  return [...miniProjects].sort(
-    (a, b) => (a.year ?? 0) - (b.year ?? 0)
-  ).reverse();
+  return [...miniProjects]
+    .sort((a, b) => (a.year ?? 0) - (b.year ?? 0))
+    .reverse();
 }
 
 export function getAllProjects(): Project[] {
@@ -42,8 +42,8 @@ export function getRelatedProjects(projectId: string, limit = 3): Project[] {
   const baseTags = base.tags ?? [];
   const baseTech = base.tech ?? [];
 
-  const preferred=(base as Project&{related?:string[]}).related??[]
- const scored = getAllProjects()
+  const preferred = (base as Project & { related?: string[] }).related ?? [];
+  const scored = getAllProjects()
     .filter((p) => p.id !== projectId)
     .map((p) => {
       const tagOverlap = overlapCount(baseTags, p.tags);
@@ -51,7 +51,11 @@ export function getRelatedProjects(projectId: string, limit = 3): Project[] {
       const sameCategory = p.category === base.category;
 
       // Weighted score tuned for autonomy portfolios: tags matter most.
-      const score = (preferred.includes(p.id)?10000:0)+tagOverlap * 3 + (sameCategory ? 2 : 0) + techOverlap * 1;
+      const score =
+        (preferred.includes(p.id) ? 10000 : 0) +
+        tagOverlap * 3 +
+        (sameCategory ? 2 : 0) +
+        techOverlap * 1;
 
       return { p, score, tagOverlap, techOverlap };
     })
@@ -65,7 +69,10 @@ export function getRelatedProjects(projectId: string, limit = 3): Project[] {
       return a.p.title.localeCompare(b.p.title);
     });
 
-  const top = scored.filter((s) => s.score > 0).slice(0, limit).map((s) => s.p);
+  const top = scored
+    .filter((s) => s.score > 0)
+    .slice(0, limit)
+    .map((s) => s.p);
   if (top.length > 0) return top;
 
   // Fallback if nothing overlaps: show latest projects.

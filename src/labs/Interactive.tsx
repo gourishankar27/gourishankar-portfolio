@@ -147,7 +147,12 @@ function Frame({
   };
   const grid = demo.model === "city";
   return (
-    <section className="lab" id="demo" tabIndex={-1} aria-label={demo.access||demo.lab}>
+    <section
+      className="lab"
+      id="demo"
+      tabIndex={-1}
+      aria-label={demo.access || demo.lab}
+    >
       <Mode session={session} />
       <div className="viewer">
         <div

@@ -1,1 +1,1 @@
-export {lazy as default} from 'react'
+export { lazy as default } from "react";

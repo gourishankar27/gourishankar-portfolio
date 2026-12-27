@@ -11,7 +11,7 @@ type Item = {
   source: string;
 };
 import items from "@/snapshot/evidence.json";
-export const evidence = items as Record<Model,Item>;
+export const evidence = items as Record<Model, Item>;
 export function Evidence({ model }: { model: Model }) {
   const item = evidence[model],
     m = item.measurements;

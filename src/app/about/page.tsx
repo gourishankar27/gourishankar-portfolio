@@ -1,4 +1,4 @@
-import home from '@/snapshot/home.json'
+import home from "@/snapshot/home.json";
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig, absoluteUrl } from "@/lib/seo";
@@ -48,9 +48,7 @@ export default async function About({
         />
         <div id="bio">
           <h2>From software to robotics</h2>
-          <p>
-            {siteConfig.bio}
-          </p>
+          <p>{siteConfig.bio}</p>
 
           <div>
             <p>

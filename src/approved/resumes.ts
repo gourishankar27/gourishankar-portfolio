@@ -2,7 +2,7 @@ import type { Resume, ResumeId } from "@/types/resume";
 
 export const resumeSectionHref = "/about#resume";
 
-import snapshot from "../snapshot/resumes.json"
+import snapshot from "../snapshot/resumes.json";
 export const resumes = snapshot as Resume[];
 
 export function getResume(value?: string | string[]): Resume {

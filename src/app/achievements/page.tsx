@@ -1,4 +1,4 @@
-import {CareerLinks} from '@/components/CareerLinks'
+import { CareerLinks } from "@/components/CareerLinks";
 import { meta } from "@/lib/meta";
 import { Heading, Entry, Chips } from "@/components/UI";
 import { achievements } from "@/approved/achievements";
@@ -12,10 +12,14 @@ export default function Achievements() {
   return (
     <div className="wrap reading">
       <Heading eyebrow="Recognition" title="Achievements" />
-      {[...achievements].sort((a,b)=>{
- const rank=(v:typeof a)=>(v as typeof a&{order?:number}).order??(v.date?3000-Number(v.date.slice(-4)):5000)
- return rank(a)-rank(b)
- }).map((a) => (
+      {[...achievements]
+        .sort((a, b) => {
+          const rank = (v: typeof a) =>
+            (v as typeof a & { order?: number }).order ??
+            (v.date ? 3000 - Number(v.date.slice(-4)) : 5000);
+          return rank(a) - rank(b);
+        })
+        .map((a) => (
           <Entry
             key={a.id}
             id={a.id}
@@ -30,7 +34,8 @@ export default function Achievements() {
                 Read the abstract →
               </Link>
             )}
-          <CareerLinks entry={a}/></Entry>
+            <CareerLinks entry={a} />
+          </Entry>
         ))}
     </div>
   );

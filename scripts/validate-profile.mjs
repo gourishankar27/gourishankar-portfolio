@@ -20,7 +20,7 @@ function load(file) {
   if (cache.has(file)) return cache.get(file);
   const evaluated = { exports: {} };
   const source = readFileSync(file, "utf8");
-  if(file.endsWith('.json'))return {default:JSON.parse(source)}
+  if (file.endsWith(".json")) return { default: JSON.parse(source) };
   const code = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,

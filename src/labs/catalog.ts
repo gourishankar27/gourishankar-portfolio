@@ -1,6 +1,11 @@
 import type { Model } from "./models";
 export interface Demo {
- access?:string;preset?:string;project?:string;template?:string;art?:string;customEvidence?:{kind:string;label:string;source:string}
+  access?: string;
+  preset?: string;
+  project?: string;
+  template?: string;
+  art?: string;
+  customEvidence?: { kind: string; label: string; source: string };
   model: Model;
   color: string;
   skill: string;
@@ -18,11 +23,11 @@ export interface Demo {
 }
 import registry from "@/snapshot/catalog.json";
 import home from "@/snapshot/home.json";
-export const catalog = registry as Record<string,Demo>;
+export const catalog = registry as Record<string, Demo>;
 export type ProjectId = keyof typeof catalog;
 export function demoFor(id: string) {
   if (!Object.hasOwn(catalog, id))
     throw new Error("Missing demonstration for " + id);
   return catalog[id as ProjectId];
 }
-export const featured=home.featured;
+export const featured = home.featured;

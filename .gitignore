@@ -47,4 +47,6 @@ next-env.d.ts
 *.sqlite*
 *.db
 *.backup
-
+owner.key
+*.gsbak
+runtime-*.json

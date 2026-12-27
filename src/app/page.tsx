@@ -5,7 +5,7 @@ import { ProjectCard } from "@/components/projects/ProjectCard";
 import { featured } from "@/labs/catalog";
 import { getAllProjects } from "@/approved/related";
 import { siteConfig } from "@/lib/seo";
-import home from '@/snapshot/home.json'
+import home from "@/snapshot/home.json";
 export default function Home() {
   return (
     <>
@@ -24,14 +24,25 @@ export default function Home() {
         <div className="wrap intro">
           <p className="cap">{siteConfig.role}</p>
           <h1>
-            {siteConfig.name.split(' ')[0]}<br />{' '+siteConfig.name.split(' ').slice(1).join(' ')}<span>.</span>
+            {siteConfig.name.split(" ")[0]}
+            <br />
+            {" " + siteConfig.name.split(" ").slice(1).join(" ")}
+            <span>.</span>
           </h1>
-          <p className="lede">
-            {home.intro}
-          </p>
+          <p className="lede">{home.intro}</p>
           <p className="affil">{siteConfig.affiliation}</p>
           <div className="actions">
-            {home.actions.map((a,i)=><Link prefetch={false} className={['primary','secondary','textlink'][i]} key={i} id={i===2?'resume-pathways-title':undefined} href={a.href}>{a.label}</Link>)}
+            {home.actions.map((a, i) => (
+              <Link
+                prefetch={false}
+                className={["primary", "secondary", "textlink"][i]}
+                key={i}
+                id={i === 2 ? "resume-pathways-title" : undefined}
+                href={a.href}
+              >
+                {a.label}
+              </Link>
+            ))}
           </div>
         </div>
       </section>

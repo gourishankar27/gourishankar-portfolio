@@ -1,42 +1,115 @@
-import {graph} from './graph'
-import {type Doc,route} from './model'
-export function contrast(a:string,b:string){
- const light=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)
- const [x,y]=[light(a),light(b)].sort((x,y)=>y-x);return (x+.05)/(y+.05)
+import { graph } from "./graph";
+import { type Doc, route } from "./model";
+export function contrast(a: string, b: string) {
+  const light = (c: string) =>
+    [1, 3, 5]
+      .map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
+      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+      .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const [x, y] = [light(a), light(b)].sort((x, y) => y - x);
+  return (x + 0.05) / (y + 0.05);
 }
-export function health(docs:Doc[]){
- const {edges,missing}=graph(docs)
- const warnings:string[]=[],errors=[...missing],seen=new Set<string>(),paths=new Set(['/','/about','/experience','/education-skills','/achievements','/publications','/projects','/journal','/contact','/feed.xml','/resume.pdf','/resume_oold.pdf'])
- for(const d of docs){
- if(['project','article'].includes(d.kind))paths.add(route(d))
- if(d.kind==='media')paths.add(String(d.data.path))
- }
- for(const d of docs){
- const v=d.data,warn=(m:string)=>warnings.push(d.key+' · '+m),fail=(m:string)=>errors.push(d.key+' · '+m)
- if(d.kind==='measurement'){
- if(!v.date||Date.parse(String(v.date))<Date.now()-31536000000)warn('Review the source date')
- if(d.rev!==d.live)warn('Recheck affected figures, answers and resume PDFs')
- if(!v.verified||!v.source)warn('Missing evidence')
- }
- if(d.kind==='media'){
- if(!edges.some(e=>e.target===d.key)&&!['fonts','figures','resumes'].includes(String(v.category)))warn('No explicit reference')
- if(['png','jpg','webp','jpeg'].includes(String(v.format))&&!v.alt)warn('Library alt text missing. Verify contextual alt text.')
- if(Number(v.webBytes)>20971520)warn(Number(v.webBytes)>26214400?'Above 25 MiB fallback cap':'Above 20 MiB warning')
- }
- if(d.kind==='theme'&&Math.min(contrast(String(v.accent),String(v.background)),contrast('#f5f6f4',String(v.background)),contrast('#b6c7d3',String(v.background)))<4.5)fail('Text contrast below 4.5:1')
- if(d.kind==='project'&&!docs.some(x=>x.kind==='evidence'&&x.id===d.id))fail('Missing evidence')
- if(d.kind==='node'&&!(v.projects as string[]).length&&!docs.some(x=>x.kind==='project'&&JSON.stringify([x.data.tech,x.data.tags]).toLowerCase().includes(String(v.label).toLowerCase())))warn('Check skill against technology aliases or link a project')
- if(['node','seo'].includes(d.kind)){
- for(const value of (d.kind==='node'?[v.label]:[v.path,v.title])){
- const k=d.kind+':'+String(value).toLowerCase();if(seen.has(k))fail('Duplicate label, title or canonical path');seen.add(k)
- }
- if(d.kind==='node'&&(v.related as string[]).includes(d.id))fail('Self-reference')
- if(d.kind==='seo'&&!paths.has(String(v.path)))fail('No corresponding public page')
- if(d.kind==='seo'&&v.sitemap&&!v.index)warn('Noindex page omitted from sitemap')
- }
- if(d.kind==='skills'&&new Set((v.skills as string[]).map(x=>x.toLowerCase())).size!==(v.skills as string[]).length)warn('Duplicate skill')
- const links=JSON.stringify(v).matchAll(/"(?:href|link|src|image|photo|source|document|art|coverImage|pdf|poster)"\s*:\s*"(\/[^"]+)"|\]\((\/[^\s)]+)/g)
- for(const m of links){const path=(m[1]||m[2]).split(/[?#]/)[0];if(!paths.has(path))fail('Unknown internal destination '+path)}
- }
- return {warnings,errors}
+export function health(docs: Doc[]) {
+  const { edges, missing } = graph(docs);
+  const warnings: string[] = [],
+    errors = [...missing],
+    seen = new Set<string>(),
+    paths = new Set([
+      "/",
+      "/about",
+      "/experience",
+      "/education-skills",
+      "/achievements",
+      "/publications",
+      "/projects",
+      "/journal",
+      "/contact",
+      "/feed.xml",
+      "/resume.pdf",
+      "/resume_oold.pdf",
+    ]);
+  for (const d of docs) {
+    if (["project", "article"].includes(d.kind)) paths.add(route(d));
+    if (d.kind === "media") paths.add(String(d.data.path));
+  }
+  for (const d of docs) {
+    const v = d.data,
+      warn = (m: string) => warnings.push(d.key + " · " + m),
+      fail = (m: string) => errors.push(d.key + " · " + m);
+    if (d.kind === "measurement") {
+      if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
+        warn("Review the source date");
+      if (d.rev !== d.live)
+        warn("Recheck affected figures, answers and resume PDFs");
+      if (!v.verified || !v.source) warn("Missing evidence");
+    }
+    if (d.kind === "media") {
+      if (
+        !edges.some((e) => e.target === d.key) &&
+        !["fonts", "figures", "resumes"].includes(String(v.category))
+      )
+        warn("No explicit reference");
+      if (["png", "jpg", "webp", "jpeg"].includes(String(v.format)) && !v.alt)
+        warn("Library alt text missing. Verify contextual alt text.");
+      if (Number(v.webBytes) > 20971520)
+        warn(
+          Number(v.webBytes) > 26214400
+            ? "Above 25 MiB fallback cap"
+            : "Above 20 MiB warning",
+        );
+    }
+    if (
+      d.kind === "theme" &&
+      Math.min(
+        contrast(String(v.accent), String(v.background)),
+        contrast("#f5f6f4", String(v.background)),
+        contrast("#b6c7d3", String(v.background)),
+      ) < 4.5
+    )
+      fail("Text contrast below 4.5:1");
+    if (
+      d.kind === "project" &&
+      !docs.some((x) => x.kind === "evidence" && x.id === d.id)
+    )
+      fail("Missing evidence");
+    if (
+      d.kind === "node" &&
+      !(v.projects as string[]).length &&
+      !docs.some(
+        (x) =>
+          x.kind === "project" &&
+          JSON.stringify([x.data.tech, x.data.tags])
+            .toLowerCase()
+            .includes(String(v.label).toLowerCase()),
+      )
+    )
+      warn("Check skill against technology aliases or link a project");
+    if (["node", "seo"].includes(d.kind)) {
+      for (const value of d.kind === "node" ? [v.label] : [v.path, v.title]) {
+        const k = d.kind + ":" + String(value).toLowerCase();
+        if (seen.has(k)) fail("Duplicate label, title or canonical path");
+        seen.add(k);
+      }
+      if (d.kind === "node" && (v.related as string[]).includes(d.id))
+        fail("Self-reference");
+      if (d.kind === "seo" && !paths.has(String(v.path)))
+        fail("No corresponding public page");
+      if (d.kind === "seo" && v.sitemap && !v.index)
+        warn("Noindex page omitted from sitemap");
+    }
+    if (
+      d.kind === "skills" &&
+      new Set((v.skills as string[]).map((x) => x.toLowerCase())).size !==
+        (v.skills as string[]).length
+    )
+      warn("Duplicate skill");
+    const links = JSON.stringify(v).matchAll(
+      /"(?:href|link|src|image|photo|source|document|art|coverImage|pdf|poster)"\s*:\s*"(\/[^"]+)"|\]\((\/[^\s)]+)/g,
+    );
+    for (const m of links) {
+      const path = (m[1] || m[2]).split(/[?#]/)[0];
+      if (!paths.has(path)) fail("Unknown internal destination " + path);
+    }
+  }
+  return { warnings, errors };
 }

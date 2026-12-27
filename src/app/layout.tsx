@@ -1,5 +1,5 @@
-import pages from '@/snapshot/seo.json'
-import {Appearance} from '@/components/Appearance'
+import pages from "@/snapshot/seo.json";
+import { Appearance } from "@/components/Appearance";
 import { articles } from "@/content/articles";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -8,16 +8,18 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { absoluteUrl, ogImageUrl, siteConfig } from "@/lib/seo";
 
-const home=pages.find(x=>x.path==='/')!
+const home = pages.find((x) => x.path === "/")!;
 export const metadata: Metadata = {
   robots:
-    !home.index||process.env.NODE_ENV === "development" || process.env.PRIVATE_REVIEW === "1"
+    !home.index ||
+    process.env.NODE_ENV === "development" ||
+    process.env.PRIVATE_REVIEW === "1"
       ? { index: false, follow: false }
       : undefined,
   metadataBase: new URL(siteConfig.url),
   title: {
     default: home.title,
-    template: "%s | "+siteConfig.name,
+    template: "%s | " + siteConfig.name,
   },
   description: home.description,
   keywords: [
@@ -42,15 +44,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteConfig.url,
-    title: home.socialTitle||home.title,
-    description: home.socialDescription||home.description,
+    title: home.socialTitle || home.title,
+    description: home.socialDescription || home.description,
     siteName: siteConfig.name,
     images: [
       {
-        url: home.image||ogImageUrl({
-          title: siteConfig.name,
-          subtitle: siteConfig.role,
-        }),
+        url:
+          home.image ||
+          ogImageUrl({
+            title: siteConfig.name,
+            subtitle: siteConfig.role,
+          }),
         width: 1200,
         height: 630,
         alt: "Portfolio preview",
@@ -59,13 +63,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: home.socialTitle||home.title,
-    description: home.socialDescription||home.description,
+    title: home.socialTitle || home.title,
+    description: home.socialDescription || home.description,
     images: [
-      home.image||ogImageUrl({
-        title: siteConfig.name,
-        subtitle: siteConfig.role,
-      }),
+      home.image ||
+        ogImageUrl({
+          title: siteConfig.name,
+          subtitle: siteConfig.role,
+        }),
     ],
   },
 };
@@ -129,7 +134,8 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased"><Appearance/>
+      <body className="antialiased">
+        <Appearance />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"

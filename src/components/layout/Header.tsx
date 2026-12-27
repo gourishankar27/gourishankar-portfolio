@@ -52,13 +52,15 @@ export function Header({ notes }: { notes: Answer[] }) {
   }, [open]);
   const answers = lookup(query, index);
   const first = answers[0];
-  const follow = (first as {followUp?:string[]}|undefined)?.followUp?.[0]|| (first?.source.startsWith("/projects/")
-    ? ["rfq", "owner", "ada", "forecast"].includes(first.id)
-      ? "AI resume"
-      : "Robotics resume"
-    : first?.id.startsWith("resume")
-      ? "Contact him"
-      : "What ran on hardware?");
+  const follow =
+    (first as { followUp?: string[] } | undefined)?.followUp?.[0] ||
+    (first?.source.startsWith("/projects/")
+      ? ["rfq", "owner", "ada", "forecast"].includes(first.id)
+        ? "AI resume"
+        : "Robotics resume"
+      : first?.id.startsWith("resume")
+        ? "Contact him"
+        : "What ran on hardware?");
   return (
     <>
       <header
