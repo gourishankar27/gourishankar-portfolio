@@ -1,0 +1,82 @@
+[
+  {
+    "path": "/",
+    "title": "Gourishankar Bansode | Robotics & AI Software Engineer",
+    "description": "Robotics and AI Software Engineer with professional C++ and Python experience, specializing in self-hosted LLMs, AI agents, retrieval systems, autonomous navigation, computer vision, state estimation, and reliable software engineering.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/about",
+    "title": "About & Resumes",
+    "description": "Meet Gourishankar Bansode, Robotics & AI Software Engineer. View or download the AI engineering and robotics resumes.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/education-skills",
+    "title": "Education & Skills",
+    "description": "Robotics and AI at Arizona State University, computer science at MIT-ADT and interactive demonstrations of engineering skills.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/experience",
+    "title": "Experience",
+    "description": "Research at Arizona State University, engineering at Tata Advanced Systems and computer vision at Softnautics.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/projects",
+    "title": "Projects",
+    "description": "Explore interactive robotics, spacecraft navigation, computer vision and AI projects with full engineering reports and working demonstrations.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/achievements",
+    "title": "Achievements",
+    "description": "Engineering awards, competitions, IEEE research and technical certifications in Qt and machine learning.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/publications",
+    "title": "Publications",
+    "description": "Conference publication on descriptive question answering with BERT, project reports and research on event-based star tracking.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  },
+  {
+    "path": "/journal",
+    "title": "Engineering Journal",
+    "description": "Read engineering notes on estimation, robotics and AI alongside the portfolio’s project evidence.",
+    "index": true,
+    "sitemap": true,
+    "image": "",
+    "socialTitle": "",
+    "socialDescription": ""
+  }
+]

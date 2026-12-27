@@ -1,0 +1,5 @@
+# Implementation log
+
+- [x] P3.0 / P3A.1 • Verified worktrees, local history, reports, source, ports and tests. Baseline in PHASE_3_BASELINE.md. Reviewed private draft locations without adding them to Git.
+
+- [x] P3A.2–4 • Public data moved losslessly into typed snapshot readers. SQLite schema, immutable revisions, normalized relationships, file hashes, one-time import and dry run. Typecheck and 89 tests passed including restart, rollback and stale edits. Original source preserved in parent commit.

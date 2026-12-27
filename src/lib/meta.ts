@@ -28,12 +28,5 @@ export function meta(
     },
   };
 }
-export const routes = [
-  ["Home", "/"],
-  ["About & Resumes", "/about"],
-  ["Education & Skills", "/education-skills"],
-  ["Experience", "/experience"],
-  ["Projects", "/projects"],
-  ["Achievements", "/achievements"],
-  ["Publications", "/publications"],
-] as const;
+import nav from "@/snapshot/routes.json";
+export const routes = nav as [string,string][];

@@ -1,0 +1,88 @@
+[
+  {
+    "label": "ROS 2",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Gazebo",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "C++",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Navigation",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "MoveIt 2",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Planning",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Python",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Sensors",
+    "aliases": [
+      "sensor integration"
+    ],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "PyTorch",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "OpenCV",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "FastAPI",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  },
+  {
+    "label": "Retrieval",
+    "aliases": [],
+    "projects": [],
+    "related": [],
+    "experience": []
+  }
+]

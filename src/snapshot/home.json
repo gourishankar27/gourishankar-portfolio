@@ -1,0 +1,34 @@
+{
+  "intro": "I build software for robot navigation, spacecraft orientation and AI systems that people can verify.",
+  "photo": "/images/avatar.jpg",
+  "alt": "Gourishankar Bansode in front of red sandstone cliffs",
+  "desktop": {
+    "x": 59,
+    "y": 39,
+    "zoom": 100
+  },
+  "mobile": {
+    "x": 59,
+    "y": 35,
+    "zoom": 100
+  },
+  "featured": [
+    "event-based-star-tracking",
+    "vision-guided-diff-physics",
+    "ownerpilot-ai-operating-copilot"
+  ],
+  "actions": [
+    {
+      "label": "Explore projects",
+      "href": "/projects"
+    },
+    {
+      "label": "Experience",
+      "href": "/experience"
+    },
+    {
+      "label": "Resumes",
+      "href": "/about#resume"
+    }
+  ]
+}
