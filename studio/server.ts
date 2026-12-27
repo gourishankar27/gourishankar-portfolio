@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import {createServer,type IncomingMessage} from 'node:http'
 import {readFileSync,existsSync} from 'node:fs'
 import {z} from 'zod'
@@ -87,6 +88,11 @@ export async function serve(db:Store,admin=3300,preview=3301,mode='both'){
  const asset=[...db.all(),...db.all('approved')].find(d=>d.kind==='media'&&d.data.webHash===id)
  if(!asset)return deny()
  return end(blob(db.dir,id),mime[String(asset.data.format)]||'application/octet-stream')
+ }
+ if(p.startsWith('/api/thumb/')){
+ const d=db.get('media:'+p.slice(11)),b=blob(db.dir,d.data.webHash)
+ if(d.data.format==='svg')return end(b,'image/svg+xml')
+ return end(await sharp(b).resize(340,220,{fit:'inside'}).webp().toBuffer(),'image/webp')
  }
  if(p.startsWith('/api/media/')){
  const d=db.get('media:'+p.slice(11))

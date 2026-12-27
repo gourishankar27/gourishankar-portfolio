@@ -22,9 +22,9 @@ const Route = createContext<{
   restart: (token: string | null) => void;
   mark: (token: string) => void;
 }>({ token: null, restart: () => {}, mark: () => {} });
-export function Sessions({ children,project }: {project?:string; children: ReactNode }) {
+export function Sessions({ children,project,preset }: {preset?:string;project?:string; children: ReactNode }) {
   const [address, set] = useState({
-    token: null as string | null,
+    token: preset??null as string | null,
     revision: 0,
   });
   useLayoutEffect(() => {

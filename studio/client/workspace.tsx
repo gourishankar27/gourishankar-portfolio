@@ -2,6 +2,7 @@ import {useState,useEffect,useRef} from 'react'
 import {Save,History,ChevronLeft,Columns2,Undo2,Plus} from 'lucide-react'
 import {Listing,modules,type Page} from './main'
 import {api,stamp,type View} from './api'
+import {Library} from './library'
 import {Wizard,Tools} from './engineering'
 import {New,Special} from './special'
 import {blanks} from '../create'
@@ -16,7 +17,8 @@ export function Workspace(props:Props){
  if(page==="project"&&id?.startsWith("new"))return <Wizard {...props}/>
  if(id==="new")return <New {...props}/>
  if(d)return <Editor {...props} d={d}/>
- return <section className="card"><div className="between"><h1>{modules[page][0]}</h1>{!single&&(page==="project"||page==="media"||Object.hasOwn(blanks,page))&&<a className="btn primary" href={'#'+page+'/new'}><Plus/>New record</a>}</div><input type="search" aria-label="Filter records" placeholder="Filter by name or state" value={filter} onChange={e=>search(e.target.value)}/><Listing docs={rows.filter(d=>(label(d)+' '+d.state).toLowerCase().includes(filter.toLowerCase()))}/></section>
+ if(page==="media")return <Library view={view}/>
+ return <section className="card"><div className="between"><h1>{modules[page][0]}</h1>{!single&&(page==="project"||Object.hasOwn(blanks,page))&&<a className="btn primary" href={'#'+page+'/new'}><Plus/>New record</a>}</div><input type="search" aria-label="Filter records" placeholder="Filter by name or state" value={filter} onChange={e=>search(e.target.value)}/><Listing docs={rows.filter(d=>(label(d)+' '+d.state).toLowerCase().includes(filter.toLowerCase()))}/></section>
 }
 function Editor({view,d,notify,refresh}:Props&{d:Doc}){
  const [v,update]=useState(d.data),[status,show]=useState('Saved'),[history,list]=useState<Revision[]>([]),[preview,split]=useState(true),[epoch,bump]=useState(0)

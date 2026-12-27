@@ -1,3 +1,6 @@
+import {extras} from './extensions'
+import {Chart} from './Charts'
+import {Lab} from '@/labs/Lab'
 import highlight from "rehype-highlight";
 import mdx from "remark-mdx";
 import { outline, minutes, reviewedComponents } from "./Journal";
@@ -8,7 +11,9 @@ import math from "remark-math";
 import katex from "rehype-katex";
 import type { Article } from "./schema";
 export function ArticleBody({ article }: { article: Article }) {
-  const contents = outline(article.body),
+  const blocks=extras.links.find(x=>x.slug===article.slug)
+ const preset=extras.presets.find(x=>x.id===blocks?.preset),chart=extras.datasets.find(x=>x.id===blocks?.dataset)
+ const contents = outline(article.body),
     project = article.projectIds[0];
   return (
     <div className="prose">
@@ -86,7 +91,10 @@ export function ArticleBody({ article }: { article: Article }) {
       >
         {article.body}
       </Markdown>
-      <h2>References</h2>
+      {preset&&<section><h2>{preset.name}</h2><p>{preset.description}</p><Lab demo={{...demoFor(preset.project),preset:preset.token}}/><a href={'/projects/'+preset.project+'?exp='+preset.token+'#demo'}>Open saved experiment →</a></section>}
+ {chart&&<Chart data={chart}/>}
+ {blocks?.related?.map(id=><a href={'/articles/'+id} key={id}>Related · {id.replaceAll('-',' ')} → </a>)}
+ <h2>References</h2>
       <ol>
         {article.sources.map((url, i) => (
           <li key={url} id={"ref-" + (i + 1)}>

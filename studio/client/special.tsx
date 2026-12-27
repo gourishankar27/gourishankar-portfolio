@@ -33,6 +33,12 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  const docs=(k:string)=>view.docs.filter(x=>x.kind===k&&x.state!=='archived')
  const projects=docs('project').map(d=>d.id)
  if(['education','experience','publication','achievement','node','skills'].includes(kind))Object.assign(fields,{order:v.order??999,...(kind!=='skills'&&kind!=='node'?{projects:v.projects||[],document:v.document||''}:{})})
+ if(kind==='article'){
+ Object.assign(fields,{related:v.related||[]})
+ options.preset=docs('preset').map(d=>d.id)
+ options.dataset=docs('dataset').map(d=>d.id)
+ omit.push('body')
+ }
  if(kind==='dataset'&&columns.length){options.x=columns;options.y=columns}
  if(kind==='project'){Object.assign(fields,{art:v.art||'',related:v.related||[]})}
  if(kind==='theme')options.font=['Man','Arial','system-ui']
@@ -45,6 +51,9 @@ export function Special({kind,v,update,view,d,refresh}:{kind:Kind,v:Fields,updat
  if(kind==='seo'&&!d)omit.splice(omit.indexOf('path'),1)
  const url='/api/media/'+(kind==='resume'?v.asset:d?.id)
  return <>
+ {kind==='article'&&<><small>{Math.max(1,Math.ceil(String(v.body).split(/\s+/).length/210))} min read · Markdown, GFM & math</small>
+ <div className="actions">{Object.entries({Heading:'## ',Code:'~~~ts\n\n~~~',Equation:'$\n\n$',Table:'| Metric | Value |\n|---|---|\n| | |',Footnote:'[^1]\n\n[^1]: ',Experiment:'<Experiment />',Figure:'![Description](/images/filename.webp "Caption")'}).map(([k,s])=><button key={k} onClick={()=>patch({body:v.body+'\n\n'+s})}>{k}</button>)}</div>
+ <Field name="body" v={v.body} set={body=>patch({body})}/><p>Use a project citation in Sources. The selected preset and chart appear before References.</p></>}
  {kind==='dataset'&&<><button disabled={!v.asset} onClick={async()=>{try{const t=await api('columns',{key:'media:'+v.asset});setColumns(t.keys);show(t.count+' records · '+t.keys.join(', '))}catch(e){show((e as Error).message)}}}>Load columns</button><p>{message}</p></>}
  {kind==='preset'&&<button disabled={!v.project} onClick={()=>{const demo=docs('demo').find(x=>x.id===v.project)?.data;if(demo)patch({parameters:Object.fromEntries(Object.keys(demo.bounds as Fields).map(k=>[k,(demo.defaults as Fields)[k]]))})}}>Load template controls</button>}
  {kind==='theme'&&<div className="actions"><button onClick={()=>update({...defaults})}>Night Sky · default</button><button onClick={()=>update({...defaults,background:'#101029',accent:'#c6b1ff',density:256})}>Nebula</button><button onClick={()=>update({...defaults,motion:0,density:72,orbits:false})}>Still</button></div>}

@@ -45,6 +45,7 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  if(!find('project:'+d.id)||!challenge)continue
  const project=value('project:'+d.id)
  catalog[d.id]={...item,...(project.template?{template:project.template,project:d.id,customEvidence:value('evidence:'+d.id)}:{}),...(project.art?{art:project.art}:{})}
+ if(access!==item.hint)catalog[d.id].access=access
  if(!drafts)experiment(docs,d.id)
  settings[d.id]={...challenge.data,defaults,bounds,access,documentation}
  const m=String(item.model)
@@ -58,6 +59,9 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  void related;void preset;void dataset
  return {...fields,slug:d.id,status:'published',revision:d.rev,updatedAt:d.updated,publishedAt:fields.publishedAt||d.updated}
  })
+ if(!drafts)for(const d of groups('article')){
+ if(!d.data.body||!d.data.sources||(d.data.sources as string[]).length===0||!(d.data.projectIds as string[]).length)throw Error('Incomplete article '+d.id)
+ }
  const links=groups('article').map(d=>({slug:d.id,related:d.data.related,preset:d.data.preset,dataset:d.data.dataset}))
  const measurements=groups('measurement').map(({id,data:v})=>({id,project:v.project,name:v.name,value:v.value,unit:v.unit,source:v.source,classification:v.classification,definition:v.definition,limitations:v.limitations,conditions:v.conditions}))
  const extensions={measurements,links,presets:groups('preset').map(d=>({id:d.id,project:d.data.project,name:d.data.name,description:d.data.description,token:preset(docs,d.data)})),datasets:groups('dataset').map(d=>({id:d.id,...derivative(db,docs,d.data)}))}
