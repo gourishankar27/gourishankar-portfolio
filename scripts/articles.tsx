@@ -23,12 +23,18 @@ async function main() {
       </article>,
     );
     const target = resolve(path + ".preview.html");
-    if ((realpathSync(dirname(target))+sep).toLowerCase().startsWith((realpathSync(".")+sep).toLowerCase()))
+    if (
+      (realpathSync(dirname(target)) + sep)
+        .toLowerCase()
+        .startsWith((realpathSync(".") + sep).toLowerCase())
+    )
       throw Error("Use a private folder outside this checkout");
     writeFileSync(
       target,
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><style>.katex-html{display:none}pre{white-space:pre-wrap;background:#132638;padding:12px}.hljs-keyword{color:#ffbf83}body{background:#09151f;color:#f5f6f4;font:18px/1.65 system-ui;max-width:48rem;margin:auto;padding:3rem}a{color:#9de5d7;overflow-wrap:anywhere}td,th{border:1px solid #456;padding:.5rem}img{max-width:100%}</style>' +
-        markup.replaceAll('href="/','href="http://localhost:3200/').replaceAll('src="/','src="http://localhost:3200/') +
+        markup
+          .replaceAll('href="/', 'href="http://localhost:3200/')
+          .replaceAll('src="/', 'src="http://localhost:3200/') +
         "</html>",
     );
     console.log(target);

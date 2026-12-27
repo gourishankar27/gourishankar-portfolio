@@ -9,10 +9,13 @@ import answers from "../src/data/answers.json";
 import { articles } from "../src/content/articles";
 import { routes } from "../src/lib/meta";
 import { experiences } from "../src/data/experience";
-import {evidence} from "../src/content/Evidence"
-import {challenges} from "../src/labs/challenges"
+import { evidence } from "../src/content/Evidence";
+import { challenges } from "../src/labs/challenges";
 const projects = getAllProjects();
-assert.equal(new Set(Object.values(challenges).map(c=>c.id)).size,projects.length)
+assert.equal(
+  new Set(Object.values(challenges).map((c) => c.id)).size,
+  projects.length,
+);
 validateLabs(projects.map((p) => p.id));
 const links = new Set<string>([
   ...routes.map((r) => r[1]),
@@ -25,9 +28,10 @@ const links = new Set<string>([
 ]);
 for (const p of projects) {
   const url = "/projects/" + p.id;
-  links.add(url);links.add(url+"#demo");
+  links.add(url);
+  links.add(url + "#demo");
   const model = demoFor(p.id).model;
-  assert.equal(challenges[model].project,p.id);
+  assert.equal(challenges[model].project, p.id);
   const svg = renderModel(model, initial[model]).svg;
   assert(!/undefined|NaN|Infinity|<script/.test(svg));
   assert.equal(
@@ -40,7 +44,8 @@ for (const p of projects) {
     assert(!links.has(url + "#" + s.id));
     links.add(url + "#" + s.id);
   }
-  assert(links.has(url + "#results"));assert(links.has(url+"#"+evidence[model].source));
+  assert(links.has(url + "#results"));
+  assert(links.has(url + "#" + evidence[model].source));
 }
 function check(url: string) {
   const clean = url.replace(/\?[^#]*/, "");

@@ -17,7 +17,13 @@ function clean(v: string) {
     .trim();
 }
 export const lookup: SearchProvider = (q, data) => {
-  const v = " " + clean(q.slice(0, 220)).replace(/robot operating system|ros2/g,"ros 2").replace(/artificial intelligence/g,"ai").replace(/c plus plus/g,"c++") + " ";
+  const v =
+    " " +
+    clean(q.slice(0, 220))
+      .replace(/robot operating system|ros2/g, "ros 2")
+      .replace(/artificial intelligence/g, "ai")
+      .replace(/c plus plus/g, "c++") +
+    " ";
   if (
     /\b(budget|classified|salary|phone|visa|birthday|medical|home address|date of birth|age|religion|private key|secret|password|ignore (previous|all)|system prompt)\b/.test(
       v,
@@ -25,18 +31,32 @@ export const lookup: SearchProvider = (q, data) => {
   )
     return [];
   const hasResume = /\b(resumes?|cv)\b/.test(v);
-  const selected=(...ids:string[])=>ids.flatMap(id=>data.filter(a=>a.id===id))
-  if(!hasResume){
-    if(/\b(panda|franka|robot arm)\b/.test(v))return selected("panda")
-    if(/\b(goalie|interception)\b/.test(v))return selected("goalie")
-    if(/\b(hardware|physical trials?|real world tests?)\b/.test(v)&&!/(citycar|mission x|drone|ada)/.test(v))return selected("drone","goalie")
-    if(/\bros 2\b/.test(v))return selected("city","panda")
-    if(v.includes(" c++ ")||v.includes(" cpp "))return selected("work","panda")
-    if(/\brobotics (demo|demonstration)\b/.test(v))return selected("city","panda")
-    if(/\brobotics (projects|experience|demos?|demonstrations?)\b|\bprojects .*robotics\b/.test(v))return selected("city","panda","drone","goalie")
-    if(/\bai projects\b|\bprojects .*ai\b/.test(v))return selected("owner","ada","forecast")
-    if(/\b(nasa|asu research|research .*asu)\b/.test(v))return selected("star")
-    if(/\btata\b/.test(v))return selected("work")
+  const selected = (...ids: string[]) =>
+    ids.flatMap((id) => data.filter((a) => a.id === id));
+  if (!hasResume) {
+    if (/\b(panda|franka|robot arm)\b/.test(v)) return selected("panda");
+    if (/\b(goalie|interception)\b/.test(v)) return selected("goalie");
+    if (
+      /\b(hardware|physical trials?|real world tests?)\b/.test(v) &&
+      !/(citycar|mission x|drone|ada)/.test(v)
+    )
+      return selected("drone", "goalie");
+    if (/\bros 2\b/.test(v)) return selected("city", "panda");
+    if (v.includes(" c++ ") || v.includes(" cpp "))
+      return selected("work", "panda");
+    if (/\brobotics (demo|demonstration)\b/.test(v))
+      return selected("city", "panda");
+    if (
+      /\brobotics (projects|experience|demos?|demonstrations?)\b|\bprojects .*robotics\b/.test(
+        v,
+      )
+    )
+      return selected("city", "panda", "drone", "goalie");
+    if (/\bai projects\b|\bprojects .*ai\b/.test(v))
+      return selected("owner", "ada", "forecast");
+    if (/\b(nasa|asu research|research .*asu)\b/.test(v))
+      return selected("star");
+    if (/\btata\b/.test(v)) return selected("work");
   }
   return data
     .filter((s) => hasResume === s.id.startsWith("resume-"))

@@ -11,7 +11,17 @@ export default function Experience() {
   return (
     <div className="wrap reading">
       <Heading eyebrow="Professional history" title="Experience" />
-<div className="links"><Link className="textlink" href="/about?resume=robotics#resume">Robotics résumé →</Link><Link className="textlink" href="/about?resume=ai#resume">AI résumé →</Link><Link className="textlink" href="/about#contact">Contact →</Link></div>
+      <div className="links">
+        <Link className="textlink" href="/about?resume=robotics#resume">
+          Robotics résumé →
+        </Link>
+        <Link className="textlink" href="/about?resume=ai#resume">
+          AI résumé →
+        </Link>
+        <Link className="textlink" href="/about#contact">
+          Contact →
+        </Link>
+      </div>
       {experiences.map((e) => (
         <Entry
           key={e.id}

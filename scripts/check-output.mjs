@@ -11,8 +11,21 @@ if (!published.some((a) => a.slug === "why-the-cube-slid"))
     "why-the-cube-slid",
     "Why my simulated robot pushed forward and barely sideways",
   );
-for(const [slug,title] of [["why-the-cube-slid","Why My Simulated Robot Pushed Forward and Barely Sideways"],["orientation-using-stars","How Spacecraft Determine Their Orientation Using Stars"],["quote-human-review","When an AI-Generated Quote Should Stop for Human Review"]]){
- if(!published.some(a=>a.slug===slug))blocked.push(slug,title)
+for (const [slug, title] of [
+  [
+    "why-the-cube-slid",
+    "Why My Simulated Robot Pushed Forward and Barely Sideways",
+  ],
+  [
+    "orientation-using-stars",
+    "How Spacecraft Determine Their Orientation Using Stars",
+  ],
+  [
+    "quote-human-review",
+    "When an AI-Generated Quote Should Stop for Human Review",
+  ],
+]) {
+  if (!published.some((a) => a.slug === slug)) blocked.push(slug, title);
 }
 let count = 0;
 for (const root of [".next/static", ".next/server/app", "public"]) {

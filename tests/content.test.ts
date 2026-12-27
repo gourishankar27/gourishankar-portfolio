@@ -35,12 +35,21 @@ test("Math, images, citations and code without embedded scripts", () => {
     assert(html.includes(marker));
   assert(!html.includes("<script"));
 });
-test("Reviewed journal components, heading IDs and syntax highlighting",()=>{
- const render=(body:string)=>renderToStaticMarkup(createElement(ArticleBody,{article:{...last[0],body}}))
- const html=render("## Setup\n\n<Experiment />\n\n~~~js\nconst x=1\n~~~")
- for(const marker of ["section-1","hljs-keyword","Open interactive laboratory","min read"])assert(html.includes(marker),marker)
- assert.throws(()=>render("<Experiment onClick={evil()} />"))
-})
+test("Reviewed journal components, heading IDs and syntax highlighting", () => {
+  const render = (body: string) =>
+    renderToStaticMarkup(
+      createElement(ArticleBody, { article: { ...last[0], body } }),
+    );
+  const html = render("## Setup\n\n<Experiment />\n\n~~~js\nconst x=1\n~~~");
+  for (const marker of [
+    "section-1",
+    "hljs-keyword",
+    "Open interactive laboratory",
+    "min read",
+  ])
+    assert(html.includes(marker), marker);
+  assert.throws(() => render("<Experiment onClick={evil()} />"));
+});
 test("Invalid slugs, private fields, duplicate documents and drafts", () => {
   for (const change of [
     { status: "draft" },

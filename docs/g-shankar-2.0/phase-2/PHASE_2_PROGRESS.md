@@ -20,3 +20,10 @@ Journal, restricted MDX, article navigation, chart labels and supported failure 
 
 ## P2F.1–3
 Skills, five discipline groups, contextual resume actions, hardware-aware retrieval and evidence links implemented. Reviewed the map at 390 and 1440 px. Narrowed a request for a single robotics demonstration to the two guided navigation and manipulation choices. 70 combined model and retrieval tests passed plus three discovery browser tests, one per engine.
+
+## P2G.1–6
+Installed 564 packages from the lockfile. Audit returned zero findings. Strict typing, ESLint, 88 unit/fixture cases, 267-file output scan, optimized build and both HTTP validators passed. Prepared a local Studio migration and tested editor, anonymous and authenticated non-editor visibility and write restrictions. Checked official provider documentation. Direct export failed on the request-bound social image endpoint with an additional empty article list error. Reinstated the normal server config.
+
+The first production browser run had 42 passes and six intentional skips. Additional magnification on a 390 px phone exposed an 82 px overflow. The first container fix passed Chromium and WebKit but the new Firefox test failed. Added a flex-wrap fallback and responsive navigation columns. Rebuilt and reran all tests. Final browser run had 45 passes and six intentional skips, with zero automated axe violations. Touch and zoom checks on all eight labs now have zero page overflow. README, default test ports, code formatting, animation pause and records updated.
+
+Ran three mobile Lighthouse samples per representative page, 20 controlled homepage interaction samples, offscreen / simulated hidden checks and six context open-close cycles. No recurrence of the historical 232 ms sample. See the review for timing and memory boundaries. The 3200 dev server returned 200 for all sixteen routes. Three local file previews loaded successfully. No credentials, public tunnel, external deployment or article publication.

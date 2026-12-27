@@ -8,7 +8,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    baseURL: process.env.BASE_URL ?? "http://127.0.0.1:3101",
+    baseURL: process.env.BASE_URL ?? "http://127.0.0.1:3201",
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
     screenshot: "only-on-failure",

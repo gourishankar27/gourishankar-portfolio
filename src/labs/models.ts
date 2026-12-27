@@ -1,10 +1,10 @@
 /* Original local teaching models for the Night Sky portfolio. SVG coordinates use a 640 x 360 frame. */
 
-import {pose,trajectory} from "./kinematics"
+import { pose, trajectory } from "./kinematics";
 const pi = Math.PI,
   tau = 2 * pi,
   deg = pi / 180,
-  { sin, cos, abs, hypot, sqrt, round, min, max } = Math;
+  { sin, cos, abs, sqrt, round, min, max } = Math;
 const clip = (x: number, a: number, b: number) => min(b, max(a, x)),
   fmt = (n: number) => Number(n.toFixed(2)),
   dollar = (n: number) => "$" + n.toFixed(2);
@@ -278,8 +278,14 @@ export function rfq(s: Inputs["rfq"]) {
   };
 }
 export function arm(s: Inputs["arm"]) {
-  const c=tone[2],{x,y}=s,solution=pose(s),other=pose({...s,manual:false,flip:!s.flip})
-  const X=215+solution.x,Y=283-solution.y,E=215+solution.tipX,F=283-solution.tipY
+  const c = tone[2],
+    { x, y } = s,
+    solution = pose(s),
+    other = pose({ ...s, manual: false, flip: !s.flip });
+  const X = 215 + solution.x,
+    Y = 283 - solution.y,
+    E = 215 + solution.tipX,
+    F = 283 - solution.tipY;
   let art = path(
     "M215 51A232 232 0 0 1 447 283H215Z",
     "#835f47",
@@ -322,8 +328,28 @@ export function arm(s: Inputs["arm"]) {
       line(x0, y0 - 3, x1, y1 - 3, "#627c8e", 3)
     );
   }
-  art+=line(215,283,215+other.x,283-other.y,muted,5,.9,"7 5")+line(215+other.x,283-other.y,215+other.tipX,283-other.tipY,muted,5,.9,"7 5")
-  art+=path(trajectory(s).map(({tipX,tipY},i)=>(i?"L":"M")+fmt(215+tipX)+" "+fmt(283-tipY)).join(""),good,2)
+  art +=
+    line(215, 283, 215 + other.x, 283 - other.y, muted, 5, 0.9, "7 5") +
+    line(
+      215 + other.x,
+      283 - other.y,
+      215 + other.tipX,
+      283 - other.tipY,
+      muted,
+      5,
+      0.9,
+      "7 5",
+    );
+  art += path(
+    trajectory(s)
+      .map(
+        ({ tipX, tipY }, i) =>
+          (i ? "L" : "M") + fmt(215 + tipX) + " " + fmt(283 - tipY),
+      )
+      .join(""),
+    good,
+    2,
+  );
   art += link(215, 283, X, Y) + link(X, Y, E, F);
   for (const [px, py] of [
     [215, 283],
@@ -346,12 +372,14 @@ export function arm(s: Inputs["arm"]) {
     txt(526, 50, "TARGET", c, 14) +
     txt(526, 78, x + ", " + y, off, 19) +
     txt(526, 102, "mm", muted, 15);
-  const {miss}=solution;
+  const { miss } = solution;
   return {
     svg: shell(2, '<g transform="translate(16 4) scale(.94)">' + art + "</g>"),
     read:
       abs(miss) > 0.001
-        ? (s.manual?"Endpoint misses by ":"Beyond reach by ") + abs(miss).toFixed(1) + " mm"
+        ? (s.manual ? "Endpoint misses by " : "Beyond reach by ") +
+          abs(miss).toFixed(1) +
+          " mm"
         : "Target reached",
     note:
       "Error " +
@@ -491,10 +519,20 @@ export function city(s: Inputs["city"]) {
       ) + (wall ? line(X - 7, Y + 7, X + 7, Y - 7, "#899ab2", 2) : "")
     );
   });
-  const original=plan(defaultWalls).route
- if(s.walls.includes(89)) art+=rect(x(89)-15,y(89)-15,30,30,"#7e4239",warm,4)+plus(x(89),y(89),8)
- art+='<path fill="none" stroke="'+warm+'" stroke-width="3" stroke-dasharray="7 6" d="'+original.map((i,n)=>(n?"L":"M")+(x(i)-5)+" "+(y(i)-5)).join("")+'"/>'
- if (route.length)
+  const original = plan(defaultWalls).route;
+  if (s.walls.includes(89))
+    art +=
+      rect(x(89) - 15, y(89) - 15, 30, 30, "#7e4239", warm, 4) +
+      plus(x(89), y(89), 8);
+  art +=
+    '<path fill="none" stroke="' +
+    warm +
+    '" stroke-width="3" stroke-dasharray="7 6" d="' +
+    original
+      .map((i, n) => (n ? "L" : "M") + (x(i) - 5) + " " + (y(i) - 5))
+      .join("") +
+    '"/>';
+  if (route.length)
     art += path(
       route.map((i, n) => (n ? "L" : "M") + x(i) + " " + y(i)).join(""),
       c,
@@ -526,9 +564,14 @@ export function city(s: Inputs["city"]) {
       seen.size +
       " cells explored. " +
       (route.length
-        ? route.length>original.length ? "Detour adds "+(route.length-original.length)+" steps. The car can still reach the goal." : "Mint marks the shortest route. Change any free square to replan."
+        ? route.length > original.length
+          ? "Detour adds " +
+            (route.length - original.length) +
+            " steps. The car can still reach the goal."
+          : "Mint marks the shortest route. Change any free square to replan."
         : "Clear a path to the amber goal."),
-    route,seen,
+    route,
+    seen,
   };
 }
 
@@ -677,8 +720,9 @@ export function goalie(s: Inputs["goalie"]) {
     line(545, 35, 545, 304, muted, 1, 0.7, "5 5");
   art += path(curve(truth), "#497086", 2) + path(curve(predictor), c, 2.5);
   for (const [t, z] of samples) art += dot(x(t), y(z), 5, dark, off, 1, 1.7);
-  const paddle=130+(stop-130)*clip((s.progress-.15)/.85,0,1)
-  art += line(530,y(stop),585,y(stop),warm,2,1,"5 5")+
+  const paddle = 130 + (stop - 130) * clip((s.progress - 0.15) / 0.85, 0, 1);
+  art +=
+    line(530, y(stop), 585, y(stop), warm, 2, 1, "5 5") +
     line(573, 304, 573, y(paddle), "#587a8b", 7) +
     line(548, y(paddle), 573, y(paddle), "#91a8b7", 7) +
     line(547, y(paddle) - 16, 547, y(paddle) + 16, c, 11) +
@@ -706,7 +750,10 @@ export function goalie(s: Inputs["goalie"]) {
       " px · actual " +
       target.toFixed(1) +
       " px. The paddle has limited travel.",
-    err,stop,target,blocked:abs(stop-target)<=16,
+    err,
+    stop,
+    target,
+    blocked: abs(stop - target) <= 16,
   };
 }
 const series = [
@@ -723,7 +770,11 @@ export function forecast(s: Inputs["forecast"]) {
       v = series[i + 2];
     return ((1 - gate) * (a + b)) / 2 + gate * v;
   });
-  const changed=pred.map((v,i)=>Math.sign(v)!==Math.sign(.215*(series[i]+series[i+1])+.57*series[i+2]))
+  const changed = pred.map(
+    (v, i) =>
+      Math.sign(v) !==
+      Math.sign(0.215 * (series[i] + series[i + 1]) + 0.57 * series[i + 2]),
+  );
   const n = actual.filter((v, i) => v * pred[i] > 0).length;
   const x = (i: number) => 53 + (539 * i) / (pred.length - 1),
     y = (v: number) => 181 - v * 76;
@@ -738,7 +789,7 @@ export function forecast(s: Inputs["forecast"]) {
     path(trace(actual), "#80ddda", 2, "none", 0.89) + path(trace(pred), c, 3);
   for (let i = 0; i < pred.length; i++) {
     art +=
-      (changed[i]?dot(x(i),y(pred[i]),10,"none",warm,1,2):"")+
+      (changed[i] ? dot(x(i), y(pred[i]), 10, "none", warm, 1, 2) : "") +
       dot(x(i), y(actual[i]), 4, "#80ddda") +
       dot(x(i), y(pred[i]), 5, dark, c, 1, 2.5) +
       rect(
@@ -765,14 +816,18 @@ export function forecast(s: Inputs["forecast"]) {
       s.gate +
       "% weight. The previous two share the rest. Green ticks show correct signs. This fixed example uses synthetic returns.",
     n,
-    pred,actual,changed,mae:pred.reduce((sum,v,i)=>sum+abs(v-actual[i]),0)/actual.length,
+    pred,
+    actual,
+    changed,
+    mae:
+      pred.reduce((sum, v, i) => sum + abs(v - actual[i]), 0) / actual.length,
   };
 }
 
 export const initial = {
-  sphere: { yaw: 15, pitch: 17, fov: 37, sensor: false, speed:30 },
+  sphere: { yaw: 15, pitch: 17, fov: 37, sensor: false, speed: 30 },
   rfq: { size: 32, offer: 1, qty: 4, approved: false },
-  arm: { x: 159, y: 112, flip: false, manual:false,shoulder:64,elbow:-67 },
+  arm: { x: 159, y: 112, flip: false, manual: false, shoulder: 64, elbow: -67 },
   memory: { choice: 0, saved: -1, rev: 0, ask: false },
   city: { walls: defaultWalls, progress: 0, cursor: -1 },
   drone: { speed: 15, k: 14, integral: 32, progress: 0.7 },

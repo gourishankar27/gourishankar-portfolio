@@ -46,9 +46,23 @@ export default async function Article({ params }: Props) {
         }}
       />
       <ArticleBody article={a} />
-<section className="story"><h2>Continue reading</h2>
-<Link className="textlink" href="/journal">Engineering Journal →</Link>
-{articles.filter(x=>x.slug!==slug&&x.projectIds.some(id=>a.projectIds.includes(id))).map(x=><p key={x.slug}><Link href={"/articles/"+x.slug}>{x.title}</Link></p>)}</section>
+      <section className="story">
+        <h2>Continue reading</h2>
+        <Link className="textlink" href="/journal">
+          Engineering Journal →
+        </Link>
+        {articles
+          .filter(
+            (x) =>
+              x.slug !== slug &&
+              x.projectIds.some((id) => a.projectIds.includes(id)),
+          )
+          .map((x) => (
+            <p key={x.slug}>
+              <Link href={"/articles/" + x.slug}>{x.title}</Link>
+            </p>
+          ))}
+      </section>
       <div className="links">
         {a.projectIds.map((id) => (
           <Link className="textlink" key={id} href={"/projects/" + id}>

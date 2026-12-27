@@ -10,7 +10,7 @@ import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";
 import { introductions } from "@/labs/questions";
-import { Evidence,Failure } from "@/content/Evidence";
+import { Evidence, Failure } from "@/content/Evidence";
 import { Research } from "@/labs/Research";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
@@ -67,8 +67,18 @@ export default async function ProjectPage({ params }: Props) {
         {demo.date}
       </div>
       <h1>{demo.title}</h1>
-      <p className="brief">{demo.pitch} {introductions[demo.model]} <a className="textlink" href="#results">Evidence ↓</a> {demo.model==="sphere"&&<a className="textlink" href="#research-story">Seven research chapters ↓</a>}</p>
-<Chips list={demo.skills} />
+      <p className="brief">
+        {demo.pitch} {introductions[demo.model]}{" "}
+        <a className="textlink" href="#results">
+          Evidence ↓
+        </a>{" "}
+        {demo.model === "sphere" && (
+          <a className="textlink" href="#research-story">
+            Seven research chapters ↓
+          </a>
+        )}
+      </p>
+      <Chips list={demo.skills} />
       <Lab demo={demo} />
       <p className="limit">
         <strong>Educational simulation. </strong>
@@ -81,7 +91,8 @@ export default async function ProjectPage({ params }: Props) {
         </section>
         <section>
           <h2>Project results</h2>
-          <p>{demo.result}</p><Evidence model={demo.model}/>
+          <p>{demo.result}</p>
+          <Evidence model={demo.model} />
           <a href="#results" className="textlink">
             See the evidence ↓
           </a>
@@ -100,13 +111,25 @@ export default async function ProjectPage({ params }: Props) {
             {l.label}
           </a>
         ))}
-        <Link prefetch={false} className="textlink" href={demo.cat==="AI"?"/about?resume=ai#resume":"/about?resume=robotics#resume"}>{demo.cat==="AI"?"AI":"Robotics"} résumé →</Link>
-<Link prefetch={false} className="textlink" href="/about#contact">Contact me →</Link>
-<a className="textlink" href="#case-study">
+        <Link
+          prefetch={false}
+          className="textlink"
+          href={
+            demo.cat === "AI"
+              ? "/about?resume=ai#resume"
+              : "/about?resume=robotics#resume"
+          }
+        >
+          {demo.cat === "AI" ? "AI" : "Robotics"} résumé →
+        </Link>
+        <Link prefetch={false} className="textlink" href="/about#contact">
+          Contact me →
+        </Link>
+        <a className="textlink" href="#case-study">
           Full case study ↓
         </a>
       </div>
-{demo.model==="sphere"&&<Research/>}
+      {demo.model === "sphere" && <Research />}
       <div className="case">
         <StoryRail
           model={demo.model}
@@ -148,7 +171,13 @@ export default async function ProjectPage({ params }: Props) {
           ))}
         </article>
       </div>
-      <ProjectMediaGallery media={p.media} /><Failure model={demo.model}/><div className="links"><Link className="textlink" href="/journal">Engineering Journal →</Link></div>
+      <ProjectMediaGallery media={p.media} />
+      <Failure model={demo.model} />
+      <div className="links">
+        <Link className="textlink" href="/journal">
+          Engineering Journal →
+        </Link>
+      </div>
       {posts.length > 0 && (
         <section className="story">
           <h2>Related articles</h2>
