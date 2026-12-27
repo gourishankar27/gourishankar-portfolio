@@ -1,3 +1,4 @@
+import { publishAction, rehearsalAccess } from "./publish/jobs";
 import { described } from "./editorial";
 import sharp from "sharp";
 import { createServer, type IncomingMessage } from "node:http";
@@ -62,6 +63,8 @@ export async function action(
   const key = String(input.key),
     base = Number(input.base);
   switch (input.action) {
+    case "publisher":
+      return publishAction(db, input.payload);
     case "create":
       return create(db, clean(input as unknown as Parameters<typeof clean>[0]));
     case "upload":
@@ -218,7 +221,30 @@ export async function serve(
             return end("true");
           }
           if (!sessions.valid(req, data.action === "logout")) return deny();
-          if (data.action === "logout") return end("true");
+          if (data.action === "openRehearsal") {
+            const access = await rehearsalAccess(db, data.job);
+            res.setHeader(
+              "Set-Cookie",
+              "lab_" +
+                access.port +
+                "=" +
+                access.ticket +
+                "; Max-Age=300; Path=/; HttpOnly; SameSite=Strict",
+            );
+            return end(JSON.stringify(access.url));
+          }
+          if (data.action === "logout") {
+            const cookies = (req.headers.cookie || "")
+              .split(/; */)
+              .filter((c) => /^lab_\d+=/.test(c))
+              .map(
+                (c) =>
+                  c.split("=")[0] +
+                  "=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict",
+              );
+            if (cookies.length) res.setHeader("Set-Cookie", cookies);
+            return end("true");
+          }
           return end(JSON.stringify(await action(db, data, preview)));
         }
         if (req.method !== "GET") return deny();

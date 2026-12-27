@@ -1,5 +1,10 @@
 @echo off
+title G Shankar Studio - Phase 4
 setlocal
+set "STUDIO_HOME=%LOCALAPPDATA%\GShankarStudioPhase4"
+set "STUDIO_PORT=3400"
+set "PREVIEW_PORT=3401"
+set "CANDIDATE_PORT=3402"
 cd /d "%~dp0"
 where node.exe >nul 2>&1
 if errorlevel 1 (

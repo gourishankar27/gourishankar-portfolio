@@ -27,6 +27,15 @@
     "studio:verify": "node --import tsx studio/cli.ts verify",
     "studio:recover": "node --import tsx studio/cli.ts recover",
     "studio:prepare": "node --import tsx studio/cli.ts prepare",
+    "studio:candidate": "node --import tsx studio/cli.ts candidate",
+    "studio:history": "node --import tsx studio/cli.ts history",
+    "studio:target": "node --import tsx studio/cli.ts target",
+    "studio:inspect": "node --import tsx studio/cli.ts inspect",
+    "studio:review": "node --import tsx studio/cli.ts review",
+    "studio:verify-deployment": "node --import tsx studio/cli.ts verify-deployment",
+    "studio:restore-release": "node --import tsx studio/cli.ts restore-release",
+    "studio:regression": "node scripts/phase4-regression.mjs",
+    "studio:report": "node scripts/phase4-report.mjs",
     "studio:diff": "node --import tsx studio/cli.ts diff"
   },
   "dependencies": {

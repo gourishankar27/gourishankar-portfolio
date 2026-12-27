@@ -1,3 +1,12 @@
+import { readdirSync } from "node:fs";
+import {
+  latest,
+  localPort,
+  startListener,
+  stopListener,
+} from "./publish/runtime";
+import { publishAction, statusPage } from "./publish/jobs";
+import { randomUUID } from "node:crypto";
 import { randomBytes } from "node:crypto";
 import { connect } from "node:net";
 import { spawn } from "node:child_process";
@@ -109,6 +118,17 @@ async function main() {
   }
   home(dataDir);
   if (command === "stop") {
+    if (existsSync(child(dataDir, "studio.sqlite"))) {
+      const db = initialize();
+      try {
+        for (const file of readdirSync(dataDir)) {
+          const m = /^candidate-(\d+)\.json$/.exec(file);
+          if (m) await stopListener(db, Number(m[1]));
+        }
+      } finally {
+        db.close();
+      }
+    }
     for (const p of [preview, editor])
       if (await busy(p))
         console.log(
@@ -133,6 +153,24 @@ async function main() {
       await launch(p);
       console.log("Ready http://localhost:" + p);
     }
+    if (command === "open" || command === "both") {
+      const db = initialize();
+      try {
+        const m = statusPage(db).versions.find(
+          (x) => x.target.environment === "local" && x.available && !x.archived,
+        );
+        if (m) {
+          await startListener(db, m.id);
+          console.log("Candidate http://localhost:" + localPort);
+        } else console.log("Prepare a local candidate in Releases when ready.");
+      } catch {
+        console.warn(
+          "The saved candidate needs revalidation or the port is occupied. Studio remains available.",
+        );
+      } finally {
+        db.close();
+      }
+    }
     if (command === "open" && process.platform === "win32")
       spawn("explorer.exe", ["http://localhost:" + editor], {
         windowsHide: true,
@@ -143,6 +181,59 @@ async function main() {
   }
   const db = initialize();
   try {
+    const arg = process.argv[3];
+    if (command === "candidate") {
+      const row = await startListener(db, arg || latest(db).id);
+      console.log("Serving " + row.id + " on http://localhost:" + row.port);
+      return;
+    }
+    if (
+      [
+        "history",
+        "target",
+        "inspect",
+        "review",
+        "verify-deployment",
+        "restore-release",
+      ].includes(command)
+    ) {
+      const request = randomUUID();
+      const payload =
+        command === "history"
+          ? { op: "status" }
+          : command === "verify-deployment"
+            ? { op: "verify", job: arg, request }
+            : command === "restore-release"
+              ? {
+                  op: "restore",
+                  job: arg,
+                  request,
+                  confirmed: process.argv[4] === "--confirm",
+                }
+              : command === "review"
+                ? {
+                    op: "publish",
+                    release: arg,
+                    request,
+                    digest: process.argv[4],
+                    confirmed: process.argv[5] === "--confirm",
+                  }
+                : {
+                    op: command === "target" ? "preflight" : "inspect",
+                    release: arg || latest(db).id,
+                  };
+      if (
+        command === "review" &&
+        !statusPage(db).versions.some(
+          (v) => v.id === arg && v.target.environment === "review",
+        )
+      )
+        throw Error("Select an approved protected review");
+      console.log(
+        JSON.stringify(await publishAction(db, payload, true), null, 2),
+      );
+      return;
+    }
     if (command === "reconcile") {
       for (const item of seed()) {
         const previous = db.history(item.kind + ":" + item.id).at(-1);

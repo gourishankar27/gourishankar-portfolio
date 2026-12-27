@@ -4,7 +4,10 @@ import { z } from "zod";
 import type { Store } from "./db";
 import { now } from "./model";
 import { backup, verify, encrypted, recover, decrypt } from "./backup";
-import { diff, prepare } from "./release";
+import { diff } from "./release";
+import { randomUUID } from "node:crypto";
+import { publishAction } from "./publish/jobs";
+import { getManifest } from "./publish/package";
 import { child, files } from "./paths";
 import { installed } from "./assistant";
 import questions from "../tests/questions.json";
@@ -125,8 +128,30 @@ export async function operations(db: Store, input: Record<string, unknown>) {
       db.put("validation", result);
       return result;
     }
-    case "prepare":
-      return prepare(db);
+    case "prepare": {
+      const result = await publishAction(
+        db,
+        {
+          op: "prepare",
+          environment: "local",
+          simulation: true,
+          request: randomUUID(),
+        },
+        true,
+      );
+      if (
+        !result ||
+        typeof result !== "object" ||
+        !("release" in result) ||
+        !result.release
+      )
+        throw Error(
+          result && typeof result === "object" && "detail" in result
+            ? String(result.detail)
+            : "Release preparation failed",
+        );
+      return getManifest(db, String(result.release));
+    }
     case "manifest":
       return JSON.parse(
         String(

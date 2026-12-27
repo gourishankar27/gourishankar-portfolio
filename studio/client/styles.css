@@ -734,3 +734,259 @@ pre:focus-visible,
     animation: none !important;
   }
 }
+
+.desk {
+  max-width: 1120px;
+  margin: 0 auto;
+  gap: 18px;
+}
+.deskTitle h1 {
+  margin: 6px 0;
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -0.04em;
+}
+.deskTitle p,
+.desk p {
+  color: #b0c7d6;
+  margin: 6px 0 10px;
+}
+.desk .actions,
+.deskTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.desk small,
+.desk p,
+.desk b,
+.desk code {
+  overflow-wrap: anywhere;
+}
+.deskTabs {
+  border-bottom: 1px solid #2a4558;
+  gap: 18px;
+  margin-top: 16px;
+}
+.deskTabs button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 8px 0 12px;
+  color: #abc0d0;
+  border-bottom: 2px solid transparent;
+  min-height: 42px;
+}
+.deskTabs button[aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.desk .card,
+.hero4 {
+  padding: clamp(15px, 2vw, 26px);
+  min-width: 0;
+}
+.hero4 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #335064;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 96% 0%, #244d58, transparent 55%),
+    linear-gradient(155deg, #0d2133, #0b1c29);
+}
+.hero4 h2 {
+  font-size: clamp(23px, 2.5vw, 30px);
+  margin: 8px 0;
+  letter-spacing: -0.04em;
+}
+.hero4 > div:first-child {
+  max-width: 75%;
+}
+.seal4 {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  width: 78px;
+  height: 78px;
+  border-radius: 60%;
+  border: 1px solid #87e2c663;
+  background: #112f3c;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 14px #9de5d70e,
+    0 0 0 32px #9de5d70b;
+  z-index: -1;
+}
+.seal4 svg {
+  height: 35px;
+  width: 35px;
+  color: var(--mint);
+}
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 16px;
+}
+.grid4 button {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  justify-content: stretch;
+  background: #091926;
+  color: #deedf4;
+  gap: 5px;
+  padding: 16px;
+  white-space: normal;
+}
+.grid4 button[aria-pressed="true"] {
+  background: #143934;
+  border-color: #7ad9c9;
+}
+.grid4 svg {
+  width: 22px;
+  height: 22px;
+  color: var(--mint);
+  margin-bottom: 8px;
+}
+.grid4 small,
+.desk small {
+  color: #adc5d3;
+  font-size: 12px;
+}
+.check4 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+.jobLine,
+.passNote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: #102e32;
+  border: 1px solid #255350;
+  border-radius: 15px;
+  color: #a0e9db;
+  flex-wrap: wrap;
+}
+.jobLine p {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.dot4 {
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 12px currentColor;
+}
+.problem {
+  background: #342429;
+  border-color: #734447;
+  color: #ffbdaa;
+}
+.desk progress {
+  accent-color: var(--mint);
+  max-width: 100%;
+}
+.desk details {
+  border-top: 1px solid #294255;
+  padding: 12px 0;
+}
+.desk .file4 {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px;
+  gap: 12px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+}
+.file4 small,
+.history4 small {
+  display: block;
+  margin: 4px 0;
+}
+.history4,
+.slots4 {
+  background: #0a1a26;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.history4 .actions {
+  margin-top: 14px;
+}
+.slots4 p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: capitalize;
+}
+.slots4 b {
+  color: var(--mint);
+}
+.desk pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.desk .grow {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+@media (max-width: 680px) {
+  .grid4 {
+    grid-template-columns: 1fr;
+  }
+  .grid4 button {
+    grid-template-columns: auto 1fr;
+    gap: 5px 12px;
+    padding: 12px;
+  }
+  .grid4 button small {
+    grid-column: 2;
+  }
+  .grid4 svg {
+    grid-row: 1/3;
+    align-self: center;
+    margin: 0;
+  }
+  .seal4 {
+    display: none;
+  }
+  .hero4 > div:first-child {
+    max-width: 100%;
+  }
+  .deskTabs {
+    gap: 11px;
+  }
+  .deskTabs button {
+    font-size: 12px;
+  }
+  .jobLine {
+    padding: 12px;
+  }
+  .desk .numbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .desk .numbers .card {
+    padding: 10px;
+  }
+  .desk .numbers b {
+    font-size: 17px;
+  }
+  .desk button {
+    white-space: normal;
+  }
+  .desk .file4 {
+    padding: 10px;
+  }
+}

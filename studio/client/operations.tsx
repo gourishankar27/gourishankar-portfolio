@@ -4,17 +4,15 @@ import { Form } from "./fields";
 import type { Props } from "./workspace";
 import type { Fields } from "../model";
 import type { status } from "../operations";
-import type { diff } from "../release";
+import { DeliveryHealth } from "./publisher";
 type Info = ReturnType<typeof status> & { models: string[] };
 export function Operations({ view, page, refresh, notify }: Props) {
   const [info, set] = useState<Info>(),
-    [report, read] = useState<ReturnType<typeof diff>>(),
     [result, show] = useState(""),
     [busy, lock] = useState(false),
     [limits, adjust] = useState<Fields>({}),
     [pass, protect] = useState("");
   async function load() {
-    if (page === "release") read(await api("diff"));
     if (page === "system") {
       const x = await api("system");
       set(x);
@@ -61,79 +59,7 @@ export function Operations({ view, page, refresh, notify }: Props) {
     !limits.date || today - Date.parse(String(limits.date)) > 30 * 86400000;
   return (
     <div className="stack">
-      {page === "release" ? (
-        <>
-          <section className="card">
-            <span className="eyebrow">LOCAL CANDIDATES</span>
-            <h1>Review changes</h1>
-            <p>
-              Only approved revisions enter a candidate. The clean Next.js build
-              runs on this device, then scans the output. Your public website
-              stays unchanged.
-            </p>
-            <div className="actions">
-              <button disabled={busy} onClick={() => run("validate")}>
-                Validate approved records
-              </button>
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => run("prepare")}
-              >
-                Prepare release
-              </button>
-              <button disabled>Publish disabled</button>
-            </div>
-          </section>
-          {report && (
-            <section className="card">
-              <h2>{report.changes.length} changes from the public baseline</h2>
-              {report.changes.map((x) => (
-                <details key={x.key}>
-                  <summary>
-                    {x.action} · {x.key} · {x.from || "—"} → {x.to || "—"}
-                  </summary>
-                  <pre tabIndex={0}>{JSON.stringify(x.affected, null, 2)}</pre>
-                </details>
-              ))}
-              <p>
-                {report.pending.length} working revisions excluded ·{" "}
-                {report.redirects.length} new redirects
-              </p>
-              {report.errors.map((x) => (
-                <p className="notice" key={x}>
-                  {x}
-                </p>
-              ))}
-              <details>
-                <summary>{report.warnings.length} warnings</summary>
-                {report.warnings.map((x) => (
-                  <p key={x}>{x}</p>
-                ))}
-              </details>
-              <details>
-                <summary>Private changes excluded</summary>
-                {report.pending.map((x) => (
-                  <p key={x}>{x}</p>
-                ))}
-              </details>
-            </section>
-          )}
-          <section className="card">
-            <h2>Release history</h2>
-            {view.releases.map((r) => (
-              <div className="row" key={r.id}>
-                <span className="grow">
-                  {stamp(r.created)} · {r.status}
-                </span>
-                <button onClick={() => run("manifest", r.id)}>
-                  Inspect manifest
-                </button>
-              </div>
-            ))}
-          </section>
-        </>
-      ) : page === "backup" ? (
+      {page === "backup" ? (
         <>
           <section className="card">
             <span className="eyebrow">PRIVATE STORAGE</span>
@@ -221,6 +147,7 @@ export function Operations({ view, page, refresh, notify }: Props) {
             <section className="card">
               <span className="eyebrow">MEASURED ON THIS PC</span>
               <h1>System health</h1>
+              <DeliveryHealth />
               <div className="numbers">
                 {Object.entries({
                   "SQLite & WAL": info.database,

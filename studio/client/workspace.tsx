@@ -10,6 +10,7 @@ import {
 import { Listing, modules, type Page } from "./main";
 import { api, stamp, type View } from "./api";
 import { Health, Writing, Console, Inspect } from "./discovery";
+import { Publisher } from "./publisher";
 import { Operations } from "./operations";
 import { Library } from "./library";
 import { Wizard, Tools } from "./engineering";
@@ -35,8 +36,8 @@ export function Workspace(props: Props) {
     return <Wizard {...props} />;
   if (id === "new") return <New {...props} />;
   if (d) return <Editor {...props} d={d} />;
-  if (["release", "backup", "system"].includes(page))
-    return <Operations {...props} />;
+  if (page === "release") return <Publisher {...props} />;
+  if (["backup", "system"].includes(page)) return <Operations {...props} />;
   if (page === "health") return <Health view={view} />;
   if (page === "write") return <Writing {...props} />;
   if (page === "media") return <Library view={view} />;

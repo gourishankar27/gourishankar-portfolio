@@ -126,6 +126,13 @@ export function recover(db: Store, folder: string) {
   try {
     const rows = db.db.prepare("SELECT * FROM withdrawals").all();
     copy.tx(() => {
+      // Retain audit history, never reactivate publication authority on a restored machine.
+      copy.db.exec("DELETE FROM signoffs; DELETE FROM channels");
+      copy.db
+        .prepare(
+          "UPDATE jobs SET state='Interrupted', detail='Recovered from backup. Check provider history.' WHERE state IN ('Preparing','Validating','Uploading','Building','Verifying','Rollback requested','Reconciling')",
+        )
+        .run();
       for (const row of rows) {
         const key = String(row.key);
         if (copy.db.prepare("SELECT 1 FROM documents WHERE key=?").get(key)) {
