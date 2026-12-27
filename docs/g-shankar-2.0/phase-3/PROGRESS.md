@@ -13,3 +13,5 @@
 - [x] P3D • Wizard and linked packages, challenge configuration, deterministic trial, presets, claim references and CSV/JSON mapping. Eight solvers and negative limits, 18-step detour, dataset sampling, private ninth project and typecheck passed. Reviewed wizard and challenge captures.
 
 - [x] P3E • Markdown tools, attached experiments and dataset figures, private uploads, thumbnails and media browser. Six article, sanitization, SQL and upload checks passed. Inspected Chromium media and new article views. Typecheck passed.
+
+- [x] P3F • Approved search test console, metadata, local content health and optional Ollama. Typecheck and fixture tests passed. First model answer was rejected by the numerical guard. Structured output corrected the synthetic grammar example with qwen3:4b on isolated port 3315. Disabled cloud for this temporary process. Inspected writing, search and SEO captures.

@@ -1,3 +1,4 @@
+import pages from '@/snapshot/seo.json'
 import {Appearance} from '@/components/Appearance'
 import { articles } from "@/content/articles";
 import type { Metadata } from "next";
@@ -7,17 +8,18 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { absoluteUrl, ogImageUrl, siteConfig } from "@/lib/seo";
 
+const home=pages.find(x=>x.path==='/')!
 export const metadata: Metadata = {
   robots:
-    process.env.NODE_ENV === "development" || process.env.PRIVATE_REVIEW === "1"
+    !home.index||process.env.NODE_ENV === "development" || process.env.PRIVATE_REVIEW === "1"
       ? { index: false, follow: false }
       : undefined,
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.title,
+    default: home.title,
     template: "%s | "+siteConfig.name,
   },
-  description: siteConfig.description,
+  description: home.description,
   keywords: [
     "AI Engineer",
     "Applied AI",
@@ -40,12 +42,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteConfig.url,
-    title: siteConfig.title,
-    description: siteConfig.description,
+    title: home.socialTitle||home.title,
+    description: home.socialDescription||home.description,
     siteName: siteConfig.name,
     images: [
       {
-        url: ogImageUrl({
+        url: home.image||ogImageUrl({
           title: siteConfig.name,
           subtitle: siteConfig.role,
         }),
@@ -57,10 +59,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
+    title: home.socialTitle||home.title,
+    description: home.socialDescription||home.description,
     images: [
-      ogImageUrl({
+      home.image||ogImageUrl({
         title: siteConfig.name,
         subtitle: siteConfig.role,
       }),

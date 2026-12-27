@@ -1,3 +1,4 @@
+import pages from '@/snapshot/seo.json'
 import type { Metadata } from "next";
 import { absoluteUrl, ogImageUrl, siteConfig } from "./seo";
 export function meta(
@@ -6,14 +7,17 @@ export function meta(
   description: string,
   type: "article" | "profile" | "website" = "website",
 ): Metadata {
-  const image = ogImageUrl({ title, subtitle: siteConfig.role });
+  const page=pages.find(x=>x.path===path)
+ title=page?.title||title;description=page?.description||description
+ const image = page?.image||ogImageUrl({ title, subtitle: siteConfig.role });
   return {
     title,
     description,
-    alternates: { canonical: path },
+    ...(page&&!page.index?{robots:{index:false,follow:false}}:{}),
+ alternates: { canonical: path },
     openGraph: {
-      title,
-      description,
+      title:page?.socialTitle||title,
+      description:page?.socialDescription||description,
       type,
       url: absoluteUrl(path),
       images: [
@@ -22,8 +26,8 @@ export function meta(
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
+      title:page?.socialTitle||title,
+      description:page?.socialDescription||description,
       images: [image],
     },
   };

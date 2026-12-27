@@ -1,5 +1,6 @@
 import type {Store} from './db'
 import {type Doc,type Fields} from './model'
+import {health} from './quality'
 import {experiment,derivative,preset} from './engineering'
 import {targets} from './import'
 import {graph} from './graph'
@@ -16,7 +17,7 @@ export function compose(db:Store,mode:'approved'|'draft'|'live'='approved',selec
  const find=(key:string)=>docs.find(d=>d.key===key)
  const value=(key:string)=>{const d=find(key);if(!d)throw Error('Missing '+key);return d.data}
  if(!drafts){
- const issues=graph(docs).missing.filter(x=>!withdrawn.has(x.split(' → ')[1]))
+ const issues=[...new Set([...graph(docs).missing,...health(docs).errors])].filter(x=>!withdrawn.has(x.split(' → ')[1]))
  if(issues.length)throw Error('Unresolved references: '+issues.slice(0,4).join(', '))
  }
  const records:Snapshot={},assets=new Map<string,string>()

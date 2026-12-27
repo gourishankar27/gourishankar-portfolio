@@ -8,13 +8,16 @@ import {compile} from './bundle'
 import {graph} from './graph'
 import {clean} from './model'
 import {newProject,table,derivative,experiment,verifyDoc,preset} from './engineering'
+import {installed,suggest,ask} from './assistant'
+import {health} from './quality'
 import {create} from './create'
 import {upload} from './files'
 import {compose} from './project'
 import {blob} from './paths'
 export function state(db:Store,preview:number){
  const docs=db.all(),relations=graph(docs)
- return {docs,...relations,preview,warnings:docs.filter(d=>d.kind==='measurement'&&!d.data.date).map(d=>d.key+' needs a source date'),activity:db.db.prepare('SELECT * FROM activity ORDER BY sequence DESC LIMIT 40').all(),releases:db.db.prepare('SELECT id,created,status FROM releases ORDER BY created DESC').all(),backups:db.db.prepare('SELECT * FROM backups ORDER BY created DESC').all()}
+ const report=health(docs)
+ return {docs,...relations,preview,missing:report.errors,warnings:report.warnings,activity:db.db.prepare('SELECT * FROM activity ORDER BY sequence DESC LIMIT 40').all(),releases:db.db.prepare('SELECT id,created,status FROM releases ORDER BY created DESC').all(),backups:db.db.prepare('SELECT * FROM backups ORDER BY created DESC').all()}
 }
 async function parse(req:IncomingMessage){
  const chunks:Buffer[]=[];let n=0
@@ -29,6 +32,9 @@ export async function action(db:Store,input:Record<string,unknown>,preview:numbe
  case 'state':return state(db,preview)
  case 'history':return db.history(key)
  case 'restore':return db.restore(key,base,Number(input.revision))
+ case 'models':return installed()
+ case 'suggest':return suggest(input.request)
+ case 'ask':return ask(compose(db).records,String(input.q))
  case 'project':return newProject(db,input.data,input.copy?String(input.copy):undefined)
  case 'trial':return experiment(db.all(),db.get(key).id)
  case 'preset':return preset(db.all(),db.get(key).data)
