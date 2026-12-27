@@ -1,0 +1,9 @@
+# Engineering decisions
+
+1. Started from the unpushed local feature commit. Kept independent ports and sibling folders. Checkpoints group changes that can be tested together. Never included a private preview, dependency install, browser trace or captured screenshot in the application commit.
+2. Preserved the hero. Placed contributions and evidence before the controls and kept direct manual access to star tracking above the research sequence. Kept reduced-motion stills, normal browser scrolling and keyboard alternatives.
+3. Evaluated on local numeric outcomes. Human approvals do not travel via experiment URLs. Memory shares start the fictional scenario from scratch. No replay ever sends an order. Challenge mode is a guided example, with no ranking or tracking.
+4. Preserved the validated hemisphere window and labeled the separate pinhole model. A uniform synthetic trail illustrates a first-order correction, independent of the actual NASA prototype. No measured accuracy claim. The inspectable arm has two links extruded in 3D with planar joints. No public articulated Panda geometry or cleared synchronized video/trace pair was available.
+5. Kept the journal publicly empty and prepared three full local drafts. Allowlisted MDX supports a reviewed Experiment element. Added remark-mdx and rehype-highlight for parsing and server highlighting. No arbitrary code evaluation. The initial listings deliberately contain no pre-release titles.
+6. Kept the original seven navigation destinations. The skill graph has twelve bounded nodes and fits mobile screens without requiring pan or zoom. A list and standard search remain available.
+7. Retained the working server build after reproducing static export constraints. Any host, external publication, data import, domain change or real-user telemetry requires a separate decision.

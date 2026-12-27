@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# G Shankar 2.0 · Night Sky
 
-## Getting Started
+[Phase 2 handoff](docs/g-shankar-2.0/phase-2/PHASE_2_REVIEW.md) · [Acceptance matrix](docs/g-shankar-2.0/phase-2/PHASE_2_ACCEPTANCE_MATRIX.md) · [Verification and restart](docs/g-shankar-2.0/phase-2/PHASE_2G_RELEASE_READINESS.md)
 
-First, run the development server:
+A local-first engineering portfolio with seven App Router pages, eight interactive project case studies and on-device portfolio search. Requires Node.js and npm. The reviewed Windows environment uses Node 24.12.0. No credentials, hosted database or inference service are needed.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Phase 2 local preview
+
+```powershell
+npm.cmd ci
+npm.cmd run dev -- --hostname 127.0.0.1 --port 3200
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3200](http://localhost:3200). Use the search icon or Ctrl+K to ask about a project. Select the optional 3D view inside the star tracker to inspect the sensor volume. All demos have a reset control.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` and `npm.cmd run build`. The build validates project mappings, articles and local references, then scans the output for private draft markers. For HTTP and Playwright testing use the [test plan](docs/g-shankar-2.0/phase-2/PHASE_2G_RELEASE_READINESS.md).
 
-## Learn More
+- [Review report](docs/g-shankar-2.0/REVIEW.md)
+- [Requirement checklist](docs/g-shankar-2.0/CHECKLIST.md)
+- [Architecture and authoring](docs/g-shankar-2.0/ARCHITECTURE.md)
+- [Design system](docs/g-shankar-2.0/DESIGN_SYSTEM.md)
+- [Routes](docs/g-shankar-2.0/ROUTE_INVENTORY.md)
+- [Interactive demonstrations](docs/g-shankar-2.0/PROJECT_DEMONSTRATIONS.md)
+- [Technology and hosting decisions](docs/g-shankar-2.0/DECISIONS.md)
+- [Development plan](docs/g-shankar-2.0/DEVELOPMENT_PLAN.md) and [progress](docs/g-shankar-2.0/PROGRESS.md)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Historical evidence under docs predates Night Sky. Keep private drafts outside the checkout and review all published data before any future release.

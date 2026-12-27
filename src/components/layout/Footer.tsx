@@ -1,19 +1,33 @@
-import Link from "next/link";
-import { resumeSectionHref } from "@/data/resumes";
-
+"use client";
+import { siteConfig } from "@/lib/seo";
 export function Footer() {
   return (
-    <footer className="w-full border-t border-[color:var(--border)] bg-[color:var(--surface-alpha)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p className="text-xs text-[color:var(--muted)]">
-          © {new Date().getFullYear()} Gourishankar Bansode. All rights
-          reserved.
-        </p>
-        <p className="text-center sm:text-right text-xs text-[color:var(--muted)]">
-          Applied AI · Robotics &amp; Autonomous Systems · Reliable Software
-          <span aria-hidden="true"> · </span>
-          <Link href={resumeSectionHref} className="inline-flex min-h-11 items-center hover:underline">Resumes</Link>
-        </p>
+    <footer className="wrap foot">
+      <span>{siteConfig.name}</span>
+      <div>
+        <a href={"mailto:" + siteConfig.email}>Email</a>
+        <a href={siteConfig.socials.github}>GitHub</a>
+        <a href={siteConfig.socials.linkedin}>LinkedIn</a>
+        <button
+          onClick={() => window.dispatchEvent(new Event("portfolio-search"))}
+        >
+          Ask about my work
+        </button>
+        <button
+          className="theme"
+          onClick={() => {
+            const el = document.documentElement;
+            el.dataset.theme = el.dataset.theme === "light" ? "dark" : "light";
+            try {
+              localStorage.setItem("theme", el.dataset.theme);
+            } catch {
+              /* Private browsing may restrict storage. */
+            }
+          }}
+        >
+          <span>Light theme</span>
+          <span>Night Sky</span>
+        </button>
       </div>
     </footer>
   );

@@ -1,0 +1,7 @@
+# 2B • Challenge contract
+
+Start on [CityCar](http://localhost:3200/projects/mission-x-citycar#demo). Choose Try a road closure, then press Space on the map or use Block route. A* with unit edges and Manhattan priority explores 29 cells on the 16-step baseline. Closing index 89 forces 18 steps and 37 explored cells. Both costs and dashed/solid paths remain visible. Try sealing the four neighbors of the start. Undo stores up to 50 edits. See the navigation chapter for actual ROS 2 scope.
+
+Each model links a stable challenge ID and canonical project to a parameter schema, default state, pure evaluator, failure guidance, explanation and limitation. Session handles mode, comparisons, retry, reset, copy and browser history. Only an explicit share action adds a snapshot. The URL is rebuilt from the current origin and pathname. It contains exp=1.id.mode.values plus #demo. The parser rejects other versions, duplicate keys, impossible coordinates, unbounded fields and noncanonical encodings. Sorted base-36 grid addresses keep closures compact. Playback positions, human approvals and all ADA content are ephemeral. Model seeds are fixed by version (sky 83, goalie 103).
+
+Comparisons use a fixed reference even when changing inputs. Reset returns to Explore. Retry returns to challenge initial conditions. Failures are recoverable, including a missing route. The one-minute uncoached comprehension target needs a visiting tester.

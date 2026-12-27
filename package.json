@@ -6,27 +6,52 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "validate": "tsx scripts/validate-night.ts",
+    "prebuild": "npm run validate",
+    "figures": "tsx scripts/figures.ts",
+    "articles": "tsx scripts/articles.tsx",
+    "postbuild": "node scripts/check-output.mjs",
+    "test:http": "node scripts/validate-portfolio.mjs --base-url http://127.0.0.1:3201 && node scripts/validate-profile.mjs --base-url http://127.0.0.1:3201"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.4.2",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "next": "16.0.10",
-    "react": "19.2.1",
-    "react-dom": "19.2.1",
-    "three": "^0.182.0"
+    "katex": "^0.19.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-mdx": "^3.1.1",
+    "three": "^0.182.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.0.10",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

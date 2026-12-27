@@ -5,7 +5,9 @@ import type { ProjectMedia } from "@/types/project";
 
 function Caption({ caption }: { caption?: string }) {
   if (!caption) return null;
-  return <div className="mt-2 text-xs text-[color:var(--muted)]">{caption}</div>;
+  return (
+    <div className="mt-2 text-xs text-[color:var(--muted)]">{caption}</div>
+  );
 }
 
 function MediaCard({
@@ -15,6 +17,16 @@ function MediaCard({
   media: ProjectMedia;
   onOpenImage?: (src: string) => void;
 }) {
+  if (media.src.endsWith(".gif")) {
+    return (
+      <div className="panel">
+        <a href={media.src} className="textlink">
+          Open original recording (animated GIF)
+        </a>
+        <Caption caption={media.caption} />
+      </div>
+    );
+  }
   if (media.type === "image") {
     return (
       <div className="rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-3">
@@ -111,7 +123,7 @@ function Lightbox({
       if (e.key === "ArrowRight") onNext();
       if (e.key === "Tab") {
         const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
-          'button, a[href], [tabindex="0"]'
+          'button, a[href], [tabindex="0"]',
         );
         if (!controls?.length) return;
         const first = controls[0];
@@ -212,7 +224,8 @@ function Lightbox({
         </div>
 
         <div className="mt-2 text-xs text-white/80 text-center">
-          Tip: Use <strong>Esc</strong> to close and <strong>← / →</strong> to navigate.
+          Tip: Use <strong>Esc</strong> to close and <strong>← / →</strong> to
+          navigate.
         </div>
       </div>
     </div>
@@ -221,11 +234,16 @@ function Lightbox({
 
 export function ProjectMediaGallery({ media }: { media?: ProjectMedia[] }) {
   const images = React.useMemo(
-    () => (media ?? []).filter((m) => m.type === "image"),
-    [media]
+    () =>
+      (media ?? []).filter(
+        (m) => m.type === "image" && !m.src.endsWith(".gif"),
+      ),
+    [media],
   );
 
-  const [activeImageIndex, setActiveImageIndex] = React.useState<number | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = React.useState<number | null>(
+    null,
+  );
 
   function openImage(src: string) {
     const idx = images.findIndex((m) => m.src === src);
