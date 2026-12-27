@@ -10,6 +10,7 @@ import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";
 import { introductions } from "@/labs/questions";
+import { Evidence,Failure } from "@/content/Evidence";
 import { Research } from "@/labs/Research";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
@@ -80,7 +81,7 @@ export default async function ProjectPage({ params }: Props) {
         </section>
         <section>
           <h2>Project results</h2>
-          <p>{demo.result}</p>
+          <p>{demo.result}</p><Evidence model={demo.model}/>
           <a href="#results" className="textlink">
             See the evidence ↓
           </a>
@@ -145,7 +146,7 @@ export default async function ProjectPage({ params }: Props) {
           ))}
         </article>
       </div>
-      <ProjectMediaGallery media={p.media} />
+      <ProjectMediaGallery media={p.media} /><Failure model={demo.model}/><div className="links"><Link className="textlink" href="/journal">Engineering Journal →</Link></div>
       {posts.length > 0 && (
         <section className="story">
           <h2>Related articles</h2>

@@ -1,15 +1,22 @@
+import highlight from "rehype-highlight"
+import mdx from "remark-mdx"
+import {outline,minutes,reviewedComponents} from "./Journal"
+import {demoFor} from "@/labs/catalog"
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import math from "remark-math";
 import katex from "rehype-katex";
 import type { Article } from "./schema";
 export function ArticleBody({ article }: { article: Article }) {
+  const contents=outline(article.body),project=article.projectIds[0]
   return (
     <div className="prose">
+<p>{minutes(article)} min read · <a href={"/projects/"+project+"#demo"}>Experiment with {demoFor(project).title} →</a></p><nav aria-label="On this page"><ol>{contents.map(h=><li key={h.id}><a href={"#"+h.id}>{h.title}</a></li>)}</ol></nav>
       <Markdown
         skipHtml
-        remarkPlugins={[gfm, math]}
+        remarkPlugins={article.body.includes("<Experiment")?[gfm,math,mdx,reviewedComponents]:[gfm,math]}
         rehypePlugins={[
+          highlight,
           [katex, { trust: false, strict: "error", maxExpand: 500 }],
         ]}
         urlTransform={(url, key) =>
@@ -28,6 +35,12 @@ export function ArticleBody({ article }: { article: Article }) {
               <table>{children}</table>
             </div>
           ),
+aside:()=> <aside className="panel"><b>{demoFor(project).lab}</b><p>{demoFor(project).hint}</p><a href={"/projects/"+project+"#demo"}>Open interactive laboratory →</a></aside>,
+h2:({node,children})=><h2 id={"section-"+node?.position?.start.line}>{children}</h2>,
+p:({node,children})=>{
+ const child=node?.children[0]
+ return node?.children.length===1&&child?.type==="element"&&child.tagName==="img"?<figure>{children}<figcaption>{String(child.properties.title??child.properties.alt??"")}</figcaption></figure>:<p>{children}</p>
+},
           h1: ({ children }) => <h2>{children}</h2>,
         }}
       >

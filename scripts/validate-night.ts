@@ -9,6 +9,7 @@ import answers from "../src/data/answers.json";
 import { articles } from "../src/content/articles";
 import { routes } from "../src/lib/meta";
 import { experiences } from "../src/data/experience";
+import {evidence} from "../src/content/Evidence"
 import {challenges} from "../src/labs/challenges"
 const projects = getAllProjects();
 assert.equal(new Set(Object.values(challenges).map(c=>c.id)).size,projects.length)
@@ -38,7 +39,7 @@ for (const p of projects) {
     assert(!links.has(url + "#" + s.id));
     links.add(url + "#" + s.id);
   }
-  assert(links.has(url + "#results"));
+  assert(links.has(url + "#results"));assert(links.has(url+"#"+evidence[model].source));
 }
 function check(url: string) {
   const clean = url.replace(/\?[^#]*/, "");

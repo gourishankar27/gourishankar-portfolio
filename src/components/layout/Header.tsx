@@ -95,7 +95,7 @@ export function Header({ notes }: { notes: Answer[] }) {
                 aria-current={
                   path === url ||
                   path.startsWith(url + "/") ||
-                  (url === "/publications" && path.startsWith("/articles/"))
+                  (url === "/publications" && (path.startsWith("/articles/")||path==="/journal"))
                     ? "page"
                     : undefined
                 }

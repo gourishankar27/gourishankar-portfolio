@@ -14,3 +14,6 @@ Added seven navigable steps, a synthetic motion model, speed and observation goa
 
 ## P2D.1–7
 Extended six more labs with forward and inverse inspection, source review, revision workflow, same-speed error chart, paddle motion and forecast changes. Refreshed arm and goalie stills. Fixed a delayed focus call that could intercept the next key. Ten challenge tests and all eight guided solutions in three browsers passed. Existing eight-model regressions passed across engines. No hardware data generated.
+
+## P2E.1–4
+Journal, restricted MDX, article navigation, chart labels and supported failure sections implemented. Three private previews rendered outside the repository, with 4/5/4 section links and zero KaTeX errors. Fixed the preview path guard for a sibling path with a shared prefix. Five content cases passed, including markup rejection. Journal desktop and phone inspected. Snapshot unchanged.

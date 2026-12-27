@@ -1928,3 +1928,14 @@ th {
 .errorplot svg{width:100%;max-height:170px}
 .weeks table{width:100%;font-size:.86rem;margin-top:14px;text-align:right}
 .weeks th,.weeks td{padding:4px;border-bottom:1px solid var(--line)}
+.recorded{margin:18px 0 0;border-left:2px solid var(--a);padding-left:14px;font-size:.94rem;line-height:1.65;color:var(--dim)}
+.recorded .textlink{display:block}
+.recorded figure{margin:12px 0}
+.recorded i{display:inline-block;background:var(--a);height:8px;margin-right:10px}
+.recorded figure div:first-of-type i{background:var(--dim)}
+.prose figure img{width:100%}
+.prose figcaption{font-size:.94rem;color:var(--dim)}
+.prose code.hljs{display:block;background:#0a1927;color:#ebf4fc;padding:16px;overflow:auto}
+.hljs-keyword,.hljs-title{color:#ffbf83}
+.hljs-string,.hljs-number{color:#8ce8df}
+.hljs-comment{color:#bfcdd7}

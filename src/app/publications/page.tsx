@@ -14,6 +14,7 @@ export default function Publications() {
   return (
     <div className="wrap reading">
       <Heading eyebrow="Research library" title="Publications" />
+<div className="links"><Link href="/journal" className="textlink">Engineering Journal →</Link><a href="/feed.xml" className="textlink">RSS ↗</a></div>
       {publications.map((p) => (
         <Entry
           key={p.id}
