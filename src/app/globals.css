@@ -673,7 +673,7 @@ input[type="search"] {
 }
 .draggable {
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
 }
 .draggable:active {
@@ -1869,3 +1869,9 @@ th {
     transform: none;
   }
 }
+
+
+.brief {max-width:90ch; margin:14px 0 0; color:var(--dim);line-height:1.55;text-wrap:pretty}
+.brief .textlink{white-space:nowrap}
+.detail > .chips{margin:14px 0 20px}
+@media (pointer:coarse){.run button,.options button,.controls .reset, .categories button{min-height:44px}}

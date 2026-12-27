@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Chips } from "../UI";
+import { questions } from "@/labs/questions";
 import { demoFor } from "@/labs/catalog";
 export function ProjectCard({
   id,
@@ -41,7 +42,7 @@ export function ProjectCard({
         <Title>{item.title}</Title>
         {!small && (
           <>
-            <p>{item.pitch}</p>
+            <p>{questions[item.model]}</p>
             <Chips list={item.skills} />
           </>
         )}
