@@ -18,6 +18,8 @@ import {
   type Inputs,
 } from "./models";
 import {Sessions, Mode, Comparison, Share, useExperiment, type Session} from "./Session"
+import {Sources,ErrorPlot,Weeks} from "./Readouts"
+import {pose} from "./kinematics"
 import {observation} from "./optics"
 import type { Demo } from "./catalog";
 
@@ -374,10 +376,10 @@ function Sphere({ demo }: Props) {
   );
 }
 function Quote({ demo }: Props) {
-  const [s, set] = useState(initial.rfq),
+  const [s, set,session] = useExperiment("rfq"),
     figure = models.rfq(s);
   return (
-    <Frame demo={demo} figure={figure} reset={() => set(initial.rfq)}>
+    <Frame session={session} demo={demo} figure={figure} extra={<Sources s={s}/>} reset={() => set(initial.rfq)}>
       <Options
         label="Requested capacity"
         values={[
@@ -418,14 +420,16 @@ function Quote({ demo }: Props) {
   );
 }
 function Arm({ demo }: Props) {
-  const [s, set] = useState(initial.arm);
+  const [s, set,session] = useExperiment("arm");
+  const [depth,show]=useState(false)
+  const {shoulder,elbow,tipX,tipY}=pose(s)
   function target(x: number, y: number) {
     set({ ...s, x: clamp(x, 36, 270), y: clamp(y, 32, 245) });
   }
   return (
-    <Frame
+    <Frame session={session}
       demo={demo}
-      figure={models.arm(s)}
+      figure={models.arm(s)} extra={depth&&<Depth arm={s}/>}
       reset={() => set(initial.arm)}
       gesture={{
         move: (p) => target((p.x - 16) / 0.94 - 215, 283 - (p.y - 4) / 0.94),
@@ -454,20 +458,23 @@ function Arm({ demo }: Props) {
         <button
           className="primary"
           aria-pressed={s.flip}
-          onClick={() => set({ ...s, flip: !s.flip })}
+          onClick={() => set({ ...s,manual:false, flip: !s.flip })}
         >
-          Flip elbow
-        </button>
-      </div>
+Flip elbow</button>
+ <button aria-pressed={s.manual} onClick={()=>set({...s,manual:!s.manual,shoulder:clamp(shoulder,-30,130),elbow:clamp(elbow,-150,150)})}>{s.manual?"Solve inverse":"Set joints"}</button>
+ </div>
+ {s.manual&&<><Range id="shoulder" label="Shoulder" min={-30} max={130} value={s.shoulder} unit="°" change={shoulder=>set({...s,shoulder})}/><Range id="elbow" label="Elbow" min={-150} max={150} value={s.elbow} unit="°" change={elbow=>set({...s,elbow})}/></>}
+ <p className="trail">Tool ({tipX.toFixed(1)}, {tipY.toFixed(1)}) mm · dashed alternative pose · mint joint sweep</p>
+ <button className="textlink depth" onClick={()=>show(!depth)}>{depth?"Close 3D view":"Inspect in 3D"}</button>
     </Frame>
   );
 }
 function Memory({ demo }: Props) {
-  const [s, set] = useState(initial.memory);
+  const [s, set,session] = useExperiment("memory");
   return (
-    <Frame
+    <Frame session={session}
       demo={demo}
-      figure={models.memory(s)}
+      figure={models.memory(s)} extra={<p className="trail">Fictional note · draft {["Python","C++","MATLAB"][s.choice]} → saved {models.memory(s).saved} → retrieved {s.ask?models.memory(s).saved:"ask to read"}. Links omit all notes.</p>}
       reset={() => set(initial.memory)}
     >
       <Options
@@ -561,19 +568,19 @@ function City({ demo }: Props) {
   );
 }
 function Drone({ demo }: Props) {
-  const [s, set] = useState(initial.drone);
+  const [s, set,session] = useExperiment("drone");
   const anim = usePlayback(8000, (progress) =>
     set((v) => ({ ...v, progress })),
   );
   function change(diff: Partial<Inputs["drone"]>) {
     anim.stop();
-    set({ ...s, ...diff });
+    set({ ...s,...(session.guided?{progress:0}:{}), ...diff });
   }
   return (
-    <Frame
+    <Frame session={session}
       demo={demo}
       running={anim.running}
-      figure={models.drone(s)}
+      figure={models.drone(s)} extra={<ErrorPlot s={s}/>}
       reset={() => change(initial.drone)}
     >
       <Range
@@ -618,16 +625,16 @@ function Drone({ demo }: Props) {
   );
 }
 function Goalie({ demo }: Props) {
-  const [s, set] = useState(initial.goalie);
+  const [s, set,session] = useExperiment("goalie");
   const anim = usePlayback(1750, (progress) =>
     set((v) => ({ ...v, progress })),
   );
   function change(diff: Partial<Inputs["goalie"]>) {
     anim.stop();
-    set({ ...s, ...diff });
+    set({ ...s,progress:0, ...diff });
   }
   return (
-    <Frame
+    <Frame session={session}
       demo={demo}
       running={anim.running}
       figure={models.goalie(s)}
@@ -663,11 +670,11 @@ function Goalie({ demo }: Props) {
   );
 }
 function Forecast({ demo }: Props) {
-  const [s, set] = useState(initial.forecast);
+  const [s, set,session] = useExperiment("forecast");
   return (
-    <Frame
+    <Frame session={session}
       demo={demo}
-      figure={models.forecast(s)}
+      figure={models.forecast(s)} extra={<Weeks s={s}/>}
       reset={() => set(initial.forecast)}
     >
       <Range

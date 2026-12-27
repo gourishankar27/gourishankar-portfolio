@@ -9,7 +9,9 @@ import answers from "../src/data/answers.json";
 import { articles } from "../src/content/articles";
 import { routes } from "../src/lib/meta";
 import { experiences } from "../src/data/experience";
+import {challenges} from "../src/labs/challenges"
 const projects = getAllProjects();
+assert.equal(new Set(Object.values(challenges).map(c=>c.id)).size,projects.length)
 validateLabs(projects.map((p) => p.id));
 const links = new Set<string>([
   ...routes.map((r) => r[1]),
@@ -23,6 +25,7 @@ for (const p of projects) {
   const url = "/projects/" + p.id;
   links.add(url);
   const model = demoFor(p.id).model;
+  assert.equal(challenges[model].project,p.id);
   const svg = renderModel(model, initial[model]).svg;
   assert(!/undefined|NaN|Infinity|<script/.test(svg));
   assert.equal(

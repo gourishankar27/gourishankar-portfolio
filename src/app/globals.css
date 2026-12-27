@@ -1922,3 +1922,9 @@ th {
 @media(prefers-reduced-motion:no-preference){.plate svg{animation:resolve .42s ease-out}@keyframes resolve{from{opacity:.55;transform:translateY(5px)}}}
 @media(max-width:760px){.sequence{display:block}.sequence aside{top:0;background:var(--paper);z-index:1;padding:6px 0}.plate svg{max-height:27vh}.sequence [data-index]{scroll-margin-top:calc(27vh + 70px);min-height:0;padding:36px 0}}
 @media(max-height:500px){.sequence aside{position:static}.sequence [data-index]{scroll-margin-top:1em}}
+.sources,.errorplot,.weeks,.viewer>.trail{margin:18px 0 8px;font-size:.94rem;line-height:1.5}
+.sources p,.weeks p,.errorplot figcaption{margin-top:6px;font-size:.94rem}
+.sources [data-picked=true]{color:var(--a);border-left:3px solid;padding-left:10px}
+.errorplot svg{width:100%;max-height:170px}
+.weeks table{width:100%;font-size:.86rem;margin-top:14px;text-align:right}
+.weeks th,.weeks td{padding:4px;border-bottom:1px solid var(--line)}

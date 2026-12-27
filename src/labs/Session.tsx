@@ -1,11 +1,12 @@
 "use client"
-import {createContext,useContext,useEffect,useState, type ReactNode} from "react"
+import {createContext,useContext,useLayoutEffect,useEffect,useState, type ReactNode} from "react"
 import {challengeFor,encode,restore,type Available,type Assessment} from "./challenges"
 import type {Inputs} from "./models"
 
 const Route=createContext({token:null as string|null, restart:(_token:string|null)=>{},mark:(_token:string)=>{}})
 export function Sessions({children}:{children:ReactNode}){
  const [address,set]=useState({token:null as string|null,revision:0})
+ useLayoutEffect(()=>{if(address.revision) document.getElementById("demo")?.focus({preventScroll:true})},[address.revision])
  function restart(token:string|null){set(v=>({token,revision:v.revision+1}))}
  useEffect(()=>{
  function read(){const params=new URLSearchParams(location.search).getAll("exp"); const token=params.length>1?"":params[0]??null;set(v=>v.token===token?v:{token,revision:v.revision+1})}
@@ -30,7 +31,7 @@ export function useExperiment<K extends Available>(model:K){
  u.hash="demo"
  if(u.href!==location.href)history.pushState(null,"",u)
  restart(token)
- requestAnimationFrame(()=>document.getElementById("demo")?.focus({preventScroll:true}))
+
  }
  async function share(){
  const u=new URL(location.pathname,location.origin)

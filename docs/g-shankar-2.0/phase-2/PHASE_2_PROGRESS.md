@@ -11,3 +11,6 @@ Built the typed contract, versioned sharing, comparison and CityCar pilot. Pilot
 
 ## P2C.1–4
 Added seven navigable steps, a synthetic motion model, speed and observation goal. Fixed a fractional SVG hydration discrepancy and a chapter history reset discovered by browser testing. Typecheck, optics, context loss and six chapter/pilot browser cases passed. Review captures in star1440.png and star390.png. Production measurements follow in 2G.
+
+## P2D.1–7
+Extended six more labs with forward and inverse inspection, source review, revision workflow, same-speed error chart, paddle motion and forecast changes. Refreshed arm and goalie stills. Fixed a delayed focus call that could intercept the next key. Ten challenge tests and all eight guided solutions in three browsers passed. Existing eight-model regressions passed across engines. No hardware data generated.
