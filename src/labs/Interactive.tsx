@@ -17,6 +17,7 @@ import {
   type Model,
   type Inputs,
 } from "./models";
+import {Sessions, Mode, Comparison, Share, useExperiment, type Session} from "./Session"
 import type { Demo } from "./catalog";
 
 const Depth = dynamic(() => import("./Depth"), {
@@ -115,6 +116,7 @@ function Frame({
   demo,
   figure,
   children,
+  session,
   gesture = {},
   running,
   reset,
@@ -126,7 +128,7 @@ function Frame({
   gesture?: Gesture;
   running?: boolean;
   reset: () => void;
-  extra?: ReactNode;
+  extra?: ReactNode; session?:Session;
 }) {
   const origin = useRef<Point | null>(null);
   const drag = (e: PointerEvent<HTMLDivElement>) => {
@@ -137,7 +139,8 @@ function Frame({
   };
   const grid = demo.model === "city";
   return (
-    <section className="lab" id="demo" aria-label={demo.lab}>
+    <section className="lab" id="demo" tabIndex={-1} aria-label={demo.lab}>
+{session&&<Mode session={session}/>}
       <div className="viewer">
         <div
           id="stage"
@@ -191,6 +194,7 @@ function Frame({
           <b id="reading">{figure.read}</b>
           <p id="note">{figure.note}</p>
         </div>
+{session&&<Comparison session={session} running={running}/>}
         {extra}
       </div>
       <div className="controls">
@@ -204,9 +208,10 @@ function Frame({
           </p>
         </noscript>
         {children}
-        <button className="secondary reset" onClick={reset}>
+        <button className="secondary reset" onClick={session?()=>session.start(false):reset}>
           Reset
         </button>
+{session&&<Share session={session}/>}
         <span role="status" className="sr">
           {!running && figure.read + " · " + figure.note}
         </span>
@@ -490,7 +495,7 @@ function Memory({ demo }: Props) {
   );
 }
 function City({ demo }: Props) {
-  const [s, set] = useState(initial.city),
+  const [s, set,session] = useExperiment("city"),[history,save]=useState<Inputs["city"][]>([]),
     figure = models.city(s),
     cursor = Math.max(0, s.cursor);
   const anim = usePlayback(
@@ -499,7 +504,7 @@ function City({ demo }: Props) {
   );
   function change(next: Inputs["city"]) {
     anim.stop();
-    set(next);
+    if(next.walls!==s.walls)save(h=>[...h.slice(-49),s]);set(next);
   }
   function toggle(i: number) {
     change(editGrid({ ...s, cursor: i }, i));
@@ -509,7 +514,7 @@ function City({ demo }: Props) {
       demo={demo}
       running={anim.running}
       figure={figure}
-      reset={() => change(initial.city)}
+      session={session} reset={() => change(initial.city)}
       gesture={{
         move: (p) => {
           const x = Math.floor((p.x - 40) / 40),
@@ -544,7 +549,9 @@ function City({ demo }: Props) {
           Clear walls
         </button>
       </div>
-      <div className="run">{anim.play("Drive", !figure.route.length)}</div>
+<div className="run">{anim.play(s.progress===1?"Replay":"Drive", !figure.route.length)}
+<button disabled={!history.length} onClick={()=>{anim.stop();set(history[history.length-1]);save(history.slice(0,-1))}}>Undo</button></div>
+<p className="legend">Amber dash · original route<br/>Mint line · current route<br/>Shaded green · explored cells</p>
     </Frame>
   );
 }
@@ -692,5 +699,5 @@ const components = {
 } satisfies Record<Model, React.ComponentType<Props>>;
 export default function Interactive({ demo }: Props) {
   const Lab = components[demo.model];
-  return <Lab demo={demo} />;
+  return <Sessions><Lab demo={demo} /></Sessions>;
 }

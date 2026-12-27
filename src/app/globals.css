@@ -1875,3 +1875,36 @@ th {
 .brief .textlink{white-space:nowrap}
 .detail > .chips{margin:14px 0 20px}
 @media (pointer:coarse){.run button,.options button,.controls .reset, .categories button{min-height:44px}}
+
+
+.modes,.sharing{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.modes{grid-column:1/-1;padding:16px 24px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--a) 4%,transparent)}
+.modes p{flex:1 1 290px;line-height:1.55;font-size:1rem}
+.sharing,.compare{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;font-size:.93rem}
+.sharing input{width:100%;padding:7px;background:var(--paper);color:var(--ink)}
+.compare dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.compare dd{margin:5px 0 0;line-height:1.45}
+.compare dt{color:var(--dim);font: .78rem Mono,monospace;text-transform:uppercase;letter-spacing:.08em}
+.compare div+div dd,.verdict[data-success=true] strong{color:var(--a)}
+.compare summary{display:inline-block;margin-top:14px;cursor:pointer;color:var(--a);font-weight:700}
+.compare summary:after{content:" +"}
+.compare details[open] summary:after{content:" −"}
+.compare p,.legend{margin-top:10px;font-size:.96rem;line-height:1.55}
+.legend{font-size:.88rem;color:var(--dim)}
+.lab:focus:not(:focus-visible){outline:none}
+@media(max-width:970px){.modes{padding:16px}.compare{margin-top:10px}.display{min-height:auto}.lab .viewer{padding-bottom:16px}}
+
+.compare dl {margin:0}
+.compare dl dd {font-size:clamp(.87rem,1.1vw,1.06rem);color:var(--dim);font-family:inherit;letter-spacing:0}
+.compare details {display:inline-block;margin-right:22px;vertical-align:top}
+.compare details[open] {display:block}
+.controls p.legend {margin:14px 0}
+@media(max-width:970px){
+ .experiment .viewer{display:contents}
+ .experiment .lab{padding:0 16px 18px}
+ .experiment .modes{margin:0 -16px 16px}
+ .experiment .controls{padding:16px 0 0;border-left:0}
+ .experiment .display{margin:10px 0}
+ .experiment .compare{order:5}
+ .experiment .depthCanvas{margin-bottom:14px}
+}

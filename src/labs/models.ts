@@ -503,7 +503,10 @@ export function city(s: Inputs["city"]) {
       ) + (wall ? line(X - 7, Y + 7, X + 7, Y - 7, "#899ab2", 2) : "")
     );
   });
-  if (route.length)
+  const original=plan(defaultWalls).route
+ if(s.walls.includes(89)) art+=rect(x(89)-15,y(89)-15,30,30,"#7e4239",warm,4)+plus(x(89),y(89),8)
+ art+='<path fill="none" stroke="'+warm+'" stroke-width="3" stroke-dasharray="7 6" d="'+original.map((i,n)=>(n?"L":"M")+(x(i)-5)+" "+(y(i)-5)).join("")+'"/>'
+ if (route.length)
     art += path(
       route.map((i, n) => (n ? "L" : "M") + x(i) + " " + y(i)).join(""),
       c,
@@ -535,9 +538,9 @@ export function city(s: Inputs["city"]) {
       seen.size +
       " cells explored. " +
       (route.length
-        ? "Mint marks the shortest route. Change any free square to replan."
+        ? route.length>original.length ? "Detour adds "+(route.length-original.length)+" steps. The car can still reach the goal." : "Mint marks the shortest route. Change any free square to replan."
         : "Clear a path to the amber goal."),
-    route,
+    route,seen,
   };
 }
 

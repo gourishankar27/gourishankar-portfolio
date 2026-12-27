@@ -5,3 +5,6 @@ Verified clean worktrees, creation from the local feature commit and initial 320
 
 ## P2A
 Compared the desktop and mobile sheets. Added evidence introductions, practical gallery questions and vertical touch scrolling. Three focused Chromium touch, navigation and motion cases passed on 3200. Fresh three-run baseline Home medians were 100 across four categories, 1655 ms LCP, 0.00109 CLS and 156747 script bytes.
+
+## P2B.1–4
+Built the typed contract, versioned sharing, comparison and CityCar pilot. Pilot unit check, typecheck and three browser cases passed including restore after refresh and history. Reviewed pilot1440 and pilot390, then moved controls closer to the phone map and compacted comparison type. See city390.png. Added immediate detour text.
