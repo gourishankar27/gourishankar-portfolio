@@ -1,7 +1,19 @@
+import {
+  type Manifest,
+  type Target,
+  simulation,
+  snapshot,
+  entries,
+  source,
+  privateMarkers,
+  location,
+  seal,
+  index,
+  copyExact,
+  changes,
+} from "./publish/package";
 import { randomUUID } from "node:crypto";
 import {
-  copyFileSync,
-  mkdirSync,
   readFileSync,
   statSync,
   existsSync,
@@ -10,11 +22,11 @@ import {
 } from "node:fs";
 import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
-import { compose, emit } from "./project";
+
 import { health } from "./quality";
 import { type Doc, now } from "./model";
 import type { Store } from "./db";
-import { files, child, hash, root, write } from "./paths";
+import { files, child, write } from "./paths";
 export function diff(db: Store) {
   const docs = db.all(),
     publicDocs = db.all("approved");
@@ -37,32 +49,6 @@ export function diff(db: Store) {
     .map((d) => d.key);
   return { changes, pending, redirects: [], ...health(publicDocs) };
 }
-function source(dir: string) {
-  const copy = (p: string) => {
-    const dest = child(dir, p);
-    mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(child(root, p), dest);
-  };
-  for (const file of files("src"))
-    if (
-      !file.startsWith("data/") &&
-      file !== "lib/projects.ts" &&
-      !file.startsWith("snapshot/") &&
-      !["data/answers.json", "content/published.json"].includes(file)
-    )
-      copy("src/" + file);
-  for (const file of [
-    "package.json",
-    "package-lock.json",
-    "postcss.config.mjs",
-    "next.config.ts",
-    "tsconfig.json",
-    "content/withdrawn.json",
-    "scripts/validate-night.ts",
-    "scripts/check-output.mjs",
-  ])
-    copy(file);
-}
 function exec(dir: string, args: string[], log: string) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([k]) =>
@@ -75,6 +61,7 @@ function exec(dir: string, args: string[], log: string) {
     const proc = spawn(process.execPath, args, {
       cwd: dir,
       windowsHide: true,
+      timeout: 300000,
       env: {
         ...env,
         NEXT_TELEMETRY_DISABLED: "1",
@@ -153,58 +140,75 @@ export async function build(dir: string, blocked: string[], log: string) {
   );
   await exec(dir, ["--import", "tsx", "scripts/validate-night.ts"], log);
   await exec(dir, ["node_modules/next/dist/bin/next", "build"], log);
-  await exec(dir, ["scripts/check-output.mjs"], log);
+
   const n = scan(dir, blocked);
   appendFileSync(log, "\nPrivate exclusions · " + n + " files scanned\n");
   return n;
 }
-export async function prepare(db: Store) {
-  const candidate = compose(db),
-    report = diff(db),
+
+export async function prepare(
+  db: Store,
+  target: Target = simulation("local"),
+  progress: (text: string) => void = () => {},
+) {
+  const snap = snapshot(db),
     id = randomUUID(),
     created = now();
-  const staging = child(db.dir, "releases", id),
-    dir = join(staging, "site");
-  mkdirSync(dir, { recursive: true });
-  source(dir);
-  const inventory = emit(db, dir, candidate);
-  const size = Object.keys(inventory).reduce(
-    (sum, k) => sum + statSync(child(dir, k)).size,
-    0,
+  const folder = location(db, id),
+    uploadDir = join(folder, "upload"),
+    site = join(folder, "site");
+  const version = Number(
+    db.db
+      .prepare(
+        "SELECT COALESCE(MAX(json_extract(manifest,'$.version')),0)+1 AS n FROM releases",
+      )
+      .get()?.n,
   );
-  const manifest = {
-    schema: 1,
-    id,
-    created,
-    inventory,
-    size,
-    records: candidate.docs.map((d) => [d.key, d.rev]),
-    ...report,
-    checks: 0,
-  };
-  const insert = db.db.prepare("INSERT INTO releases VALUES(?,?,?,?)");
-  insert.run(id, created, "building", JSON.stringify(manifest));
+  const base = { schema: 2 as const, version, id, created, target };
+  db.db
+    .prepare("INSERT INTO releases VALUES(?,?,?,?)")
+    .run(id, created, "building", JSON.stringify(base));
   try {
-    manifest.checks = await build(
-      dir,
-      markers(db.all()),
-      join(staging, "build.log"),
-    );
+    progress("Checking the approved files");
+    const packet = source(db, uploadDir, id, target, snap);
+    copyExact(uploadDir, site, packet.upload);
+    progress("Building Next.js in a separate folder");
+    const blocked = privateMarkers(db.all());
+    const checks = await build(site, blocked, join(folder, "build.log"));
+    progress("Scanning built files and verifying hashes");
+    const built = index(site, blocked, true);
+    if (snapshot(db).revision !== snap.revision)
+      throw Error("Approval changed during build");
     if (
-      JSON.stringify(db.all("approved").map((d) => [d.key, d.rev])) !==
-      JSON.stringify(manifest.records)
+      JSON.stringify(index(uploadDir, blocked)) !==
+      JSON.stringify(packet.upload)
     )
-      throw Error("Approvals changed. Prepare again.");
-    for (const [file, id] of Object.entries(inventory))
-      if (hash(readFileSync(child(dir, file))) !== id)
-        throw Error("Content changed during build");
-    write(join(staging, "manifest.json"), manifest);
+      throw Error("Package changed during build");
+    const manifest: Manifest = {
+      ...base,
+      ...packet,
+      checks,
+      build: built,
+      rows: snap.rows,
+      assets: [...snap.data.assets.keys()],
+      routes: snap.routes,
+      unused: snap.unused,
+      featured: (snap.data.records.home as { featured: string[] }).featured,
+      edges: snap.edges,
+      revision: snap.revision,
+      withdrawals: snap.withdrawals,
+      warnings: health(snap.data.docs).warnings,
+      changes: changes(entries(db.all("live")), snap.rows),
+      digest: "",
+    };
+    manifest.digest = seal(manifest);
+    write(join(folder, "manifest.json"), manifest);
     db.tx(() => {
       db.db
         .prepare("UPDATE releases SET status='validated',manifest=? WHERE id=?")
         .run(JSON.stringify(manifest), id);
       db.db.exec("UPDATE documents SET prepared=NULL");
-      for (const d of candidate.docs) {
+      for (const d of snap.data.docs) {
         db.db
           .prepare("INSERT INTO publications VALUES(?,?,?)")
           .run(id, d.key, d.rev);

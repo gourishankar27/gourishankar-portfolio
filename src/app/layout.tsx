@@ -11,6 +11,7 @@ import { absoluteUrl, ogImageUrl, siteConfig } from "@/lib/seo";
 const home = pages.find((x) => x.path === "/")!;
 export const metadata: Metadata = {
   robots:
+    process.env.PUBLIC_BETA === "1" ||
     !home.index ||
     process.env.NODE_ENV === "development" ||
     process.env.PRIVATE_REVIEW === "1"

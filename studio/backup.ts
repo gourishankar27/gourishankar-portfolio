@@ -23,7 +23,7 @@ import { child, json, write, hash, files, blob } from "./paths";
 import { emit } from "./project";
 const format = z.strictObject({
   id: z.uuid(),
-  schema: z.literal(1),
+  schema: z.union([z.literal(1), z.literal(2)]),
   created: z.string(),
   records: z.number(),
   inventory: z.record(
@@ -91,7 +91,7 @@ export function backup(db: Store) {
   write(child(folder, "backup.json"), {
     id,
     created,
-    schema: 1,
+    schema: 2,
     records: db.check(),
     inventory,
   });

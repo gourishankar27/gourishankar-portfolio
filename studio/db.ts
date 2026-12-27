@@ -25,9 +25,13 @@ export class Store {
     const version = this.db.prepare("pragma user_version").get()!.user_version;
     if (version === 0)
       this.tx(() => this.db.exec(readFileSync("studio/schema.sql", "utf8")));
-    else if (version !== 1)
+    else if (version !== 1 && version !== 2)
       throw Error(
         "Unsupported database version. Open a restored copy with its matching Studio version.",
+      );
+    if (version !== 2)
+      this.tx(() =>
+        this.db.exec(readFileSync("studio/publish/schema.sql", "utf8")),
       );
   }
   tx<T>(fn: () => T): T {
