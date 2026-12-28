@@ -1,29 +1,26 @@
 # G Shankar 2.0 · Night Sky
 
-[Phase 2 handoff](docs/g-shankar-2.0/phase-2/PHASE_2_REVIEW.md) · [Acceptance matrix](docs/g-shankar-2.0/phase-2/PHASE_2_ACCEPTANCE_MATRIX.md) · [Verification and restart](docs/g-shankar-2.0/phase-2/PHASE_2G_RELEASE_READINESS.md)
+[Visit the portfolio](https://www.gshankar.me/) · [Steer a star tracker](https://www.gshankar.me/projects/event-based-star-tracking#demo) · [Position a robot arm](https://www.gshankar.me/projects/vision-guided-diff-physics#demo) · [Check a supplier quote](https://www.gshankar.me/projects/ownerpilot-ai-operating-copilot#demo)
 
-A local-first engineering portfolio with seven App Router pages, eight interactive project case studies and on-device portfolio search. Requires Node.js and npm. The reviewed Windows environment uses Node 24.12.0. No credentials, hosted database or inference service are needed.
+![Night Sky with the portrait, résumé and project shortcuts](docs/g-shankar-2.0/phase-6/images/home.webp)
 
-## Phase 2 local preview
+Eight interactive case studies connect robotics, computer vision and AI to reports, code and recorded evaluations. Each experiment explains which parts are simulated. Use **Ctrl+K** to search the portfolio on your device.
+
+## Run the portfolio
+
+Use Node.js 24 and npm. The public site runs from local approved records without a Studio login, API credentials or a hosted database.
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev -- --hostname 127.0.0.1 --port 3200
 ```
 
-Open [localhost:3200](http://localhost:3200). Use the search icon or Ctrl+K to ask about a project. Select the optional 3D view inside the star tracker to inspect the sensor volume. All demos have a reset control.
+Open [the local site](http://127.0.0.1:3200/) or [the contact experiment](http://127.0.0.1:3200/projects/vision-guided-diff-physics#contact-story). Stop this development server with Ctrl+C.
 
-## Checks
+## Stack and checks
 
-Run `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` and `npm.cmd run build`. The build validates project mappings, articles and local references, then scans the output for private draft markers. For HTTP and Playwright testing use the [test plan](docs/g-shankar-2.0/phase-2/PHASE_2G_RELEASE_READINESS.md).
+- Next.js App Router, React, TypeScript and Tailwind CSS render the portfolio. SVG powers the initial experiments. Three.js and React Three Fiber load for optional depth views.
+- G Shankar Studio uses local SQLite and approved-only exports. Keep working revisions, media libraries, signing material and backups outside the checkout.
+- Run `npm.cmd run validate`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run build`. The [review guide](docs/g-shankar-2.0/phase-6/ACCEPTANCE.md) covers browser checks and isolated Studio review.
 
-- [Review report](docs/g-shankar-2.0/REVIEW.md)
-- [Requirement checklist](docs/g-shankar-2.0/CHECKLIST.md)
-- [Architecture and authoring](docs/g-shankar-2.0/ARCHITECTURE.md)
-- [Design system](docs/g-shankar-2.0/DESIGN_SYSTEM.md)
-- [Routes](docs/g-shankar-2.0/ROUTE_INVENTORY.md)
-- [Interactive demonstrations](docs/g-shankar-2.0/PROJECT_DEMONSTRATIONS.md)
-- [Technology and hosting decisions](docs/g-shankar-2.0/DECISIONS.md)
-- [Development plan](docs/g-shankar-2.0/DEVELOPMENT_PLAN.md) and [progress](docs/g-shankar-2.0/PROGRESS.md)
-
-Historical evidence under docs predates Night Sky. Keep private drafts outside the checkout and review all published data before any future release.
+[Visual comparison](docs/g-shankar-2.0/phase-6/GALLERY.md) · [Architecture](docs/g-shankar-2.0/ARCHITECTURE.md) · [Previous setup and handoffs](docs/g-shankar-2.0/phase-6/PREVIOUS_README.md)
