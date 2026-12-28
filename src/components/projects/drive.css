@@ -1,0 +1,459 @@
+.drive {
+  container-type: inline-size;
+  margin: 24px 0;
+  --white: #edf5fc;
+  --muted: #acbed0;
+  --quiet: #a4bdd4;
+  --edge: #31485e;
+  --mint: #70ebcc;
+  --blue: #90c4ff;
+  --orange: #ffbd84;
+  --panel: #0f1b2c;
+  --mono: ui-monospace, Consolas, monospace;
+}
+.drive .driveGrid,
+.drive details {
+  --a: var(--mint);
+  color: var(--white);
+  color-scheme: dark;
+}
+.drive .driveGrid h4,
+.drive .driveGrid p,
+.drive .math p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.45;
+}
+.drive .driveGrid h4 {
+  font-size: 1.1rem;
+}
+.drive .lesson h4 {
+  color: var(--mint);
+  font-size: 1rem;
+}
+.drive :is(.topline, .row, .metric, .keys, .tick) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.drive .keys {
+  justify-content: center;
+}
+.drive :is(.metric, .tick, .overview) {
+  font-variant-numeric: tabular-nums;
+}
+.drive :is(.tick, .overview span) {
+  font: 12px/1.4 var(--mono);
+}
+.drive details .textlink {
+  margin: 0 20px 12px;
+  color: var(--mint);
+}
+.drive .overview span {
+  color: var(--mint);
+  text-align: right;
+}
+.drive .examples table {
+  width: 100%;
+  font-size: 0.9rem;
+  text-align: left;
+  border-collapse: collapse;
+}
+.drive .examples caption {
+  margin: 20px 0 10px;
+  text-align: left;
+  color: var(--dim);
+}
+.drive .examples :is(td, th) {
+  padding: 10px 5px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.drive .examples td {
+  font-family: var(--mono);
+}
+.drive .driveGrid {
+  display: grid;
+  grid-template-columns: 1.36fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.drive .stage,
+.drive .driveControls,
+.drive details {
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.drive .stage {
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #16344b 0,
+    #0d1b2d 57%,
+    #0a1526 83%
+  );
+  position: relative;
+}
+.drive .topline {
+  gap: 10px;
+  padding: 20px 23px 0;
+}
+.drive .topline .unit {
+  font-size: 13px;
+  color: var(--muted);
+}
+.drive .board {
+  width: 100%;
+  max-width: 655px;
+  margin: auto;
+  display: block;
+}
+.drive .keys {
+  align-self: center;
+  justify-content: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  padding: 0 12px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.drive .keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.drive .keys i {
+  display: inline-block;
+  width: 17px;
+  height: 3px;
+  background: var(--mint);
+  border-radius: 2px;
+}
+.drive .keys i.negative {
+  background: var(--orange);
+}
+.drive .keys i.ghost {
+  background: none;
+  border-top: 2px dashed var(--blue);
+}
+.drive .overview {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--edge);
+  background: #0c1828;
+  font-size: 13px;
+}
+.drive .driveControls {
+  padding: 21px 24px 19px;
+}
+.drive button,
+.drive input,
+.drive label,
+.drive summary {
+  cursor: pointer;
+}
+.drive button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--white);
+  background: #152539;
+  border: 1px solid #334960;
+  border-radius: 9px;
+  min-height: 42px;
+  font-weight: 550;
+  padding: 5px 12px;
+}
+.drive button:hover,
+.drive summary:hover {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.drive :focus-visible,
+.drive .tabs input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+.drive .reset {
+  min-height: 38px;
+  color: var(--blue);
+  background: none;
+  border: none;
+  padding: 0 2px 0 8px;
+}
+.drive .reset:hover {
+  text-decoration: underline;
+}
+.drive fieldset {
+  margin: 12px 0 17px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.drive .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #081524;
+  border: 1px solid var(--edge);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 5px;
+}
+.drive .tabs input,
+.drive .sr {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.drive .tabs span {
+  display: grid;
+  place-content: center;
+  min-height: 42px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 570;
+}
+.drive .tabs input:checked + span {
+  background: #93f0d8;
+  color: #062920;
+}
+.drive .presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 21px;
+}
+.drive .presets button {
+  padding: 5px 2px;
+  line-height: 1.18;
+}
+.drive .presets button[aria-pressed="true"] {
+  border-color: #7ba9d5;
+  background: #1a3854;
+  color: #cae5ff;
+}
+.drive .slider {
+  margin-bottom: 12px;
+}
+.drive .slider .metric {
+  gap: 10px;
+}
+.drive .metric label {
+  font-weight: 520;
+  font-size: 15px;
+}
+.drive .code {
+  font-size: 14px;
+  color: var(--quiet);
+  padding-left: 5px;
+}
+.drive .metric output {
+  font-size: 15px;
+  color: var(--white);
+}
+.drive .unit {
+  color: var(--muted);
+  font-size: 13px;
+}
+.drive input[type="range"] {
+  width: 100%;
+  accent-color: var(--mint);
+  height: 26px;
+  margin: 2px 0 0;
+  display: block;
+}
+.drive .tick {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.1;
+}
+.drive .lesson {
+  border-top: 1px solid var(--edge);
+  margin-top: 19px;
+  padding-top: 16px;
+}
+.drive .lesson p,
+.drive details p,
+.drive .math li,
+.drive footer {
+  font-size: 14px;
+  color: var(--muted);
+}
+.drive .disclaimer {
+  margin: 17px 0;
+  font-size: 0.94rem;
+}
+.drive details {
+  border-radius: 14px;
+  background: #0c1828;
+}
+.drive details summary {
+  color: var(--mint);
+  font-weight: 560;
+  padding: 16px 20px;
+}
+.drive .math {
+  padding: 0 20px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 20px;
+}
+.drive .math p + p {
+  margin-top: 10px;
+}
+.drive .eq {
+  border: 1px solid var(--edge);
+  background: #091320;
+  border-radius: 10px;
+  font: 15px/1.9 var(--mono);
+  color: var(--mint);
+  padding: 14px 18px;
+  overflow-wrap: anywhere;
+}
+.drive .ink {
+  font-family: var(--mono);
+}
+.drive .wheel-name {
+  font-size: 14px;
+  letter-spacing: 1px;
+  fill: #b6cce1;
+}
+.drive .omega {
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+.drive .chassis-label {
+  font: 600 12px var(--mono);
+  letter-spacing: 1px;
+}
+
+.drive .driveGrid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(316px, 1fr);
+  gap: 12px;
+}
+.drive .driveControls {
+  padding: 14px;
+}
+.drive .presets button {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.drive .topline {
+  padding: 16px 14px 0;
+  flex-wrap: wrap;
+}
+.drive .tabs span {
+  font-size: 14px;
+}
+.drive .board {
+  height: auto;
+}
+.drive .wheel-name {
+  font-size: 19px;
+}
+.drive .omega {
+  font-size: 27px;
+}
+.drive .keys {
+  font-size: 12px;
+}
+@container (max-width:695px) {
+  .drive .driveGrid,
+  .drive .math {
+    grid-template-columns: 1fr;
+  }
+  .drive .board {
+    max-width: 510px;
+  }
+  .drive .driveControls {
+    padding: 16px;
+  }
+  .drive .tabs span,
+  .drive button {
+    min-height: 44px;
+  }
+}
+@container (max-width:425px) {
+  .drive .overview {
+    grid-template-columns: 1fr;
+  }
+  .drive .overview span {
+    text-align: left;
+  }
+  .drive .presets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .drive .code {
+    display: none;
+  }
+  .drive .driveControls {
+    padding: 12px;
+  }
+  .drive .eq {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .drive .examples table {
+    font-size: 0.8rem;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+  .drive .tabs span {
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .drive .tabs input:checked + span,
+  .drive button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  .drive svg {
+    forced-color-adjust: none;
+  }
+}
+
+.drive .actions {
+  margin: 12px 0;
+}
+.drive .driveControls .row {
+  margin-bottom: 8px;
+}
+.drive h3 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.035em;
+}
+.drive .driveControls .metric {
+  margin-bottom: 0;
+}
+.drive .lesson p {
+  color: var(--muted);
+}
+@media (forced-colors: active) {
+  .drive .tabs input:checked + span {
+    outline: 2px solid Highlight;
+  }
+}
+
+.drive .actions .secondary,
+.drive .actions .secondary:hover {
+  color: var(--white);
+  background: #152539;
+  border-color: #6e90aa;
+}
+.drive .actions .secondary:hover {
+  color: var(--mint);
+}

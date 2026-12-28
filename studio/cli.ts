@@ -1,3 +1,4 @@
+import { proposePhase8 } from "./phase8";
 import { proposePhase7 } from "./phase7";
 import { readdirSync } from "node:fs";
 import {
@@ -233,6 +234,10 @@ async function main() {
       console.log(
         JSON.stringify(await publishAction(db, payload, true), null, 2),
       );
+      return;
+    }
+    if (command === "phase8-plan" || command === "phase8-stage") {
+      console.log(proposePhase8(db, command === "phase8-stage"));
       return;
     }
     if (command === "phase7-plan" || command === "phase7-stage") {

@@ -61,6 +61,48 @@
         "text": "All eight incomplete requests exhausted the allowed attempts to correct citations. Five had eight lines and three had twelve. Both the hybrid and method B checked all 324 lines.",
         "source": "https://github.com/gourishankar27/ownerpilot/blob/0883e71d33f502ea6d1f9d92c2c36ae6d50903e7/docs/rfq/phase3_2/EVALUATION_RESULTS.md"
       }
-    ]
+    ],
+    "evaluation": {
+      "rows": [
+        {
+          "size": 1,
+          "total": 12,
+          "a": 12,
+          "b": 12,
+          "d": 12
+        },
+        {
+          "size": 2,
+          "total": 12,
+          "a": 12,
+          "b": 12,
+          "d": 12
+        },
+        {
+          "size": 4,
+          "total": 12,
+          "a": 12,
+          "b": 12,
+          "d": 12
+        },
+        {
+          "size": 8,
+          "total": 12,
+          "a": 7,
+          "b": 11,
+          "d": 7
+        },
+        {
+          "size": 12,
+          "total": 12,
+          "a": 8,
+          "b": 9,
+          "d": 9
+        }
+      ],
+      "target": 57,
+      "download": "withheld",
+      "permission": ""
+    }
   }
 ]

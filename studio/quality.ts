@@ -1,4 +1,5 @@
-import { expected, overall } from "../src/lib/rfq";
+import { actionsFor, type Highlight } from "../src/lib/facets";
+import { aggregateErrors } from "./evaluation";
 import { claimErrors } from "./claims";
 import { described } from "./editorial";
 import { graph } from "./graph";
@@ -85,6 +86,46 @@ export function health(docs: Doc[]) {
           fail("Add the project for " + token[1] + " to the article");
       }
     }
+    if (d.kind === "demo" && v.drive) {
+      const diagram = String((v.drive as { diagram: string }).diagram);
+      if (
+        d.id !== "mission-x-citycar" ||
+        !/^\/projects\/mission-x-citycar\/.*\.(svg|webp|png|jpg)$/.test(
+          diagram,
+        ) ||
+        !docs.some(
+          (x) =>
+            x.kind === "media" &&
+            x.data.path === diagram &&
+            x.data.distribution,
+        )
+      )
+        fail("Select a reviewed Mission-X diagram");
+    }
+    if (d.kind === "home" && v.journal) {
+      for (const rec of v.journal as { project: string; section: string }[]) {
+        const study = docs.find((x) => x.key === "project:" + rec.project);
+        if (
+          !(study?.data.sections as { id: string }[] | undefined)?.some(
+            (x) => x.id === rec.section,
+          )
+        )
+          fail("Choose a valid Journal section for " + rec.project);
+      }
+    }
+    if (d.kind === "role")
+      for (const r of (v.highlights ?? []) as Highlight[]) {
+        const proof = docs.find((x) => x.key === "evidence:" + r.project);
+        if (
+          !(v.projects as string[]).includes(r.project) ||
+          !proof ||
+          (r.action &&
+            !actionsFor(r.project, String(proof.data.source)).some(
+              ([url]) => r.action === url,
+            ))
+        )
+          fail("Choose a named link from this project");
+      }
     if (d.kind === "role" && d.id !== v.resume)
       fail("Profile and résumé must match");
     if (d.kind === "story") {
@@ -101,17 +142,7 @@ export function health(docs: Doc[]) {
           !steps.some((s) => s.id === "compare" && s.block === "comparison")
         )
           fail("Keep one verified comparison");
-        for (const k of Object.keys(expected) as (keyof typeof expected)[]) {
-          const m = docs.find((x) => x.key === "measurement:rfq-" + k);
-          if (
-            !m ||
-            m.data.value !== expected[k] ||
-            m.data.denominator !==
-              (k === "lines" ? overall.lines : overall.total) ||
-            !steps.some((s) => s.source === m.data.source)
-          )
-            fail("Reconcile the " + k + " total and pinned evaluation");
-        }
+        for (const message of aggregateErrors(d, docs)) fail(message);
       }
     }
     if (d.kind === "story")
@@ -133,6 +164,14 @@ export function health(docs: Doc[]) {
         )
       )
         fail("Check the local source and rights");
+      if (
+        v.date &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.date)) ||
+          !Number.isFinite(Date.parse(String(v.date))) ||
+          new Date(String(v.date)).toISOString().slice(0, 10) !== v.date ||
+          Date.parse(String(v.date)) > Date.now())
+      )
+        fail("Use the documented source date or leave it unknown");
       if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
         warn("Review the source date");
       if (d.rev !== d.live)

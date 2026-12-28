@@ -303,6 +303,8 @@ test("Models work with WebGL disabled, reduced motion, reset and keyboard", asyn
   const key = (id: string, k: string) => page.locator("#" + id).press(k);
   for (const [i, p] of projects.entries()) {
     await visit(page, "/projects/" + p.id);
+    // A key press can run before a server-rendered control accepts input.
+    await expect(page.locator("#demo .reset")).toBeEnabled();
     const start = await reading.textContent();
     const svg = await page.locator("#stage").innerHTML();
     switch (demoFor(p.id).model) {

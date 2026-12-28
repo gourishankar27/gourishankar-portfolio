@@ -2,10 +2,11 @@ import type { Model } from "./models";
 export interface Demo {
   access?: string;
   preset?: string;
+  drive?: import("@/lib/mecanum").DriveCopy;
   project?: string;
   template?: string;
   art?: string;
-  customEvidence?: { kind: string; label: string; source: string };
+  customEvidence?: import("@/lib/facets").ProjectProof;
   model: Model;
   color: string;
   skill: string;

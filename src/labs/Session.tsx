@@ -139,16 +139,24 @@ export function useExperiment<K extends Available>(model: K) {
   };
   return [s, set, session] as const;
 }
-export function Mode({ session }: { session: Session }) {
+export function Mode({ session, ready }: { session: Session; ready: boolean }) {
   const { guided, model, start } = session,
     c = session.settings ?? challengeFor(model);
   return (
     <div className="modes">
       <div role="group" aria-label="Experiment mode" className="options">
-        <button aria-pressed={!guided} onClick={() => !guided && start(false)}>
+        <button
+          disabled={!ready}
+          aria-pressed={!guided}
+          onClick={() => !guided && start(false)}
+        >
           Explore
         </button>
-        <button aria-pressed={guided} onClick={() => !guided && start(true)}>
+        <button
+          disabled={!ready}
+          aria-pressed={guided}
+          onClick={() => !guided && start(true)}
+        >
           Challenge
         </button>
       </div>
@@ -156,7 +164,11 @@ export function Mode({ session }: { session: Session }) {
         {guided ? (
           c.objective
         ) : model === "city" ? (
-          <button className="textlink" onClick={() => start(true)}>
+          <button
+            disabled={!ready}
+            className="textlink"
+            onClick={() => start(true)}
+          >
             Try a road closure →
           </button>
         ) : (

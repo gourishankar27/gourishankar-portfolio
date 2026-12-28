@@ -1,3 +1,4 @@
+import { WorkLinks } from "@/components/WorkLinks";
 import Link from "next/link";
 import Image from "next/image";
 import { Sky } from "@/components/Art";
@@ -50,6 +51,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <WorkLinks />
       <section className="wrap picks" aria-labelledby="featured-projects-title">
         <div className="sectionHead">
           <h2 id="featured-projects-title">Project highlights</h2>

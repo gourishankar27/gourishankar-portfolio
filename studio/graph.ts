@@ -46,6 +46,9 @@ export function graph(docs: Item[]) {
           : [])
         ref(kind + ":" + x, field);
     }
+    if (d.kind === "home" && Array.isArray(v.journal))
+      for (const r of v.journal)
+        ref("project:" + r.project, "Journal recommendation");
     for (const match of text.matchAll(
       /\{\{([a-z0-9-]+)(?::(?:number|total|pct|space|words))?\}\}/g,
     ))

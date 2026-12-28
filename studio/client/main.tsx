@@ -65,10 +65,11 @@ export const modules = {
   node: ["Constellation", Network],
   achievement: ["Achievements", Trophy],
   publication: ["Publications", BookMarked],
+  brief: ["Application brief", BriefcaseBusiness],
   write: ["Writing assistant", SquarePen],
   knowledge: ["Public assistant", MessagesSquare],
   seo: ["SEO", Search],
-  health: ["Content health", Activity],
+  health: ["Review queue", Activity],
   release: ["Releases", GitBranch],
   backup: ["Backup & recovery", History],
   system: ["System health", Settings2],
@@ -177,7 +178,7 @@ function Dashboard({ view: v }: { view: View }) {
       <div className="banner">
         <div>
           <span className="eyebrow">
-            NIGHT SKY &nbsp; / &nbsp; PRIVATE WORKSPACE
+            NIGHT SKY &nbsp; / &nbsp; {v.profile} · private workspace
           </span>
           <h1>
             Welcome, {String(items("profile")[0]?.data.name).split(" ")[0]}.
@@ -279,7 +280,11 @@ function Dashboard({ view: v }: { view: View }) {
           {(
             [
               ["health", "Broken references", v.missing.length],
-              ["health", "Review flags", v.warnings.length],
+              [
+                "health",
+                "Open reviews",
+                v.queue.filter((x) => !x.decision).length,
+              ],
               [
                 "resume",
                 "Resume versions",
@@ -451,7 +456,7 @@ function App() {
           </div>
           <span className="status">
             <i />
-            Private Studio
+            {view.profile}
           </span>
           <a
             className="btn"

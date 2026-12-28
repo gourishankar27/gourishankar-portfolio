@@ -111,6 +111,11 @@ export const specs = {
     desktop: position,
     mobile: position,
     featured: ids.length(3).refine((a) => new Set(a).size === 3),
+    journal: z
+      .array(z.strictObject({ project: slug, section: slug }))
+      .length(3)
+      .refine((a) => new Set(a.map((r) => r.project)).size === 3)
+      .optional(),
     actions: z.array(pair).length(3),
   }),
   navigation: z.strictObject({ items: z.array(pair).length(7) }),
@@ -166,6 +171,17 @@ export const specs = {
     template: slug.optional(),
   }),
   demo: z.strictObject({
+    drive: z
+      .strictObject({
+        question: name.max(110),
+        explanation: name.max(500),
+        diagram: path,
+        forward: name.max(24),
+        left: name.max(24),
+        spin: name.max(24),
+        diagonal: name.max(24),
+      })
+      .optional(),
     model: slug,
     color,
     skill: name,
@@ -220,9 +236,47 @@ export const specs = {
     title: name,
     intro: name,
     resume: z.enum(["robotics", "ai"]),
+    highlights: z
+      .array(
+        z.strictObject({
+          project: slug,
+          contribution: line.max(400).optional(),
+          outcome: line.max(300).optional(),
+          scope: line.max(400).optional(),
+          action: line.optional(),
+        }),
+      )
+      .max(3)
+      .refine((a) => a.length === new Set(a.map((r) => r.project)).size)
+      .optional(),
     projects: ids.length(3).refine((x) => new Set(x).size === 3),
   }),
   story: z.strictObject({
+    evaluation: z
+      .strictObject({
+        rows: z
+          .array(
+            z.strictObject({
+              size: num.int(),
+              total: z.literal(12),
+              a: num.int().min(0).max(12),
+              b: num.int().min(0).max(12),
+              d: num.int().min(0).max(12),
+            }),
+          )
+          .length(5)
+          .refine(
+            (rows) =>
+              rows
+                .map((x) => x.size)
+                .sort((a, b) => a - b)
+                .join() === "1,2,4,8,12",
+          ),
+        target: num.int().min(0).max(60),
+        download: z.enum(["withheld", "verified", "withdrawn"]),
+        permission: line,
+      })
+      .optional(),
     title: name,
     project: slug,
     steps: z
@@ -285,6 +339,7 @@ export const specs = {
     topics: lines,
     sources: lines,
     body: str.max(200000),
+    correctionNote: line.optional(),
     related: ids.optional(),
     preset: line.optional(),
     dataset: line.optional(),
@@ -446,6 +501,8 @@ export function clean(item: Item) {
       Object.entries(v).forEach(([key, x]) => inspect(x, key));
   }
   inspect(data);
+  if (kind === "story" && data.evaluation && id !== "investigation")
+    throw Error("The recorded groups belong to OwnerPilot only");
   if (kind === "story") {
     for (const row of data.steps as Fields[]) {
       if (

@@ -1,3 +1,4 @@
+import { actionsFor, type Highlight } from "@/lib/facets";
 import { useState } from "react";
 import type { Doc, Fields } from "../model";
 import { display } from "../claims";
@@ -33,9 +34,111 @@ function Copy({ path }: { path: string }) {
     </button>
   );
 }
+function RoleEvidence({
+  project,
+  view,
+  v,
+  update,
+  highlights,
+}: {
+  project: string;
+  view: View;
+  v: Fields;
+  update: Update;
+  highlights: Highlight[];
+}) {
+  const demo = view.approved.find((d) => d.key === "demo:" + project)?.data;
+  const proof = view.approved.find(
+    (d) => d.key === "evidence:" + project,
+  )?.data;
+  const current = highlights.find((x) => x.project === project) ?? { project };
+  if (!demo || !proof) return <p>Choose an approved project with evidence.</p>;
+  const patch = (data: Partial<Highlight>) =>
+    update({
+      ...v,
+      highlights: [
+        ...highlights.filter((x) => x.project !== project),
+        { ...current, ...data },
+      ],
+    });
+  const actions = actionsFor(project, String(proof.source));
+  return (
+    <>
+      <p>
+        Leave blank to follow the approved project. Use measurement references
+        for changing results.
+      </p>
+      {(["contribution", "outcome", "scope"] as const).map((k, i) => (
+        <label key={k}>
+          {
+            [
+              "My contribution",
+              "Result or qualitative outcome",
+              "Scope and limits",
+            ][i]
+          }
+          <textarea
+            rows={2}
+            maxLength={k === "outcome" ? 300 : 400}
+            value={current[k] || ""}
+            placeholder={String(
+              [
+                demo.contribution,
+                proof.headline || demo.result,
+                proof.scope || proof.label,
+              ][i],
+            )}
+            onChange={(e) => patch({ [k]: e.target.value })}
+          />
+        </label>
+      ))}
+      <div className="actions">
+        {view.approved
+          .filter(
+            (x) =>
+              x.kind === "measurement" &&
+              x.data.project === project &&
+              x.data.verified &&
+              x.data.distribution,
+          )
+          .map((x) => (
+            <button
+              key={x.id}
+              onClick={() =>
+                patch({
+                  outcome: (
+                    (current.outcome || "") +
+                    " {{" +
+                    x.id +
+                    "}}"
+                  ).trim(),
+                })
+              }
+            >
+              {x.id}
+            </button>
+          ))}
+      </div>
+      <label>
+        Named action
+        <select
+          value={current.action || actions[0][0]}
+          onChange={(e) => patch({ action: e.target.value })}
+        >
+          {actions.map(([path, label]) => (
+            <option key={path} value={path}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
 export function ProfileEditor({ v, d, view, update }: Props) {
   const ids = v.projects as string[],
-    list = view.docs.filter(
+    highlights = (v.highlights ?? []) as Highlight[],
+    list = view.approved.filter(
       (x) => x.kind === "project" && x.approved && x.state !== "withdrawn",
     );
   const url = "/work/" + d.id;
@@ -56,35 +159,46 @@ export function ProfileEditor({ v, d, view, update }: Props) {
         />
       </label>
       {ids.map((id, i) => (
-        <div className="actions" key={i}>
-          <label>
-            Project {i + 1}
-            <select
-              value={id}
-              onChange={(e) =>
-                update({ ...v, projects: ids.with(i, e.target.value) })
-              }
-            >
-              {list.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {String(x.data.title)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {i > 0 && (
-            <button
-              onClick={() =>
-                update({
-                  ...v,
-                  projects: ids.with(i, ids[i - 1]).with(i - 1, id),
-                })
-              }
-            >
-              Move up
-            </button>
-          )}
-        </div>
+        <fieldset key={i}>
+          <div className="actions">
+            <label>
+              Project {i + 1}
+              <select
+                value={id}
+                onChange={(e) =>
+                  update({
+                    ...v,
+                    projects: ids.with(i, e.target.value),
+                    highlights: highlights.filter((h) => h.project !== id),
+                  })
+                }
+              >
+                {list.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {String(x.data.title)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {i > 0 && (
+              <button
+                onClick={() =>
+                  update({
+                    ...v,
+                    projects: ids.with(i, ids[i - 1]).with(i - 1, id),
+                  })
+                }
+              >
+                Move up
+              </button>
+            )}
+          </div>
+          <RoleEvidence
+            key={id}
+            project={id}
+            {...{ v, view, update, highlights }}
+          />
+        </fieldset>
       ))}
       <label>
         Résumé

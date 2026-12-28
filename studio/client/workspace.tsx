@@ -7,6 +7,7 @@ import {
   Undo2,
   Plus,
 } from "lucide-react";
+import { ApplicationBrief } from "./brief";
 import { Listing, modules, type Page } from "./main";
 import { api, stamp, type View } from "./api";
 import { Health, Writing, Console, Inspect } from "./discovery";
@@ -36,7 +37,8 @@ export function Workspace(props: Props) {
   const [filter, search] = useState("");
   if (page === "project" && (id === "new" || id?.startsWith("new?")))
     return <Wizard {...props} />;
-  if (id === "new") return <New {...props} />;
+  if (id === "new" || (page === "article" && id?.startsWith("new?")))
+    return <New {...props} />;
   if (d) return <Editor {...props} d={d} />;
   if (page === "release")
     return (
@@ -46,7 +48,8 @@ export function Workspace(props: Props) {
       </>
     );
   if (["backup", "system"].includes(page)) return <Operations {...props} />;
-  if (page === "health") return <Health view={view} />;
+  if (page === "health") return <Health {...props} />;
+  if (page === "brief") return <ApplicationBrief view={view} />;
   if (page === "write") return <Writing {...props} />;
   if (page === "media") return <Library view={view} />;
   return (
@@ -61,7 +64,17 @@ export function Workspace(props: Props) {
         )}
       </div>
       {page === "article" && (
-        <JournalTransfer view={view} refresh={props.refresh} />
+        <>
+          <div className="actions">
+            <a className="btn" href="#article/new">
+              Start article from project
+            </a>
+            <a className="btn" href="#home">
+              Edit Journal recommendations
+            </a>
+          </div>
+          <JournalTransfer view={view} refresh={props.refresh} />
+        </>
       )}
       {page === "knowledge" && (
         <>
@@ -173,6 +186,19 @@ function Editor({ view, d, notify, refresh }: Props & { d: Doc }) {
     <>
       <div className="between">
         <div>
+          {location.hash.split("/")[2] === "review" && (
+            <a
+              className="btn"
+              href={
+                "#health/" +
+                d.key +
+                "/" +
+                (location.hash.split("/")[3] || "All")
+              }
+            >
+              ← Return to review queue
+            </a>
+          )}
           <a href={"#" + d.kind}>
             <ChevronLeft />
             {modules[d.kind][0]}

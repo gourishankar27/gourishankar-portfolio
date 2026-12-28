@@ -1,4 +1,5 @@
-import { facets } from "../src/lib/facets";
+import { evaluation } from "../src/lib/rfq";
+import { facets, original } from "../src/lib/facets";
 import { display, staleClaims } from "./claims";
 import type { Store } from "./db";
 import { type Doc, type Fields } from "./model";
@@ -131,8 +132,8 @@ export function compose(
       access,
       documentation,
     };
-    const m = String(item.model);
-    if (!find("project:" + d.id)?.data.template) {
+    const m = original(d.id)?.[0];
+    if (m) {
       evidence[m] = value("evidence:" + d.id);
     }
   }
@@ -176,7 +177,18 @@ export function compose(
     ["role", "roles"],
     ["story", "stories"],
   ]) {
-    records[file] = groups(kind).map(({ id, data }) => ({ id, ...data }));
+    records[file] = groups(kind).map(({ id, data }) => {
+      if (kind !== "story" || id !== "investigation") return { id, ...data };
+      const study = (data.evaluation ?? evaluation) as typeof evaluation;
+      return {
+        id,
+        ...data,
+        evaluation: {
+          ...study,
+          permission: study.download === "verified" ? study.permission : "",
+        },
+      };
+    });
   }
   function derive<T>(d: Doc, f: () => T) {
     try {

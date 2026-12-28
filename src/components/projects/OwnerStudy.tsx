@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Fragment } from "react";
-import { readings } from "@/lib/rfq";
+import { readings, overall, evaluation, csv } from "@/lib/rfq";
 import { useStory, CopyStep, type Story } from "./story";
 
 function Comparison({
@@ -92,6 +92,7 @@ function Comparison({
   );
 }
 export function OwnerStudy({ story }: { story: Story }) {
+  const file = csv(evaluation);
   const { move, current, size, path } = useStory(story, "compare");
   return (
     <section
@@ -135,22 +136,30 @@ export function OwnerStudy({ story }: { story: Story }) {
         </div>
       ))}
       <details>
-        <summary>See all recorded results and definitions</summary>
+        <summary>Check the numbers · recorded results and definitions</summary>
+        <p>
+          {overall.lines} lines checked across {overall.total} fictional
+          requests. {overall.take}
+        </p>
         <div className="scroll">
           <table>
+            <caption>Held-out RFQs by number of lines per request</caption>
             <thead>
               <tr>
-                {["Size", "A", "B", "D", "Lines checked by D"].map((x) => (
-                  <th scope="col" key={x}>
-                    {x}
-                  </th>
-                ))}
+                {["Size", "Requests", "A", "B", "D", "Lines checked by D"].map(
+                  (x) => (
+                    <th scope="col" key={x}>
+                      {x}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
               {readings.map((r) => (
                 <tr key={r.size}>
                   <th scope="row">{r.size === "all" ? "All" : r.size}</th>
+                  <td>{r.total}</td>
                   <td>
                     {r.a}/{r.total}
                   </td>
@@ -169,12 +178,25 @@ export function OwnerStudy({ story }: { story: Story }) {
           </table>
         </div>
         <p>
-          A, B and D show verified requests divided by requests tested. The
-          final column counts individual line items. Each size group has twelve
-          fictional requests. The comparison uses reported totals from the
-          held-out evaluation. It cannot establish the effect of size on new
-          requests. No model runs here.
+          Size counts lines in one request. A (native batching), B
+          (coverage-aware native) and D (bounded hybrid) show verified whole
+          requests divided by requests tested. The final column counts
+          individual line items. Each size group has twelve fictional requests.
+          The comparison uses reported totals from the held-out evaluation. It
+          cannot establish the effect of size on new requests. No model runs
+          here.
         </p>
+        {file ? (
+          <a
+            className="textlink"
+            download="ownerpilot-groups.csv"
+            href={"data:text/csv;charset=utf-8," + encodeURIComponent(file)}
+          >
+            Download five aggregate rows (CSV) ↓
+          </a>
+        ) : (
+          <p>CSV withheld until redistribution permission is verified.</p>
+        )}
       </details>
       <footer>
         <span>Phase 3.2 study · Fixed evaluation data</span>

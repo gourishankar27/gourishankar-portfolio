@@ -25,6 +25,7 @@ export const record = z
     revision: z.number().int().positive(),
     publishedAt: z.iso.datetime({ offset: true }).nullable(),
     updatedAt: z.iso.datetime({ offset: true }),
+    correctionNote: z.string().max(5000).optional(),
     body: z.string().min(1).max(200000),
   })
   .superRefine((a, ctx) => {

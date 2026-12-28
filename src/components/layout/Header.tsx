@@ -4,21 +4,42 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Orbit, Lens } from "../Art";
 import { routes } from "@/lib/meta";
+import { WorkLinks } from "../WorkLinks";
 import { resumes } from "@/approved/resumes";
 import { lookup, type Answer } from "@/lib/search";
 import records from "@/data/answers.json";
 
 export function Header({ notes }: { notes: Answer[] }) {
-  const index = [...records, ...notes];
+  const index = [
+    ...records,
+    ...notes,
+    {
+      id: "profile-ai",
+      label: "View applied AI work",
+      source: "/work/ai",
+      terms: ["applied ai", "ai work", "ai profile"],
+      answer: "Applied AI · project results, limitations and résumé.",
+    },
+    {
+      id: "profile-robotics",
+      label: "View robotics work",
+      source: "/work/robotics",
+      terms: ["robotics work", "robotics profile", "robotics autonomy"],
+      answer:
+        "Robotics and autonomy · project results, limitations and résumé.",
+    },
+  ];
 
   const path = usePathname(),
     [open, menu] = useState(false),
+    [showPaths, setPaths] = useState(false),
     [query, ask] = useState("");
   const trigger = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     question = useRef<HTMLInputElement>(null);
   function search() {
     menu(false);
+    setPaths(true);
     dialog.current?.showModal();
     question.current?.focus();
   }
@@ -131,7 +152,10 @@ export function Header({ notes }: { notes: Answer[] }) {
       <dialog
         ref={dialog}
         aria-labelledby="searchTitle"
-        onClose={() => ask("")}
+        onClose={() => {
+          ask("");
+          setPaths(false);
+        }}
       >
         <form method="dialog">
           <button aria-label="Close search">Close</button>
@@ -202,6 +226,7 @@ export function Header({ notes }: { notes: Answer[] }) {
             if ((e.target as Element).closest("a")) dialog.current?.close();
           }}
         >
+          {showPaths && !query && <WorkLinks compact />}
           {first?.explanation && <p>{first.explanation}</p>}
           {first?.match && (
             <h3>
@@ -224,13 +249,32 @@ export function Header({ notes }: { notes: Answer[] }) {
               >
                 {a.label} →
               </Link>
+              {a.id.startsWith("resume-") && (
+                <Link
+                  prefetch={false}
+                  className="textlink"
+                  href={"/work/" + a.id.slice(7)}
+                >
+                  {a.id.endsWith("ai")
+                    ? "View applied AI work"
+                    : "View robotics work"}{" "}
+                  →
+                </Link>
+              )}
               {a.next && (
-                <Link className="textlink" href={a.next.source}>
+                <Link
+                  prefetch={false}
+                  className="textlink"
+                  href={a.next.source}
+                >
                   {a.next.label} →
                 </Link>
               )}
               {resumes
-                .filter((r) => "resume-" + r.id === a.id)
+                .filter(
+                  (r) =>
+                    "resume-" + r.id === a.id || "profile-" + r.id === a.id,
+                )
                 .map((r) => (
                   <a
                     key={r.id}
