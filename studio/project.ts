@@ -1,5 +1,5 @@
 import { facets } from "../src/lib/facets";
-import { display } from "./claims";
+import { display, staleClaims } from "./claims";
 import type { Store } from "./db";
 import { type Doc, type Fields } from "./model";
 import { health } from "./quality";
@@ -48,7 +48,11 @@ export function compose(
   };
   if (!drafts) {
     const issues = [
-      ...new Set([...graph(docs).missing, ...health(docs).errors]),
+      ...new Set([
+        ...graph(docs).missing,
+        ...health(docs).errors,
+        ...(mode === "approved" ? staleClaims(db.all("live"), docs) : []),
+      ]),
     ].filter((x) => !withdrawn.has(x.split(" → ")[1]));
     if (issues.length)
       throw Error("Unresolved references: " + issues.slice(0, 4).join(", "));

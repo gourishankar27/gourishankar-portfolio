@@ -1,4 +1,4 @@
-import type { Fields, Item } from "./model";
+import type { Doc, Fields, Item } from "./model";
 
 export function display(m: Fields, part = "") {
   const value = Number(m.value),
@@ -118,4 +118,43 @@ export function claimErrors(item: Item) {
   )
     result.push("Pinned source revision does not match the citation");
   return result;
+}
+export function staleClaims(live: Doc[], approved: Doc[]) {
+  const issues: string[] = [];
+  for (const m of live.filter((x) => x.kind === "measurement")) {
+    const next = approved.find((x) => x.key === m.key);
+    const forms = m.data.denominator ? ["", "space", "words", "pct"] : [""];
+    const stale = forms
+      .map((part) => [display(m.data, part), next && display(next.data, part)])
+      .filter(([old, value]) => old !== value);
+    if (!stale.length) continue;
+    for (const d of approved) {
+      if (
+        ![
+          "project",
+          "demo",
+          "evidence",
+          "knowledge",
+          "story",
+          "article",
+          "seo",
+          "experience",
+          "home",
+          "role",
+        ].includes(d.kind)
+      )
+        continue;
+      const text = JSON.stringify(d.data);
+      if (d.id !== m.data.project && !text.includes(String(m.data.project)))
+        continue;
+      if (stale.some(([old]) => old && text.includes(old)))
+        issues.push(
+          d.key +
+            " · Recheck previous wording for " +
+            m.id +
+            " or insert a measurement reference",
+        );
+    }
+  }
+  return issues;
 }

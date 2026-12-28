@@ -293,3 +293,19 @@ test("Feature branch denies direct production release calls. SVG line endings co
   assert.ok(!samePublicFile(db, "file.svg", Buffer.from("abcd\r\n"), digest));
   assert.ok(!samePublicFile(db, "file.pdf", Buffer.from("abc\r\n"), digest));
 });
+test("Stale literals block a changed approved claim until the dependent text is resolved", (t) => {
+  const db = fixture();
+  t.after(() => db.close());
+  function approve(key: string, patch: Record<string, unknown>) {
+    const d = db.get(key);
+    db.save([{ ...d, base: d.rev, data: { ...d.data, ...patch } }]);
+    db.transition(key, d.rev + 1, "review");
+    db.transition(key, d.rev + 1, "approved", true);
+  }
+  approve("knowledge:drone", { answer: "8/10 indoor landings." });
+  approve("measurement:drone-landings", { denominator: 12, sampleSize: 12 });
+  assert.throws(() => compose(db), /previous wording/);
+  assert.match(diff(db).errors.join(" "), /knowledge:drone/);
+  approve("knowledge:drone", { answer: "{{drone-landings}} indoor landings." });
+  assert.match(ask(compose(db).records, "Drone")[0].answer, /8\/12/);
+});

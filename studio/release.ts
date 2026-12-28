@@ -23,6 +23,7 @@ import {
 import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
 
+import { staleClaims } from "./claims";
 import { graph } from "./graph";
 import { health } from "./quality";
 import { type Doc, now } from "./model";
@@ -48,7 +49,9 @@ export function diff(db: Store) {
         d.approved !== d.rev && !["withdrawn", "archived"].includes(d.state),
     )
     .map(() => "Excluded");
-  return { changes, pending, redirects: [], ...health(publicDocs) };
+  const report = health(publicDocs);
+  report.errors.push(...staleClaims(db.all("live"), publicDocs));
+  return { changes, pending, redirects: [], ...report };
 }
 function exec(dir: string, args: string[], log: string) {
   const env = Object.fromEntries(

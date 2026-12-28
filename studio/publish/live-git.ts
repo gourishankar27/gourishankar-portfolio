@@ -10,6 +10,7 @@ import {
   unlinkSync,
 } from "node:fs";
 import { isDeepStrictEqual, promisify } from "node:util";
+import { reviewKey } from "../impact";
 import { health } from "../quality";
 import type { Store } from "../db";
 import { child, hash, root, productionAllowed, blob } from "../paths";
@@ -256,7 +257,13 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   }
   const revision = current.revision;
   const fingerprint = hash(
-    JSON.stringify([base, revision, changes, current.withdrawals]),
+    JSON.stringify([
+      base,
+      revision,
+      changes,
+      current.withdrawals,
+      reviewKey(db),
+    ]),
   );
   const docs = db.all();
   return {

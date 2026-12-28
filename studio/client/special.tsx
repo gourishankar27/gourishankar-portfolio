@@ -216,7 +216,12 @@ export function Special({
     });
   }
   if (kind === "theme") options.font = ["Man", "Arial", "system-ui"];
-  if (kind === "measurement") options.classification = [...classes];
+  if (kind === "measurement") {
+    options.classification = [...classes];
+    fields.method ??= "";
+    options.project = projects;
+    omit.push("denominator");
+  }
   if (kind === "dataset") {
     options.chart = [...charts];
     options.missing = ["Reject", "Skip"];
@@ -259,6 +264,48 @@ export function Special({
   const url = "/api/media/" + (kind === "resume" ? v.asset : d?.id);
   return (
     <>
+      {kind === "measurement" && (
+        <section className="card">
+          <label>
+            <input
+              type="checkbox"
+              checked={v.denominator != null}
+              onChange={(e) => {
+                const data = { ...v };
+                if (e.target.checked)
+                  data.denominator = Math.max(
+                    1,
+                    Number(v.sampleSize),
+                    Number(v.value),
+                  );
+                else delete data.denominator;
+                update(data);
+              }}
+            />{" "}
+            Count a fraction of a sample
+          </label>
+          {v.denominator != null && (
+            <label>
+              Denominator · update the sample and recheck the method
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={String(v.denominator)}
+                onChange={(e) => {
+                  const denominator = e.currentTarget.valueAsNumber;
+                  if (Number.isInteger(denominator))
+                    patch({ denominator, sampleSize: denominator });
+                }}
+              />
+            </label>
+          )}
+          <p>
+            Use the value field for the numerator. Confirm classification,
+            source revision and rights separately.
+          </p>
+        </section>
+      )}
       {kind === "measurement" && d && <Claim {...{ v, d, view, update }} />}
       {kind === "article" && d && (
         <section className="card">
