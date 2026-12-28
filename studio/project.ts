@@ -1,3 +1,4 @@
+import { evaluation } from "../src/lib/rfq";
 import { facets, original } from "../src/lib/facets";
 import { display, staleClaims } from "./claims";
 import type { Store } from "./db";
@@ -176,7 +177,18 @@ export function compose(
     ["role", "roles"],
     ["story", "stories"],
   ]) {
-    records[file] = groups(kind).map(({ id, data }) => ({ id, ...data }));
+    records[file] = groups(kind).map(({ id, data }) => {
+      if (kind !== "story" || id !== "investigation") return { id, ...data };
+      const study = (data.evaluation ?? evaluation) as typeof evaluation;
+      return {
+        id,
+        ...data,
+        evaluation: {
+          ...study,
+          permission: study.download === "verified" ? study.permission : "",
+        },
+      };
+    });
   }
   function derive<T>(d: Doc, f: () => T) {
     try {

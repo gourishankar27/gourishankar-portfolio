@@ -1,5 +1,5 @@
 import { actionsFor, type Highlight } from "../src/lib/facets";
-import { expected, overall } from "../src/lib/rfq";
+import { aggregateErrors } from "./evaluation";
 import { claimErrors } from "./claims";
 import { described } from "./editorial";
 import { graph } from "./graph";
@@ -142,17 +142,7 @@ export function health(docs: Doc[]) {
           !steps.some((s) => s.id === "compare" && s.block === "comparison")
         )
           fail("Keep one verified comparison");
-        for (const k of Object.keys(expected) as (keyof typeof expected)[]) {
-          const m = docs.find((x) => x.key === "measurement:rfq-" + k);
-          if (
-            !m ||
-            m.data.value !== expected[k] ||
-            m.data.denominator !==
-              (k === "lines" ? overall.lines : overall.total) ||
-            !steps.some((s) => s.source === m.data.source)
-          )
-            fail("Reconcile the " + k + " total and pinned evaluation");
-        }
+        for (const message of aggregateErrors(d, docs)) fail(message);
       }
     }
     if (d.kind === "story")

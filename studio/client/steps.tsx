@@ -1,3 +1,4 @@
+import { evaluation, summarize, type Evaluation } from "@/lib/rfq";
 import type { Step } from "@/components/projects/story";
 import type { Doc, Fields } from "../model";
 import type { Update } from "./fields";
@@ -25,6 +26,16 @@ export function StepEditor({
     : ["coverage", "compare", "limits"];
   return (
     <>
+      {!arm && (
+        <EvaluationEditor
+          value={(v.evaluation as Evaluation | undefined) ?? evaluation}
+          approved={
+            view.approved.find((x) => x.key === d.key)?.data.evaluation as
+              Evaluation | undefined
+          }
+          change={(evaluation) => update({ ...v, evaluation })}
+        />
+      )}
       <label>
         Investigation title
         <input
@@ -201,5 +212,93 @@ export function StepEditor({
         Restore saved steps
       </button>
     </>
+  );
+}
+
+function EvaluationEditor({
+  value,
+  approved = evaluation,
+  change,
+}: {
+  value: Evaluation;
+  approved?: Evaluation;
+  change: (next: Evaluation) => void;
+}) {
+  const { overall } = summarize(value),
+    before = summarize(approved).overall;
+  return (
+    <details className="card">
+      <summary>Check the numbers · five aggregate rows</summary>
+      <p>
+        Only fictional request counts. No supplier files, names or individual
+        quotes. Twelve requests per group. Approval affects the investigation,
+        table, chart, results, AI profile and search. Reconcile measurements and
+        the pinned evaluation before release.
+      </p>
+      {value.rows.map((row, i) => (
+        <fieldset key={row.size}>
+          <legend>
+            {row.size} lines · {row.total * row.size} checked
+          </legend>
+          <div className="actions">
+            {(["a", "b", "d"] as const).map((k) => (
+              <label key={k}>
+                Verified {k.toUpperCase()} · approved{" "}
+                {approved.rows.find((x) => x.size === row.size)?.[k]}
+                <input
+                  type="number"
+                  min={0}
+                  max={12}
+                  step={1}
+                  value={row[k]}
+                  onChange={(e) => {
+                    const n = e.currentTarget.valueAsNumber;
+                    if (Number.isInteger(n) && n >= 0 && n <= 12)
+                      change({
+                        ...value,
+                        rows: value.rows.with(i, { ...row, [k]: n }),
+                        download: "withheld",
+                        permission: "",
+                      });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <p role="status">
+        A / B / D · approved {before.a} / {before.b} / {before.d} → draft{" "}
+        {overall.a} / {overall.b} / {overall.d} of {overall.total}.{" "}
+        {overall.take}
+      </p>
+      <label>
+        CSV distribution
+        <select
+          value={value.download}
+          onChange={(e) =>
+            change({
+              ...value,
+              download: e.target.value as Evaluation["download"],
+              permission: "",
+            })
+          }
+        >
+          <option value="withheld">Withhold pending permission</option>
+          <option value="verified">I verified redistribution rights</option>
+          <option value="withdrawn">Withdraw download</option>
+        </select>
+      </label>
+      {value.download === "verified" && (
+        <label>
+          Public rights evidence (HTTPS)
+          <input
+            type="url"
+            value={value.permission}
+            onChange={(e) => change({ ...value, permission: e.target.value })}
+          />
+        </label>
+      )}
+    </details>
   );
 }

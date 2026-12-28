@@ -252,6 +252,31 @@ export const specs = {
     projects: ids.length(3).refine((x) => new Set(x).size === 3),
   }),
   story: z.strictObject({
+    evaluation: z
+      .strictObject({
+        rows: z
+          .array(
+            z.strictObject({
+              size: num.int(),
+              total: z.literal(12),
+              a: num.int().min(0).max(12),
+              b: num.int().min(0).max(12),
+              d: num.int().min(0).max(12),
+            }),
+          )
+          .length(5)
+          .refine(
+            (rows) =>
+              rows
+                .map((x) => x.size)
+                .sort((a, b) => a - b)
+                .join() === "1,2,4,8,12",
+          ),
+        target: num.int().min(0).max(60),
+        download: z.enum(["withheld", "verified", "withdrawn"]),
+        permission: line,
+      })
+      .optional(),
     title: name,
     project: slug,
     steps: z
@@ -476,6 +501,8 @@ export function clean(item: Item) {
       Object.entries(v).forEach(([key, x]) => inspect(x, key));
   }
   inspect(data);
+  if (kind === "story" && data.evaluation && id !== "investigation")
+    throw Error("The recorded groups belong to OwnerPilot only");
   if (kind === "story") {
     for (const row of data.steps as Fields[]) {
       if (

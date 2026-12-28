@@ -1,3 +1,4 @@
+import { aggregateErrors } from "./evaluation";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, existsSync } from "node:fs";
 import { child, dataDir, home } from "./paths";
@@ -186,6 +187,10 @@ export class Store {
       if (state === "approved" && (d.state !== "review" || !checked))
         throw Error("Review and confirm the affected records first");
       if (state === "approved") {
+        if (d.key === "story:investigation") {
+          const errors = aggregateErrors(d, this.all("approved"));
+          if (errors.length) throw Error(errors.join(". "));
+        }
         if (this.db.prepare("SELECT 1 FROM withdrawals WHERE key=?").get(key))
           throw Error("Withdrawn. Create a new reviewed record.");
         if (
