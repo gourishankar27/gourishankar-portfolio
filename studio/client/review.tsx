@@ -127,6 +127,14 @@ export function ProfileEditor({ v, d, view, update }: Props) {
 }
 export function Claim({ d, view, v }: Props) {
   const [old, set] = useState<Fields>();
+  const local = view.docs.find(
+    (x) => x.kind === "media" && x.data.path === v.source,
+  );
+  const source = local
+    ? "/api/media/" + local.id
+    : /^https:\/\//.test(String(v.source))
+      ? String(v.source)
+      : "";
   const refs = view.edges.filter((e) => e.target === d.key);
   return (
     <section className="card">
@@ -135,8 +143,8 @@ export function Claim({ d, view, v }: Props) {
         Recheck the source revision, sample, figures and PDF wording. Keep any
         missing logs disclosed.
       </p>
-      {/^https:\/\//.test(String(v.source)) && (
-        <a href={String(v.source)} rel="noreferrer" target="_blank">
+      {source && (
+        <a href={source} rel="noreferrer" target="_blank">
           Open cited document
         </a>
       )}

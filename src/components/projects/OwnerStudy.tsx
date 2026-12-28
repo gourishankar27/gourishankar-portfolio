@@ -47,7 +47,7 @@ function Comparison({
           id={"reading" + r.size}
           aria-labelledby={"name" + r.size}
         >
-          <div className="cap" id={"name" + r.size}>
+          <div className="reportLabel" id={"name" + r.size}>
             {r.size === "all"
               ? "All sizes"
               : r.size +
@@ -76,7 +76,7 @@ function Comparison({
               <div key={k}>
                 <span className="tag">{k.toUpperCase()}</span>
                 <span>{label}</span>
-                <span className="bar">
+                <span className="ratioTrack">
                   <b style={{ width: (100 * r[k]) / r.total + "%" }} />
                 </span>
                 <strong>

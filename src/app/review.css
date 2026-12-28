@@ -1,3 +1,6 @@
+[data-theme="light"] .candidateProfile li {
+  --a: #006855 !important;
+}
 .candidateProfile {
   padding-block: clamp(42px, 6vw, 90px);
   max-width: 1140px;
@@ -145,7 +148,7 @@
   gap: 16px;
   flex-wrap: wrap;
 }
-.rfqStudy .cap,
+.rfqStudy .reportLabel,
 .rfqStudy .kicker,
 .rfqStudy .tag {
   font:
@@ -154,7 +157,7 @@
   letter-spacing: 0.085em;
   text-transform: uppercase;
 }
-.rfqStudy .cap,
+.rfqStudy .reportLabel,
 .rfqStudy .kicker {
   color: var(--mint);
 }
@@ -286,13 +289,13 @@
   border: 1px solid var(--line);
   border-radius: 4px;
 }
-.rfqStudy .bar {
+.rfqStudy .ratioTrack {
   background: #284050;
   height: 11px;
   border-radius: 5px;
   overflow: hidden;
 }
-.rfqStudy .bar b {
+.rfqStudy .ratioTrack b {
   display: block;
   height: 100%;
   background: var(--t);
@@ -359,7 +362,7 @@
     grid-template-columns: 24px 1fr auto;
     gap: 6px;
   }
-  .rfqStudy .bar {
+  .rfqStudy .ratioTrack {
     grid-column: 1/-1;
     grid-row: 2;
   }
@@ -408,7 +411,7 @@
   }
   .rfqStudy label,
   .rfqStudy legend,
-  .rfqStudy .bar {
+  .rfqStudy .ratioTrack {
     display: none;
   }
   .rfqStudy details .scroll {

@@ -112,6 +112,18 @@ export function health(docs: Doc[]) {
       }
     if (d.kind === "measurement") {
       for (const message of claimErrors(d)) fail(message);
+      if (v.denominator && v.sampleSize !== v.denominator)
+        fail("Reconcile sample size and denominator");
+      if (
+        String(v.source).startsWith("/") &&
+        !docs.some(
+          (x) =>
+            x.kind === "media" &&
+            x.data.path === v.source &&
+            x.data.distribution,
+        )
+      )
+        fail("Check the local source and rights");
       if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
         warn("Review the source date");
       if (d.rev !== d.live)
