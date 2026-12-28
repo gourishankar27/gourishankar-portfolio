@@ -1,3 +1,5 @@
+import home from "@/snapshot/home.json";
+import { recommendations } from "@/lib/journal";
 import Link from "next/link";
 import { Heading } from "@/components/UI";
 import { articles } from "@/content/articles";
@@ -41,11 +43,7 @@ export default function Journal() {
         ))
       )}
       <h2 className="space">From the case studies</h2>
-      {[
-        ["event-based-star-tracking", "measurement-model"],
-        ["vision-guided-diff-physics", "controllability"],
-        ["ownerpilot-ai-operating-copilot", "evaluation"],
-      ].map(([id, part]) => (
+      {recommendations(home).map(({ project: id, section: part }) => (
         <article key={id} className="story">
           <span className="cap">{demoFor(id).area}</span>
           <h3>{demoFor(id).title}</h3>

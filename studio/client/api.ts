@@ -2,6 +2,7 @@ import type { Doc } from "../model";
 import type { Edge } from "../graph";
 export type View = {
   docs: Doc[];
+  approved: Doc[];
   edges: Edge[];
   missing: string[];
   preview: number;

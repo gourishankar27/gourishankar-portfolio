@@ -111,6 +111,11 @@ export const specs = {
     desktop: position,
     mobile: position,
     featured: ids.length(3).refine((a) => new Set(a).size === 3),
+    journal: z
+      .array(z.strictObject({ project: slug, section: slug }))
+      .length(3)
+      .refine((a) => new Set(a.map((r) => r.project)).size === 3)
+      .optional(),
     actions: z.array(pair).length(3),
   }),
   navigation: z.strictObject({ items: z.array(pair).length(7) }),
@@ -285,6 +290,7 @@ export const specs = {
     topics: lines,
     sources: lines,
     body: str.max(200000),
+    correctionNote: line.optional(),
     related: ids.optional(),
     preset: line.optional(),
     dataset: line.optional(),

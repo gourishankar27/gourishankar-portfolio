@@ -32,6 +32,25 @@ export function state(db: Store, preview: number) {
   const report = health(docs);
   return {
     docs,
+    approved: db
+      .all("approved")
+      .filter(
+        (d) =>
+          d.state !== "withdrawn" &&
+          [
+            "project",
+            "measurement",
+            "media",
+            "demo",
+            "story",
+            "evidence",
+            "role",
+            "resume",
+            "node",
+            "knowledge",
+            "profile",
+          ].includes(d.kind),
+      ),
     ...relations,
     preview,
     missing: report.errors,

@@ -36,7 +36,8 @@ export function Workspace(props: Props) {
   const [filter, search] = useState("");
   if (page === "project" && (id === "new" || id?.startsWith("new?")))
     return <Wizard {...props} />;
-  if (id === "new") return <New {...props} />;
+  if (id === "new" || (page === "article" && id?.startsWith("new?")))
+    return <New {...props} />;
   if (d) return <Editor {...props} d={d} />;
   if (page === "release")
     return (
@@ -61,7 +62,17 @@ export function Workspace(props: Props) {
         )}
       </div>
       {page === "article" && (
-        <JournalTransfer view={view} refresh={props.refresh} />
+        <>
+          <div className="actions">
+            <a className="btn" href="#article/new">
+              Start article from project
+            </a>
+            <a className="btn" href="#home">
+              Edit Journal recommendations
+            </a>
+          </div>
+          <JournalTransfer view={view} refresh={props.refresh} />
+        </>
       )}
       {page === "knowledge" && (
         <>

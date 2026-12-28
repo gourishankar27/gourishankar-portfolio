@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
 import { StepEditor } from "./steps";
+import { ArticleKit, outlineFor, JournalPicks } from "./journal";
 import { Claim, ProfileEditor, privateUrl } from "./review";
 import { profileCopy } from "@/lib/profile-copy";
 import { useState } from "react";
@@ -98,11 +99,20 @@ export function Upload({
 }
 export function New({ view, page, refresh, notify }: Props) {
   const kind = page as Kind;
+  const project = new URLSearchParams(location.hash.split("?")[1]).get(
+    "project",
+  );
+  const selected = view.approved.find(
+    (x) => x.kind === "project" && x.id === project,
+  );
   const [id, set] = useState(""),
     [v, update] = useState<Fields>({
       ...blanks[kind],
       ...(kind === "article"
-        ? { author: view.docs.find((d) => d.kind === "profile")?.data.name }
+        ? {
+            author: view.approved.find((d) => d.kind === "profile")?.data.name,
+            ...(selected ? outlineFor(selected) : {}),
+          }
         : {}),
     });
   async function create() {
@@ -195,7 +205,10 @@ export function Special({
         : {}),
     });
   if (kind === "article") {
-    Object.assign(fields, { related: v.related || [] });
+    Object.assign(fields, {
+      related: v.related || [],
+      correctionNote: v.correctionNote ?? "",
+    });
     options.preset = docs("preset").map((d) => d.id);
     options.dataset = docs("dataset").map((d) => d.id);
     omit.push("body");
@@ -231,7 +244,7 @@ export function Special({
   }
   if ("project" in v) options.project = projects;
   if (kind === "home") {
-    omit.push("featured");
+    omit.push("featured", "journal");
     options.photo = docs("media")
       .filter((x) =>
         ["jpg", "jpeg", "webp", "png"].includes(String(x.data.format)),
@@ -264,6 +277,17 @@ export function Special({
   const url = "/api/media/" + (kind === "resume" ? v.asset : d?.id);
   return (
     <>
+      {kind === "project" &&
+        d &&
+        view.approved.some((x) => x.key === d.key) && (
+          <a className="btn" href={"#article/new?project=" + d.id}>
+            Start article from project
+          </a>
+        )}
+      {kind === "home" && <JournalPicks {...{ view, v, update }} />}
+      {kind === "article" && (
+        <ArticleKit {...{ view, v, update }} creating={!d} />
+      )}
       {kind === "measurement" && (
         <section className="card">
           <label>
@@ -312,27 +336,7 @@ export function Special({
           <strong>Editorial review</strong>
           <p>
             Check attribution, sources, figure descriptions and reading width.
-            Insert a linked measurement at the end of the draft below.
           </p>
-          <div className="actions">
-            {view.docs
-              .filter(
-                (x) =>
-                  x.kind === "measurement" &&
-                  x.approved &&
-                  (v.projectIds as string[])?.includes(String(x.data.project)),
-              )
-              .map((x) => (
-                <button
-                  key={x.id}
-                  onClick={() =>
-                    patch({ body: String(v.body) + " {{" + x.id + "}}" })
-                  }
-                >
-                  {x.id}
-                </button>
-              ))}
-          </div>
           {[
             "/articles/" + d.id,
             ...(v.projectIds as string[]).map((p) => "/projects/" + p),

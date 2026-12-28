@@ -77,6 +77,7 @@
   "src/lib/disciplines.ts",
   "src/lib/facets.ts",
   "src/lib/filter.ts",
+  "src/lib/journal.ts",
   "src/lib/meta.ts",
   "src/lib/profile-copy.ts",
   "src/lib/rfq.ts",

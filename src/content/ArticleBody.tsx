@@ -24,6 +24,12 @@ export function ArticleBody({ article }: { article: Article }) {
           Experiment with {demoFor(project).title} →
         </a>
       </p>
+      {article.correctionNote && (
+        <aside className="panel">
+          <strong>Correction</strong>
+          <p>{article.correctionNote}</p>
+        </aside>
+      )}
       <nav aria-label="On this page">
         <ol>
           {contents.map((h) => (

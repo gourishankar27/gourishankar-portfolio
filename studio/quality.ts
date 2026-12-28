@@ -85,6 +85,17 @@ export function health(docs: Doc[]) {
           fail("Add the project for " + token[1] + " to the article");
       }
     }
+    if (d.kind === "home" && v.journal) {
+      for (const rec of v.journal as { project: string; section: string }[]) {
+        const study = docs.find((x) => x.key === "project:" + rec.project);
+        if (
+          !(study?.data.sections as { id: string }[] | undefined)?.some(
+            (x) => x.id === rec.section,
+          )
+        )
+          fail("Choose a valid Journal section for " + rec.project);
+      }
+    }
     if (d.kind === "role" && d.id !== v.resume)
       fail("Profile and résumé must match");
     if (d.kind === "story") {
