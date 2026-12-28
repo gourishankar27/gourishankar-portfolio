@@ -11,6 +11,7 @@ import { type Reader, readURL, verifyOutput } from "./probes";
 import { simulate } from "./provider";
 import {
   channel,
+  originalMaster,
   site,
   repo,
   remote,
@@ -26,7 +27,6 @@ import {
 } from "./live-git";
 import { safeError } from "./targets";
 
-const initial = "3b07ac65954c48846602a14d23a5a28f98205ace";
 const project =
   /^https:\/\/vercel\.com\/gourishankar27s-projects\/gourishankar-portfolio\/[A-Za-z0-9_-]+$/;
 export const receipt = z.object({
@@ -96,7 +96,7 @@ export type LiveServices = {
 };
 export const live: LiveServices = {
   workspace: production,
-  baseline: initial,
+  baseline: originalMaster,
   read: readURL(site),
   status: githubStatus,
   wait: () => delay(15000),

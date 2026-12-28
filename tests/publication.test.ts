@@ -24,9 +24,14 @@ test("Only approved content enters the release with no unreferenced legacy perso
     ]);
     const next = snapshot(db);
     assert.deepEqual(
-      files("public"),
+      files("public").filter((f) => f !== "release-id.txt"),
       [...next.data.assets.keys()].map((p) => p.slice(1)).sort(),
     );
+    assert.match(
+      readFileSync("public/release-id.txt", "utf8"),
+      /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/,
+    );
+    assert(!next.data.assets.has("/release-id.txt"));
     for (const [path, digest] of next.data.assets)
       assert.equal(hash(readFileSync("public" + path)), digest, path);
     for (const name of ["settings", "extensions", "constellation", "seo"])

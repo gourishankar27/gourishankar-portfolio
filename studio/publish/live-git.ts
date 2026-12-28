@@ -20,6 +20,8 @@ export const site = "https://www.gshankar.me";
 export const repo = "gourishankar27/gourishankar-portfolio";
 export const remote = "https://github.com/" + repo + ".git";
 export const ref = "refs/heads/master";
+export const originalMaster = "3b07ac65954c48846602a14d23a5a28f98205ace";
+const studioBranch = "refs/heads/feature/g-shankar-2.0-phase-5";
 export const channel = "github/production/" + repo + "/master";
 export const productionDir = resolve(
   root,
@@ -263,14 +265,32 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   };
 }
 
-// Only the pinned sibling checkout can supply production code. A new upstream
-// code change needs a new Studio baseline, never an implicit remote merge.
+// One bootstrap merge can join the pre-Studio master to the reviewed local
+// Phase 5 branch. Check both parents in order and the complete Git tree.
+// Using the independent local ref avoids trusting master or an origin ref
+// just because it was fetched. Later publications require their exact receipt.
+export async function matchesStudioMerge(
+  cwd: string,
+  base: string,
+  previous: string,
+) {
+  const feature = await git(cwd, "show", "-s", "--format=%H %T", studioBranch);
+  const merge = await git(cwd, "show", "-s", "--format=%P %T", commitId(base));
+  return merge === commitId(previous) + " " + feature;
+}
 export async function checkBase(w: Workspace, base: string, expected: string) {
   if ((await head(w)) !== base || (await upstream(w)) !== base)
     throw Error(
       "GitHub or local master moved. Check the latest changes and review again.",
     );
-  if (base !== expected)
+  if (
+    base !== expected &&
+    !(
+      w.origin === remote &&
+      expected === originalMaster &&
+      (await matchesStudioMerge(root, base, originalMaster))
+    )
+  )
     throw Error(
       "Production has changed outside Studio. Reconcile its content before publishing.",
     );

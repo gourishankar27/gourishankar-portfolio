@@ -28,6 +28,7 @@ import {
   sync,
   stage,
   checkBase,
+  matchesStudioMerge,
   review,
 } from "../studio/publish/live-git";
 import {
@@ -145,6 +146,57 @@ test("The owner command requires confirmation and forbids injected destinations 
   } finally {
     db.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Studio accepts only the reviewed Phase 5 merge with the exact parents and unchanged tree", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "gs-merge-"));
+  const local = (...args: string[]) =>
+    git(
+      dir,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=local@example.invalid",
+      ...args,
+    );
+  try {
+    await local("init", "-b", "master");
+    await local("commit", "--allow-empty", "-m", "Previous master");
+    const previous = await local("rev-parse", "HEAD");
+    const empty = await local("rev-parse", "HEAD^{tree}");
+    await local("switch", "-c", "feature/g-shankar-2.0-phase-5");
+    writeFileSync(join(dir, "release-id.txt"), randomUUID());
+    await local("add", "release-id.txt");
+    await local("commit", "-m", "Studio");
+    const feature = await local("rev-parse", "HEAD");
+    await local("switch", "master");
+    await local("merge", "--no-ff", "-m", "Integrate Studio", feature);
+    const merge = await local("rev-parse", "HEAD");
+    assert(await matchesStudioMerge(dir, merge, previous));
+    assert(!(await matchesStudioMerge(dir, merge, feature)));
+    assert(!(await matchesStudioMerge(dir, feature, previous)));
+    const changed = await local(
+      "commit-tree",
+      empty,
+      "-p",
+      previous,
+      "-p",
+      feature,
+      "-m",
+      "Different tree",
+    );
+    assert(!(await matchesStudioMerge(dir, changed, previous)));
+    await local("commit", "--allow-empty", "-m", "Unreviewed follow-up");
+    assert(
+      !(await matchesStudioMerge(
+        dir,
+        await local("rev-parse", "HEAD"),
+        previous,
+      )),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
 });
 
