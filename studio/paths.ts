@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 export const root = process.cwd();
 // This worktree is reserved for local review. No fallback to the owner's profile.
-if (root.endsWith("gourishankar-portfolio-phase-6")) {
+if (root.toLowerCase().endsWith("gourishankar-portfolio-phase-6")) {
   process.env.STUDIO_OFFLINE = "1";
   process.env.STUDIO_PORT ??= "3600";
   process.env.PREVIEW_PORT ??= "3601";
