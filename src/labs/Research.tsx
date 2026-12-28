@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { observation } from "./optics";
-import { measurements } from "@/snapshot/extensions.json";
+import study from "@/snapshot/extensions.json";
 const latency = ["latency-base", "latency-corrected"].map(
-  (id) => measurements.find((m) => m.id === id)?.value,
+  (id) => study.measurements.find((m) => m.id === id)?.value,
 );
 const stages = [
   [

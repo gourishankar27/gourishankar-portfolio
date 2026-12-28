@@ -12,7 +12,7 @@ import {
 import { isDeepStrictEqual, promisify } from "node:util";
 import { health } from "../quality";
 import type { Store } from "../db";
-import { child, hash, root, productionAllowed } from "../paths";
+import { child, hash, root, productionAllowed, blob } from "../paths";
 import { location, snapshot, type Manifest } from "./package";
 import { processEnv } from "./runtime";
 
@@ -151,6 +151,19 @@ export type LivePlan = {
   excluded: number;
   warnings: string[];
 };
+// Fresh Windows clones may rematerialize checked-in SVGs with CRLF.
+export function samePublicFile(
+  db: Store,
+  path: string,
+  bytes: Buffer,
+  digest: string,
+) {
+  if (hash(bytes) === digest) return true;
+  if (!/\.(svg|txt)$/.test(path)) return false;
+  const normalize = (b: Buffer) =>
+    b.toString("latin1").replaceAll("\r\n", "\n");
+  return normalize(bytes) === normalize(blob(db.dir, digest));
+}
 export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   const base = await head(w);
   const current = snapshot(db);
@@ -227,7 +240,7 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
     add(path);
     if (
       !present.has(path) ||
-      hash(readFileSync(child(w.checkout, path))) !== digest
+      !samePublicFile(db, path, readFileSync(child(w.checkout, path)), digest)
     )
       changes.push({
         path,
