@@ -32,12 +32,14 @@ export function Header({ notes }: { notes: Answer[] }) {
 
   const path = usePathname(),
     [open, menu] = useState(false),
+    [showPaths, setPaths] = useState(false),
     [query, ask] = useState("");
   const trigger = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     question = useRef<HTMLInputElement>(null);
   function search() {
     menu(false);
+    setPaths(true);
     dialog.current?.showModal();
     question.current?.focus();
   }
@@ -150,7 +152,10 @@ export function Header({ notes }: { notes: Answer[] }) {
       <dialog
         ref={dialog}
         aria-labelledby="searchTitle"
-        onClose={() => ask("")}
+        onClose={() => {
+          ask("");
+          setPaths(false);
+        }}
       >
         <form method="dialog">
           <button aria-label="Close search">Close</button>
@@ -221,10 +226,7 @@ export function Header({ notes }: { notes: Answer[] }) {
             if ((e.target as Element).closest("a")) dialog.current?.close();
           }}
         >
-          {(!query ||
-            /profile|work|résumé|resume|robotics|\bai\b/i.test(query)) && (
-            <WorkLinks compact />
-          )}
+          {showPaths && !query && <WorkLinks compact />}
           {first?.explanation && <p>{first.explanation}</p>}
           {first?.match && (
             <h3>
@@ -247,13 +249,24 @@ export function Header({ notes }: { notes: Answer[] }) {
               >
                 {a.label} →
               </Link>
+              {a.id.startsWith("resume-") && (
+                <Link className="textlink" href={"/work/" + a.id.slice(7)}>
+                  {a.id.endsWith("ai")
+                    ? "View applied AI work"
+                    : "View robotics work"}{" "}
+                  →
+                </Link>
+              )}
               {a.next && (
                 <Link className="textlink" href={a.next.source}>
                   {a.next.label} →
                 </Link>
               )}
               {resumes
-                .filter((r) => "resume-" + r.id === a.id)
+                .filter(
+                  (r) =>
+                    "resume-" + r.id === a.id || "profile-" + r.id === a.id,
+                )
                 .map((r) => (
                   <a
                     key={r.id}
