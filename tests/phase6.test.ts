@@ -57,6 +57,25 @@ test("Technology aliases, evidence filters and resume intents", () => {
   for (const role of ["ai", "robotics"])
     assert.equal(lookup(role + " résumé", answers)[0].id, "resume-" + role);
 });
+test("Arm measurements point to the experiment reporting each quantity", () => {
+  const arm = projects.find((p) => p.id === "vision-guided-diff-physics")!;
+  for (const [q, section, value] of [
+    ["0.817 mm", "execution", "0.817"],
+    ["0.582 mm", "controllability", "0.582"],
+    ["2.834 mm", "identification", "2.834"],
+    ["stopping forecast", "identification", "2.834"],
+  ]) {
+    assert.equal(
+      lookup(q, answers)[0].source,
+      "/projects/" + arm.id + "#" + section,
+    );
+    assert(
+      JSON.stringify(arm.sections?.find((s) => s.id === section))?.includes(
+        value,
+      ),
+    );
+  }
+});
 test("Publisher order and scope survive the Studio adapter", () => {
   const db = new Store(mkdtempSync(join(tmpdir(), "gs6-")));
   try {

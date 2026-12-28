@@ -34,6 +34,25 @@ export const lookup: SearchProvider = (q, data) => {
   const selected = (...ids: string[]) =>
     ids.flatMap((id) => data.filter((a) => a.id === id));
   if (!hasResume) {
+    // Three different arm experiments share one approved search record.
+    const armEvidence = (section: string) =>
+      selected("panda").map((a) => ({
+        ...a,
+        source: a.source.split("#")[0] + "#" + section,
+      }));
+    if (
+      /\b(2\.834|stopping (forecast|prediction|error|distance|position)|stop (error|position))\b/.test(
+        v,
+      )
+    )
+      return armEvidence("identification");
+    if (
+      /\b(0\.582|lateral displacement|contact fixture|two post fixture)\b/.test(
+        v,
+      )
+    )
+      return armEvidence("controllability");
+    if (/\b(0\.817|flange error)\b/.test(v)) return armEvidence("execution");
     if (/\bspacecraft attitude\b/.test(v)) return selected("star");
     if (
       /\b(asu|arizona state university)\b/.test(v) &&

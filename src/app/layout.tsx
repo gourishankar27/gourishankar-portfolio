@@ -125,6 +125,18 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {["man", "bold", "mono"].map((font) => (
+          <link
+            key={font}
+            rel="preload"
+            href={"/fonts/" + font + ".ttf"}
+            as="font"
+            type="font/ttf"
+            crossOrigin="anonymous"
+          />
+        ))}
+      </head>
       <body className="antialiased">
         <Appearance />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
