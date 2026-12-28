@@ -12,8 +12,14 @@ import { getAllProjects } from "../src/approved/related";
 import { citation } from "../src/lib/citation";
 import { publications } from "../src/approved/publications";
 import { Store } from "../studio/db";
-import { snapshot } from "../studio/publish/package";
+import { snapshot, simulation } from "../studio/publish/package";
 import { proposePhase6 } from "../studio/phase6";
+test("Local release records describe the configured candidate listener", () => {
+  assert.equal(
+    simulation("local").host,
+    "localhost:" + (process.env.CANDIDATE_PORT || 3402),
+  );
+});
 const projects = getAllProjects().map((p) => ({
   ...p,
   group: demoFor(p.id).cat,

@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { dirname } from "node:path";
 import { z } from "zod";
-import { child, hash, json, root, write } from "../paths";
+import { child, hash, json, localPort, root, write } from "../paths";
 import { compose, emit } from "../project";
 import { graph } from "../graph";
 import { route, type Doc } from "../model";
@@ -32,7 +32,7 @@ export const simulation = (environment: Destination): Target => ({
   provider: "simulation",
   host:
     environment === "local"
-      ? "localhost:3402"
+      ? "localhost:" + localPort
       : environment + ".night-sky.invalid",
   team: "local-only",
   project: "rehearsal",

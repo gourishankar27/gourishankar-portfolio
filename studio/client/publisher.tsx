@@ -771,7 +771,7 @@ export function Publisher({ notify, refresh }: Props) {
               <strong>{label}</strong>
               <p>
                 {k === "local"
-                  ? "localhost:3402 · loopback only"
+                  ? "localhost:" + data.localPort + " · loopback only"
                   : data.grants.find((g) => g?.environment === k)?.host ||
                     "Awaiting authorization · simulation available"}
               </p>

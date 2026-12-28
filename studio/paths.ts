@@ -21,6 +21,7 @@ if (root.toLowerCase().endsWith("gourishankar-portfolio-phase-6")) {
   process.env.STUDIO_HOME ??= root + "-qa/private";
   process.env.STUDIO_DRAFTS ??= root + "-qa/empty";
 }
+export const localPort = Number(process.env.CANDIDATE_PORT || 3402);
 export const dataDir = resolve(
   process.env.STUDIO_HOME ||
     join(process.env.LOCALAPPDATA || homedir(), "GShankarStudioPhase4"),

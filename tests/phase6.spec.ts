@@ -36,7 +36,12 @@ test("ROS links agree across the gallery, constellation and search. Hardware rem
     /1 project(?!s)/,
   );
   await page.getByText("Clear filters").click();
+  await expect(page.locator(".cards a")).toHaveCount(8);
   await page.getByRole("button", { name: "Hardware trials" }).click();
+  await expect(page).toHaveURL(/evidence=hardware-trials/);
+  await expect(
+    page.locator('.cards a[href="/projects/autonomous-drone-navigation"]'),
+  ).toHaveCount(1);
   await expect(page.locator(".cards a")).toHaveCount(1);
   await expect(page.locator(".cards a")).toHaveAttribute(
     "href",

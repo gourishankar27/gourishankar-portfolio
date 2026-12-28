@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { existsSync, openSync, closeSync, unlinkSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
-import { child, json, write } from "../paths";
+import { child, json, localPort, write } from "../paths";
 import type { Store } from "../db";
 import { getManifest, location, validate } from "./package";
 
-export const localPort = Number(process.env.CANDIDATE_PORT || 3402);
+export { localPort };
 const receipt = z.object({
   pid: z.number().int().positive(),
   id: z.uuid(),
