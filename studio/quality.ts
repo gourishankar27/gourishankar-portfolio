@@ -1,3 +1,4 @@
+import { expected, overall } from "../src/lib/rfq";
 import { claimErrors } from "./claims";
 import { described } from "./editorial";
 import { graph } from "./graph";
@@ -77,6 +78,33 @@ export function health(docs: Doc[]) {
     }
     if (d.kind === "role" && d.id !== v.resume)
       fail("Profile and résumé must match");
+    if (d.kind === "story") {
+      const steps = v.steps as Record<string, unknown>[];
+      const required =
+        d.id === "contact-story"
+          ? ["predict", "slip", "fixture", "plot"]
+          : ["coverage", "compare", "limits"];
+      if (required.some((id) => !steps.some((s) => s.id === id)))
+        fail("Preserve existing shared steps");
+      if (d.id === "investigation") {
+        if (
+          steps.filter((s) => s.block === "comparison").length !== 1 ||
+          !steps.some((s) => s.id === "compare" && s.block === "comparison")
+        )
+          fail("Keep one verified comparison");
+        for (const k of Object.keys(expected) as (keyof typeof expected)[]) {
+          const m = docs.find((x) => x.key === "measurement:rfq-" + k);
+          if (
+            !m ||
+            m.data.value !== expected[k] ||
+            m.data.denominator !==
+              (k === "lines" ? overall.lines : overall.total) ||
+            !steps.some((s) => s.source === m.data.source)
+          )
+            fail("Reconcile the " + k + " total and pinned evaluation");
+        }
+      }
+    }
     if (d.kind === "story")
       for (const s of v.steps as Record<string, unknown>[]) {
         if (s.figure && !paths.has(String(s.figure)))

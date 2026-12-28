@@ -2,14 +2,12 @@
 import { useState } from "react";
 import Image from "next/image";
 
-const steps = ["Predict", "Inspect slip", "Change fixture", "Read the plot"];
+import { useStory, CopyStep, type Story } from "./story";
 const choices = [
   "Follows the tool",
   "Barely shifts sideways",
   "Direction is uncertain",
 ];
-const folder = "/projects/vision-guided-diff-physics/";
-const plot = folder + "phase6a1-lateral-confirmation.svg";
 function Diagram({ slip }: { slip: boolean }) {
   return (
     <svg
@@ -117,15 +115,22 @@ function Diagram({ slip }: { slip: boolean }) {
   );
 }
 export function ContactStory({
+  story,
   failure,
   source,
 }: {
+  story: Story;
   failure: string[];
   source: string;
 }) {
-  const [step, move] = useState(0),
-    [guess, choose] = useState("");
-  const last = step === 3;
+  const { index: step, move: jump, current, path } = useStory(story, "predict");
+  const [guess, choose] = useState("");
+  const steps = story.steps;
+  const move = (i: number) => jump(steps[i].id);
+  const last = step === steps.length - 1;
+  const { id } = current;
+  const plot = current.figure;
+
   return (
     <section
       className="contactStudy"
@@ -133,7 +138,7 @@ export function ContactStory({
       aria-labelledby="contact-title"
     >
       <span className="cap">Contact mechanics · Gazebo</span>
-      <h2 id="contact-title">What made the tool slip?</h2>
+      <h2 id="contact-title">{story.title}</h2>
       <div
         role="group"
         aria-label="Contact story steps"
@@ -146,9 +151,9 @@ export function ContactStory({
             e.key === "Home"
               ? 0
               : e.key === "End"
-                ? 3
+                ? steps.length - 1
                 : Math.min(
-                    3,
+                    steps.length - 1,
                     Math.max(0, step + (e.key === "ArrowRight" ? 1 : -1)),
                   );
           move(i);
@@ -157,97 +162,56 @@ export function ContactStory({
       >
         {steps.map((name, i) => (
           <button
-            key={name}
+            key={name.id}
             onClick={() => move(i)}
             aria-current={step === i ? "step" : undefined}
           >
-            {i + 1} · {name}
+            {i + 1} · {name.title}
           </button>
         ))}
       </div>
       <div className="contactBody">
         <figure>
-          {step < 2 ? (
-            <Diagram slip={step === 1} />
-          ) : last ? (
+          {plot ? (
             <Image
               width={960}
               height={600}
+              unoptimized
               src={plot}
-              unoptimized
-              alt="Signed lateral displacement, eight confirmations using mirrored fixtures. Both directions cleared the three millimetre threshold."
+              alt={current.description || ""}
             />
-          ) : (
-            <Image
-              width={960}
-              height={600}
-              unoptimized
-              src={folder + "gazebo-contact.webp"}
-              alt="Gazebo view of the Panda using two cylindrical posts to contact a cube"
-            />
-          )}
+          ) : current.block === "slip" || current.block === "diagram" ? (
+            <Diagram slip={current.block === "slip"} />
+          ) : null}
           <figcaption>
-            {step < 2 ? (
-              "Reconstructed top view · schematic only"
-            ) : last ? (
+            {plot ? (
               <a
                 className="textlink"
                 href={plot}
                 target="_blank"
                 rel="noreferrer"
               >
-                Open original signed displacement plot ↗
+                Open original{" "}
+                {id === "plot" ? "signed displacement plot" : "figure"} ↗
               </a>
+            ) : current.block !== "text" ? (
+              "Reconstructed top view · schematic only"
             ) : (
-              "Gazebo frame · corrected two-post fixture"
+              ""
             )}
           </figcaption>
         </figure>
         <div className="contactCopy">
           <div aria-live="polite" aria-atomic="true">
-            {step === 0 ? (
-              <>
-                <h3>Which way will the cube move?</h3>
-                <p>
-                  The arm can reach its goal. Its tool touches just one face.
-                  What happens when the command also asks for sideways motion?
-                </p>
-              </>
-            ) : step === 1 ? (
-              <>
-                <h3>The tool moved along the face</h3>
-                {guess && <p>Your prediction · {guess}</p>}
-                <p>{failure[0]}</p>
-                <p>
-                  Across 20 pushes, motion along the face let the tool slide
-                  past the cube. The commanded path alone could not establish
-                  lateral control.
-                </p>
-              </>
-            ) : step === 2 ? (
-              <>
-                <h3>Give the tool a second face to push</h3>
-                <p>{failure[1]}</p>
-                <p>
-                  I switched to two cylindrical posts. The second post can push
-                  against the side of the cube. Each direction used a mirrored
-                  fixture.
-                </p>
-              </>
-            ) : (
-              <>
-                <h3>Eight fresh confirmations</h3>
-                <p>{failure[2]}</p>
-                <p>
-                  The signs mark opposite directions. Geometry v4 covered two
-                  starts with one cube, material and mass. Would different
-                  contact conditions increase slip or yaw? Can the same fixture
-                  work in both directions?
-                </p>
-              </>
+            <h3>{current.question || current.title}</h3>
+            {id === "slip" && guess && <p>Your prediction · {guess}</p>}
+            <p>{current.text}</p>
+            {["slip", "fixture", "plot"].includes(id) && (
+              <p>{failure[["slip", "fixture", "plot"].indexOf(id)]}</p>
             )}
+            {current.source && <a href={current.source}>Study source ↗</a>}
           </div>
-          {!step && (
+          {id === "predict" && (
             <div
               className="choices"
               role="group"
@@ -283,19 +247,21 @@ export function ContactStory({
               className="primary"
               onClick={() => {
                 if (last) choose("");
-                move((step + 1) % 4);
+                move((step + 1) % steps.length);
               }}
             >
-              {
-                [
-                  "Reveal result",
-                  "Try two posts",
-                  "See confirmations",
-                  "Start over",
-                ][step]
-              }
+              {last
+                ? "Start over"
+                : (
+                    {
+                      predict: "Reveal result",
+                      slip: "Try two posts",
+                      fixture: "See confirmations",
+                    } as Record<string, string>
+                  )[id] || "Next step"}
             </button>
           </div>
+          <CopyStep path={path()} />
         </div>
       </div>
     </section>

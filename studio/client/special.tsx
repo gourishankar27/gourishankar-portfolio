@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
+import { StepEditor } from "./steps";
 import { Claim, ProfileEditor, privateUrl } from "./review";
 import { profileCopy } from "@/lib/profile-copy";
 import { useState } from "react";
@@ -252,6 +253,7 @@ export function Special({
       resumes: v.resumes || [],
     });
   if (kind === "seo" && !d) omit.splice(omit.indexOf("path"), 1);
+  if (kind === "story" && d) return <StepEditor {...{ v, d, view, update }} />;
   if (kind === "role" && d)
     return <ProfileEditor {...{ v, d, view, update }} />;
   const url = "/api/media/" + (kind === "resume" ? v.asset : d?.id);

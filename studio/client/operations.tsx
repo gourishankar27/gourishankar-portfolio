@@ -4,6 +4,7 @@ import { Form } from "./fields";
 import type { Props } from "./workspace";
 import type { Fields } from "../model";
 import type { status } from "../operations";
+import { Observations } from "./release-review";
 import { DeliveryHealth } from "./publisher";
 type Info = ReturnType<typeof status> & { models: string[] };
 export function Operations({ view, page, refresh, notify }: Props) {
@@ -216,6 +217,23 @@ export function Operations({ view, page, refresh, notify }: Props) {
             </section>
             <section className="card">
               <h2>Manual quality report</h2>
+              <Observations load={load} />
+              <p>
+                Aggregate counts only. A visit does not establish a download.
+              </p>
+              {["Search Console", "Lighthouse", "Usability"].map((source) => (
+                <details key={source}>
+                  <summary>{source} history</summary>
+                  {info.reports
+                    .filter((r) => r.source === source)
+                    .sort((a, b) => b.date.localeCompare(a.date))
+                    .map((r, i) => (
+                      <p key={i}>
+                        {r.date} · {r.metric} · {r.value}
+                      </p>
+                    ))}
+                </details>
+              ))}
               <p>
                 Import one local JSON observation with source (Lighthouse or
                 Search Console), date, metric and numeric value.

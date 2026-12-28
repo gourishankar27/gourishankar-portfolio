@@ -294,9 +294,18 @@ export async function serve(
           }
           if (isPreview && p.startsWith("/api/file/")) {
             const id = p.split("/")[3];
-            const asset = [...db.all(), ...db.all("approved")].find(
-              (d) => d.kind === "media" && d.data.webHash === id,
-            );
+            const asset = [
+              ...db.all(),
+              ...db.all("approved"),
+              ...db
+                .all("live")
+                .filter(
+                  (d) =>
+                    !db.db
+                      .prepare("SELECT key FROM withdrawals WHERE key=?")
+                      .get(d.key),
+                ),
+            ].find((d) => d.kind === "media" && d.data.webHash === id);
             if (!asset) return deny();
             return end(
               blob(db.dir, id),

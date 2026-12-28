@@ -1,3 +1,4 @@
+import { impact, reviewKey } from "./impact";
 import { pack, transfer } from "./transfer";
 import { statSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -83,6 +84,13 @@ export function status(db: Store) {
       date: "",
     },
     validation: db.setting("validation"),
+    reports: (db.setting("reports") ||
+      (db.setting("report") ? [db.setting("report")] : [])) as {
+      source: string;
+      metric: string;
+      date: string;
+      value: number;
+    }[],
     report: db.setting("report"),
   };
 }
@@ -118,13 +126,20 @@ export async function operations(db: Store, input: Record<string, unknown>) {
     case "report": {
       const report = z
         .strictObject({
-          source: z.enum(["Search Console", "Lighthouse"]),
+          source: z.enum(["Search Console", "Lighthouse", "Usability"]),
           date: z.iso.date(),
           metric: z.string().max(100),
           value: z.number().nonnegative(),
         })
         .parse(input.report);
-      db.put("report", report);
+      if (!report.metric.trim()) throw Error("Choose a metric");
+      db.tx(() => {
+        const history =
+          db.setting("reports") ||
+          (db.setting("report") ? [db.setting("report")] : []);
+        db.put("reports", [report, ...history]);
+        db.put("report", report);
+      });
       return report;
     }
     case "limits":
@@ -132,6 +147,10 @@ export async function operations(db: Store, input: Record<string, unknown>) {
       return true;
     case "system":
       return { ...status(db), models: await installed() };
+    case "reviewKey":
+      return reviewKey(db);
+    case "impact":
+      return impact(db);
     case "diff":
       return diff(db);
     case "validate": {

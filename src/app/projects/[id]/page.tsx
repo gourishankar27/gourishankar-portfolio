@@ -17,6 +17,8 @@ import { Chart } from "@/content/Charts";
 import { config } from "@/labs/configuration";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
+import stories from "@/snapshot/stories.json";
+import { OwnerStudy } from "@/components/projects/OwnerStudy";
 import { ContactStory } from "@/components/projects/ContactStory";
 import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
 import { StoryRail } from "@/components/projects/StoryRail";
@@ -114,6 +116,9 @@ export default async function ProjectPage({ params }: Props) {
               {proof.reference && (
                 <a href={proof.reference}>{proof.referenceLabel} ↗</a>
               )}
+              {demo.model === "rfq" && (
+                <a href="#investigation">Compare verified requests ↓</a>
+              )}
               {demo.model === "arm" && (
                 <>
                   <a href="#identification">
@@ -199,8 +204,12 @@ export default async function ProjectPage({ params }: Props) {
         </a>
       </div>
       {!demo.template && demo.model === "sphere" && <Research />}
+      {demo.model === "rfq" && (
+        <OwnerStudy story={stories.find((s) => s.id === "investigation")!} />
+      )}
       {demo.model === "arm" && proof?.failure && (
         <ContactStory
+          story={stories.find((s) => s.id === "contact-story")!}
           failure={proof.failure}
           source={
             p.links?.find((l) => l.href.endsWith("PHASE6A1_VALIDATION.md"))
