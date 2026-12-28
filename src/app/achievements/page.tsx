@@ -29,6 +29,7 @@ export default function Achievements() {
           >
             <p>{a.description}</p>
             <Chips list={a.tags} />
+            {a.link && <a href={a.link} className="textlink">View supporting record ↗</a>}
             {a.id.startsWith("ieee") && (
               <Link href="/publications" className="textlink">
                 Read the abstract →

@@ -1,6 +1,8 @@
 import { disciplines } from "./disciplines";
 import { demoFor } from "@/labs/catalog";
 import type { Project } from "@/types/project";
+import {technologyMatch} from "./technology";
+import evidence from "@/snapshot/evidence.json";
 export type CardData = Pick<
   Project,
   "id" | "category" | "featured" | "title" | "summary" | "tech" | "tags"
@@ -8,6 +10,7 @@ export type CardData = Pick<
 export function filters(sp: URLSearchParams) {
   return {
     discipline: sp.get("discipline") ?? "",
+    trials: sp.get("evidence")==="hardware-trials",
     q: sp.get("q") ?? "",
     category: sp.get("category") || "All",
     tech: sp.get("tech") ?? "",
@@ -37,10 +40,11 @@ export function matches(p: CardData, f: ReturnType<typeof filters>) {
   return (
     (!Object.hasOwn(disciplines, f.discipline) ||
       disciplines[f.discipline].models.includes(demoFor(p.id).model)) &&
+    (!f.trials || (demoFor(p.id).customEvidence ?? evidence[demoFor(p.id).model]).kind==="Hardware trial") &&
     (!f.featured || p.featured) &&
     [p.category, p.group, "All"].includes(f.category) &&
     (!f.tags.length || f.tags.some((t) => p.tags?.includes(t))) &&
-    (!f.tech || p.tech?.includes(f.tech)) &&
-    haystack.includes(f.q.trim().toLowerCase())
+    (!f.tech || p.tech?.some(t=>technologyMatch(t,f.tech))) &&
+    technologyMatch(haystack,f.q)
   );
 }

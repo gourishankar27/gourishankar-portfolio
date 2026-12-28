@@ -94,7 +94,7 @@ export const specs = {
     affiliation: line,
     title: name,
     description: name,
-    url: z.literal("https://gshankar.me"),
+    url: z.enum(["https://gshankar.me","https://www.gshankar.me"]),
     email: z.email(),
     location: line,
     socials: z.object({ github: name, linkedin: name }),
@@ -205,6 +205,8 @@ export const specs = {
   evidence: z.strictObject({
     label: name,
     source: slug,
+    evaluation: name.optional(),headline:name.optional(),scope:name.optional(),
+    reference:line.optional(), referenceLabel:line.optional(),
     kind: name,
     measurements: z.tuple([name, num, num, name]).optional(),
     failure: lines.length(3).optional(),
@@ -313,7 +315,7 @@ export const specs = {
     link: line.optional(),
     pdf: line.optional(),
     abstract: line.optional(),
-    bibtex: line.optional(),
+    bibtex: line.optional(), pages:line.optional(), location:line.optional(),
   }),
   resume: z.strictObject({
     title: name,
@@ -382,6 +384,7 @@ export function clean(item: Item) {
         v &&
         [
           "href",
+          "reference",
           "src",
           "github",
           "linkedin",

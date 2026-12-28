@@ -9,4 +9,6 @@ export interface Publication {
   pdf?: string;      // local /public pdf path, if you add later
   abstract?: string;
   bibtex?: string;
+  pages?: string;
+  location?: string;
 }

@@ -3,7 +3,7 @@ import profile from "@/snapshot/profile.json";
 export const siteConfig = {
   ...profileCopy,
   ...profile,
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? profile.url,
+  url: (process.env.NEXT_PUBLIC_SITE_URL || profile.url).replace(/^https:\/\/gshankar\.me\/?$/, "https://www.gshankar.me").replace(/\/$/,""),
 };
 
 export function absoluteUrl(path: string): string {

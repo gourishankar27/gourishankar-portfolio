@@ -384,6 +384,7 @@ export function statusPage(db: Store) {
     .filter(Boolean);
   return {
     queue,
+    offline: process.env.STUDIO_OFFLINE === "1",
     productionLinks: Object.fromEntries(
       queue
         .filter((j) => j.target === liveChannel)

@@ -172,8 +172,9 @@ export default function Depth({
             position: arm ? [1.9, 1.4, 4.3] : [1.6, 0.9, 2.6],
             fov: 44,
           }}
-          fallback={fallback}
+          aria-hidden="true"
           onCreated={({ gl }) => {
+            gl.domElement.setAttribute("aria-hidden","true");
             gl.domElement.addEventListener(
               "webglcontextlost",
               () => setLost(true),

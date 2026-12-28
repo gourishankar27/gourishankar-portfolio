@@ -102,6 +102,7 @@ export default async function About({
           <p>{selected.specialization}</p>
           <Chips list={selected.technologies} />
           <div className="links">
+            <Link href="#contact" className="textlink">Get in touch →</Link>
             {selected.relatedProjectIds.map((id) => (
               <Link
                 prefetch={false}

@@ -38,7 +38,7 @@
       "spacecraft orientation"
     ],
     "answer": "As a research assistant at Arizona State University, Gourishankar worked on event-based star tracking. He corrected centroids using image speed and weighted fast or weak observations less in the Wahba solve. Mean batch latency changed from 8.47 to 8.17 ms. One representative three-second sequence contained about 8.7 million events in 372 batches. A reference orientation is still needed to quantify accuracy.",
-    "source": "/projects/event-based-star-tracking#results"
+    "source": "/projects/event-based-star-tracking#evaluation"
   },
   {
     "id": "panda",
@@ -79,7 +79,7 @@
       "robotic manipulation"
     ],
     "answer": "Gourishankar used ROS 2 and C++17 with MoveIt 2. In Gazebo, a simulated Panda reached all 11 goals designated as reachable. Its largest final flange position error was 0.817 mm. In a separate study, object stopping predictions had a 2.834 mm root mean square error across 64 held-out conditions. These results describe simulation only. On the original contact fixture, lateral motion reached only 0.582 mm.",
-    "source": "/projects/vision-guided-diff-physics#results"
+    "source": "/projects/vision-guided-diff-physics#execution"
   },
   {
     "id": "city",

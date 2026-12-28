@@ -1,3 +1,5 @@
+import {citation} from "@/lib/citation";
+import {CopyCitation} from "@/components/CopyCitation";
 import { CareerLinks } from "@/components/CareerLinks";
 import Link from "next/link";
 import { meta } from "@/lib/meta";
@@ -23,7 +25,7 @@ export default function Publications() {
           RSS ↗
         </a>
       </div>
-      {publications.map((p) => (
+      {publications.map((p) => {const {names,doi,bibtex}=citation(p);return (
         <Entry
           key={p.id}
           id={p.id}
@@ -36,7 +38,7 @@ export default function Publications() {
               "@type": "ScholarlyArticle",
               headline: p.title,
               abstract: p.abstract,
-              author: { "@type": "Person", name: "Gourishankar Bansode" },
+              author:names.map(name=>({"@type":"Person",name})),identifier:doi,url:p.link,pagination:p.pages,isPartOf:{"@type":"PublicationEvent",name:p.venue},
               datePublished: String(p.year),
               about: "Descriptive question answering",
             }}
@@ -44,7 +46,7 @@ export default function Publications() {
           <p>{p.abstract}</p>
           {p.link && (
             <a className="textlink" href={p.link}>
-              Publisher
+              {doi?"Publisher · DOI "+doi:"Publisher"} ↗
             </a>
           )}
           {p.pdf && (
@@ -52,15 +54,15 @@ export default function Publications() {
               Read PDF
             </a>
           )}
-          {p.bibtex && (
+          {bibtex && (
             <details className="record">
               <summary>Cite this paper</summary>
-              <pre>{p.bibtex}</pre>
+              <CopyCitation value={bibtex}/>
             </details>
           )}
           <CareerLinks entry={p} />
         </Entry>
-      ))}
+      )})}
       <section className="panel space">
         <p className="cap">Current research</p>
         <h2>Spacecraft attitude estimation</h2>
@@ -88,7 +90,7 @@ export default function Publications() {
       </div>
       {articles.length > 0 && (
         <>
-          <h2 className="space">Technical articles</h2>
+          <h2 className="space">Engineering notes · personal writing</h2>
           {articles.map((a) => (
             <article className="story" key={a.slug}>
               <Link className="textlink" href={"/articles/" + a.slug}>

@@ -23,12 +23,12 @@
       "href": "/projects"
     },
     {
-      "label": "Experience",
-      "href": "/experience"
-    },
-    {
       "label": "Resumes",
       "href": "/about#resume"
+    },
+    {
+      "label": "Contact",
+      "href": "/about#contact"
     }
   ]
 }

@@ -2,12 +2,17 @@
   "arm": {
     "kind": "Recorded simulation",
     "label": "Gazebo · 20 original pushes, eight fresh confirmations",
-    "source": "controllability",
+    "source": "execution",
     "failure": [
       "The commanded sideways motion barely reached the cube. Maximum absolute displacement was 0.582 mm, below the 3 mm requirement.",
       "The tool slid along the first face. Changing offsets and materials did not resolve the observed mismatch.",
       "A second contact face produced 18.448–27.801 mm of lateral displacement in mirrored setups. Force balance and general planar control remain open."
-    ]
+    ],
+    "evaluation": "Gazebo simulation",
+    "headline": "11/11 designated reachable goals",
+    "scope": "I checked simulated joint feedback. Maximum terminal flange error was 0.817 mm across these goals. The execution summary is available, but the original run report is not linked.",
+    "reference": "",
+    "referenceLabel": ""
   },
   "sphere": {
     "kind": "Recorded engineering experiment",
@@ -18,7 +23,12 @@
       8.47,
       8.17,
       "ms"
-    ]
+    ],
+    "evaluation": "Recorded track",
+    "headline": "8.47 → 8.17 ms mean batch latency",
+    "scope": "I compared two centroid corrections across 372 batches on one three-second track. Orientation accuracy needs a reference.",
+    "reference": "/projects/event-based-star-tracking/final-report.pdf",
+    "referenceLabel": "Final report"
   },
   "rfq": {
     "kind": "Recorded engineering experiment",
@@ -34,27 +44,52 @@
       "Source inspection alone could not establish completion. The selected hybrid covered 324 lines but completed only 52 requests.",
       "An independent oracle checked materialized facts and tool receipts. Even the 56-completion alternative missed the target of 57.",
       "Keep mandatory source reporting separate. The deterministic report passed all 60 held-out cases in its narrower task."
-    ]
+    ],
+    "evaluation": "Fictional RFQs",
+    "headline": "52/60 verified completions",
+    "scope": "I checked 324 lines. Eight requests still lacked a verified outcome. The alternative completed 56/60 against a 57/60 target.",
+    "reference": "https://github.com/gourishankar27/ownerpilot/blob/0883e71d33f502ea6d1f9d92c2c36ae6d50903e7/docs/rfq/phase3_2/EVALUATION_RESULTS.md",
+    "referenceLabel": "Held-out evaluation"
   },
   "memory": {
     "kind": "Recorded engineering experiment",
     "label": "Software checks per selected build · physical voice checks pending",
-    "source": "results"
+    "source": "results",
+    "evaluation": "Software tests",
+    "headline": "336 Android unit tests per host build",
+    "scope": "I tested selected builds on the host. Voice checks on physical devices remain open. Try updating an approved preference, retrieving it and forgetting it.",
+    "reference": "https://github.com/gourishankar27/adaptive-digital-assistant/blob/34f3c1028e167a033f8912211ca0be5e303cae1d/plans/STATUS.md",
+    "referenceLabel": "Validation & release gates"
   },
   "city": {
     "kind": "Source implementation",
     "label": "ROS 2 navigation workflow · physical performance unmeasured",
-    "source": "navigation"
+    "source": "navigation",
+    "evaluation": "Hardware integration",
+    "headline": "Waypoint planning and recovery implemented",
+    "scope": "I connected a ROS 2 waypoint graph to a path follower and recovery logic. Driver support alone gives no physical navigation result. Block a route to see the grid analogue.",
+    "reference": "https://github.com/gourishankar27/mission-x-car/tree/f8c48ee2ed68218c384a5e87ecb320979ec6b285/src/citycar_control/citycar_control",
+    "referenceLabel": "Navigation implementation"
   },
   "drone": {
     "kind": "Hardware trial",
     "label": "Parrot Mambo · 10 indoor trials · 5 cm tolerance",
-    "source": "results"
+    "source": "results",
+    "evaluation": "Hardware trials",
+    "headline": "8/10 indoor landings within 5 cm",
+    "scope": "I tested the landing controller on a Parrot Mambo indoors. The report gives an aggregate result. The browser model illustrates control, with no flight replay.",
+    "reference": "/projects/autonomous-drone-navigation/final-report.pdf",
+    "referenceLabel": "Final report"
   },
   "goalie": {
     "kind": "Recorded engineering experiment",
     "label": "Detector evaluation and hardware integration · no blocking rate",
-    "source": "hardware"
+    "source": "perception",
+    "evaluation": "Detector evaluation",
+    "headline": "92% mAP on the ball detector",
+    "scope": "I integrated vision with the physical goalie. Detection quality and servo integration were evaluated separately. A blocking rate was never measured.",
+    "reference": "/projects/automated-goalie/final-report.pdf",
+    "referenceLabel": "Final report"
   },
   "forecast": {
     "kind": "Recorded engineering experiment",
@@ -65,6 +100,11 @@
       57.9,
       59.4,
       "%"
-    ]
+    ],
+    "evaluation": "Historical evaluation",
+    "headline": "57.9% → 59.4% directional accuracy",
+    "scope": "I compared weekly predictions with and without regime-aware attention on the 2020–2025 test window. The interactive weights use synthetic data.",
+    "reference": "/projects/sp500-deep-learning-forecasting/final-report.pdf",
+    "referenceLabel": "Final project report"
   }
 }

@@ -33,7 +33,7 @@ const points = [
   [75, 89],
   [19, 91],
 ];
-const normalize = (s: string) => s.toLowerCase().replaceAll(" ", "");
+import {normalizeTechnology as normalize} from "@/lib/technology";
 export function Constellation({
   nodes,
   notes,
@@ -166,7 +166,7 @@ export function Constellation({
             {selected.category && <p>{selected.category}</p>}
             {selected.experience?.map((x) => (
               <Link key={x} href={"/experience#" + x}>
-                Related experience · {x.replaceAll("-", " ")} →{" "}
+                Related experience · {x==="tata-advanced-systems"?"Tata Advanced Systems":x.replaceAll("-", " ")} →{" "}
               </Link>
             ))}
             {selected.projects

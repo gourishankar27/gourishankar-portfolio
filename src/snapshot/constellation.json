@@ -20,7 +20,9 @@
     "aliases": [],
     "projects": [],
     "related": [],
-    "experience": [],
+    "experience": [
+      "tata-advanced-systems"
+    ],
     "id": "star-3"
   },
   {
@@ -41,7 +43,10 @@
   },
   {
     "label": "Planning",
-    "aliases": [],
+    "aliases": [
+      "A*",
+      "A star"
+    ],
     "projects": [],
     "related": [],
     "experience": [],

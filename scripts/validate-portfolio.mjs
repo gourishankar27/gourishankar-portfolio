@@ -262,20 +262,20 @@ if (arg >= 0) {
       html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "",
     );
     assert.ok(title.includes(p.title), `Correct title: ${p.id}`);
-    assert.equal(description, p.summary, `Correct description: ${p.id}`);
+    assert.equal(description, JSON.parse(readFileSync(join(root,"src/snapshot/projects.json"),"utf8")).find(row=>row.id===p.id).summary, `Correct description: ${p.id}`);
     assert.ok(
-      html.includes(`rel="canonical" href="https://gshankar.me${path}"`),
+      html.includes(`rel="canonical" href="https://www.gshankar.me${path}"`),
       `Canonical: ${p.id}`,
     );
     assert.ok(
-      html.includes(`property="og:url" content="https://gshankar.me${path}"`),
+      html.includes(`property="og:url" content="https://www.gshankar.me${path}"`),
     );
     const og = decode(
       html.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? "",
     );
     assert.ok(og.includes("/api/og?"));
     images.add(new URL(og).pathname + new URL(og).search);
-    assert.ok(sitemap.includes(`https://gshankar.me${path}</loc>`));
+    assert.ok(sitemap.includes(`https://www.gshankar.me${path}</loc>`));
     for (const section of p.sections ?? [])
       assert.ok(html.includes(`id="${section.id}"`));
     if (updated.has(p.id))

@@ -57,7 +57,7 @@ test("15 pages, unique titles, metadata, JSON-LD, chapters and seven viewport si
     expect(
       new URL((await page.locator("link[rel=canonical]").getAttribute("href"))!)
         .href,
-    ).toBe("https://gshankar.me" + url);
+    ).toBe("https://www.gshankar.me" + url);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       /api\/og/,
@@ -271,7 +271,7 @@ test("deep links, file byte identity, redirects, 404, no drafts, OG, feeds", asy
     expect(text).not.toContain("why-the-cube-slid");
     if (url === "/sitemap.xml")
       for (const path of urls)
-        expect(text).toContain("https://gshankar.me" + path + "</loc>");
+        expect(text).toContain("https://www.gshankar.me" + path + "</loc>");
   }
   const og = await request.get("/api/og?title=Projects");
   expect(og.headers()["content-type"]).toContain("image/png");

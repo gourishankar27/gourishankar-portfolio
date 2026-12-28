@@ -44,6 +44,7 @@ export function LivePublish({ data, locked, run }: Props) {
       setBusy(false);
     }
   }
+  if(data.offline) return <section className="livePanel" aria-label="Local rehearsal"><h2>Local workspace</h2><p>Production publishing is disabled. Prepare and inspect a local candidate below.</p></section>;
   const removed =
     plan?.changes.filter((c) => c.action === "Remove").length || 0;
   return (
