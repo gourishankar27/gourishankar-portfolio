@@ -1,3 +1,4 @@
+import { highlight, projectProof, type Highlight } from "@/lib/facets";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import roles from "@/snapshot/roles.json";
@@ -52,18 +53,13 @@ export default async function Work(props: Params) {
       <ol>
         {r.projects.map((id, i) => {
           const demo = demoFor(id),
-            e = proof[demo.model],
             base = "/projects/" + id,
-            focus: Partial<Record<string, [string, string]>> = {
-              rfq: ["?step=compare&size=8#investigation", "Compare methods"],
-              arm: ["?step=slip#contact-story", "Inspect contact"],
-              memory: ["#demo", "Try memory controls"],
-              city: ["#navigation", "Explore the planner"],
-            },
-            [link, label] = focus[demo.model] || [
-              "#" + e.source,
-              "Review the evidence",
-            ];
+            { contribution, outcome, scope, category, link, label } = highlight(
+              id,
+              demo,
+              projectProof(id, demo, proof),
+              (r as { highlights?: Highlight[] }).highlights,
+            );
           return (
             <li key={id} style={{ "--a": demo.color } as React.CSSProperties}>
               <Image
@@ -75,16 +71,16 @@ export default async function Work(props: Params) {
               />
               <div>
                 <span className="cap">
-                  0{i + 1} · {e.evaluation}
+                  0{i + 1} · {category}
                 </span>
                 <h2>
                   <a href={base}>{demo.title}</a>
                 </h2>
-                <p>{demo.contribution.split(/(?<=\.) /)[0]}</p>
+                <p>{contribution}</p>
               </div>
               <div>
-                <strong>{e.headline}</strong>
-                <p>{e.scope}</p>
+                <strong>{outcome}</strong>
+                <p>{scope}</p>
                 <a className="textlink" href={base + link}>
                   {label} →
                 </a>

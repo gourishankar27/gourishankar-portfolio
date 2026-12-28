@@ -4,12 +4,31 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Orbit, Lens } from "../Art";
 import { routes } from "@/lib/meta";
+import { WorkLinks } from "../WorkLinks";
 import { resumes } from "@/approved/resumes";
 import { lookup, type Answer } from "@/lib/search";
 import records from "@/data/answers.json";
 
 export function Header({ notes }: { notes: Answer[] }) {
-  const index = [...records, ...notes];
+  const index = [
+    ...records,
+    ...notes,
+    {
+      id: "profile-ai",
+      label: "View applied AI work",
+      source: "/work/ai",
+      terms: ["applied ai", "ai work", "ai profile"],
+      answer: "Applied AI · project results, limitations and résumé.",
+    },
+    {
+      id: "profile-robotics",
+      label: "View robotics work",
+      source: "/work/robotics",
+      terms: ["robotics work", "robotics profile", "robotics autonomy"],
+      answer:
+        "Robotics and autonomy · project results, limitations and résumé.",
+    },
+  ];
 
   const path = usePathname(),
     [open, menu] = useState(false),
@@ -202,6 +221,10 @@ export function Header({ notes }: { notes: Answer[] }) {
             if ((e.target as Element).closest("a")) dialog.current?.close();
           }}
         >
+          {(!query ||
+            /profile|work|résumé|resume|robotics|\bai\b/i.test(query)) && (
+            <WorkLinks compact />
+          )}
           {first?.explanation && <p>{first.explanation}</p>}
           {first?.match && (
             <h3>

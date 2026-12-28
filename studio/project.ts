@@ -1,4 +1,4 @@
-import { facets } from "../src/lib/facets";
+import { facets, original } from "../src/lib/facets";
 import { display, staleClaims } from "./claims";
 import type { Store } from "./db";
 import { type Doc, type Fields } from "./model";
@@ -131,8 +131,8 @@ export function compose(
       access,
       documentation,
     };
-    const m = String(item.model);
-    if (!find("project:" + d.id)?.data.template) {
+    const m = original(d.id)?.[0];
+    if (m) {
       evidence[m] = value("evidence:" + d.id);
     }
   }

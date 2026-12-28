@@ -1,4 +1,4 @@
-import { hardwareTrial } from "./facets";
+import { hardwareTrial, original, projectProof } from "./facets";
 import { disciplines } from "./disciplines";
 import { demoFor } from "@/labs/catalog";
 import type { Project } from "@/types/project";
@@ -40,10 +40,13 @@ export function matches(p: CardData, f: ReturnType<typeof filters>) {
     .toLowerCase();
   return (
     (!Object.hasOwn(disciplines, f.discipline) ||
-      disciplines[f.discipline].models.includes(demoFor(p.id).model)) &&
+      (original(p.id)
+        ? disciplines[f.discipline].models.some(
+            (m) => m === original(p.id)?.[0],
+          )
+        : technologyMatch(p.group + " " + p.category, f.discipline))) &&
     (!f.trials ||
-      (demoFor(p.id).customEvidence ?? evidence[demoFor(p.id).model]).kind ===
-        hardwareTrial) &&
+      projectProof(p.id, demoFor(p.id), evidence).kind === hardwareTrial) &&
     (!f.featured || p.featured) &&
     [p.category, p.group, "All"].includes(f.category) &&
     (!f.tags.length || f.tags.some((t) => p.tags?.includes(t))) &&

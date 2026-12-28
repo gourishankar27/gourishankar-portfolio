@@ -67,6 +67,13 @@ export const lookup: SearchProvider = (q, data, facts = index) => {
     );
   const projects = data.filter((a) => belongs(a)?.id === a.id);
   const trials = projects.filter(tested);
+  // A project title is an explicit request even if it contains another project's alias.
+  const named = projects.filter(
+    (a) =>
+      v.trim() === clean(normalizeTechnology(a.label)) ||
+      v.trim() === belongs(a)?.project.replaceAll("-", " "),
+  );
+  if (named.length && !hasResume) return named;
   if (hasResume && hardware)
     return [
       ...selected(/\bai\b/.test(v) ? "resume-ai" : "resume-robotics"),

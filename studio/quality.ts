@@ -1,3 +1,4 @@
+import { actionsFor, type Highlight } from "../src/lib/facets";
 import { expected, overall } from "../src/lib/rfq";
 import { claimErrors } from "./claims";
 import { described } from "./editorial";
@@ -96,6 +97,19 @@ export function health(docs: Doc[]) {
           fail("Choose a valid Journal section for " + rec.project);
       }
     }
+    if (d.kind === "role")
+      for (const r of (v.highlights ?? []) as Highlight[]) {
+        const proof = docs.find((x) => x.key === "evidence:" + r.project);
+        if (
+          !(v.projects as string[]).includes(r.project) ||
+          !proof ||
+          (r.action &&
+            !actionsFor(r.project, String(proof.data.source)).some(
+              ([url]) => r.action === url,
+            ))
+        )
+          fail("Choose a named link from this project");
+      }
     if (d.kind === "role" && d.id !== v.resume)
       fail("Profile and résumé must match");
     if (d.kind === "story") {

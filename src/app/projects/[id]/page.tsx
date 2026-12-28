@@ -10,6 +10,7 @@ import { absoluteUrl, siteConfig } from "@/lib/seo";
 import { meta } from "@/lib/meta";
 import { Chips, Bullets, Schema } from "@/components/UI";
 import { introductions } from "@/labs/questions";
+import { original } from "@/lib/facets";
 import { Evidence, Failure, evidence } from "@/content/Evidence";
 import { Research } from "@/labs/Research";
 import { extras } from "@/content/extensions";
@@ -44,7 +45,8 @@ export default async function ProjectPage({ params }: Props) {
   const demo = demoFor(id),
     all = getAllProjects(),
     next = all[(all.findIndex((item) => item.id === id) + 1) % all.length];
-  const proof = demo.customEvidence ? undefined : evidence[demo.model];
+  const legacy = original(id)?.[0],
+    proof = legacy ? evidence[legacy] : undefined;
   const resume =
     demo.cat === "AI"
       ? "/about?resume=ai#resume"
@@ -96,7 +98,7 @@ export default async function ProjectPage({ params }: Props) {
         <a className="textlink" href="#demo">
           Try demo ↓
         </a>{" "}
-        {!demo.template && demo.model === "sphere" && (
+        {!demo.template && legacy === "sphere" && (
           <a className="textlink" href="#research-story">
             Seven research chapters ↓
           </a>
@@ -116,10 +118,10 @@ export default async function ProjectPage({ params }: Props) {
               {proof.reference && (
                 <a href={proof.reference}>{proof.referenceLabel} ↗</a>
               )}
-              {demo.model === "rfq" && (
+              {legacy === "rfq" && (
                 <a href="#investigation">Compare verified requests ↓</a>
               )}
-              {demo.model === "arm" && (
+              {legacy === "arm" && (
                 <>
                   <a href="#identification">
                     Stopping forecast ·{" "}
@@ -132,7 +134,7 @@ export default async function ProjectPage({ params }: Props) {
                   <a href="#contact-story">Explore contact ↓</a>
                 </>
               )}
-              {demo.model === "drone" && (
+              {legacy === "drone" && (
                 <a href="/projects/autonomous-drone-navigation/results-summary.png">
                   Landing figure ↗
                 </a>
@@ -171,7 +173,7 @@ export default async function ProjectPage({ params }: Props) {
               {demo.customEvidence.kind} · {demo.customEvidence.label}
             </p>
           ) : (
-            <Evidence model={demo.model} />
+            legacy && <Evidence model={legacy} />
           )}
           {demo.customEvidence && (
             <a className="textlink" href={"#" + demo.customEvidence.source}>
@@ -203,11 +205,11 @@ export default async function ProjectPage({ params }: Props) {
           Full case study ↓
         </a>
       </div>
-      {!demo.template && demo.model === "sphere" && <Research />}
-      {demo.model === "rfq" && (
+      {!demo.template && legacy === "sphere" && <Research />}
+      {legacy === "rfq" && (
         <OwnerStudy story={stories.find((s) => s.id === "investigation")!} />
       )}
-      {demo.model === "arm" && proof?.failure && (
+      {legacy === "arm" && proof?.failure && (
         <ContactStory
           story={stories.find((s) => s.id === "contact-story")!}
           failure={proof.failure}
@@ -269,7 +271,7 @@ export default async function ProjectPage({ params }: Props) {
                 {p.metrics.map((m) => (
                   <div key={m.label}>
                     <dt>
-                      {demo.model === "arm" && /stop|flange/i.test(m.label) ? (
+                      {legacy === "arm" && /stop|flange/i.test(m.label) ? (
                         <a
                           className="textlink"
                           href={
@@ -304,16 +306,16 @@ export default async function ProjectPage({ params }: Props) {
           ))}
         </article>
       </div>
-      <div id={demo.model === "drone" ? "trial-figure" : undefined}>
+      <div id={legacy === "drone" ? "trial-figure" : undefined}>
         <ProjectMediaGallery media={p.media} />
       </div>
       {!demo.template &&
-        (demo.model === "arm" ? (
+        (legacy === "arm" ? (
           <a id="failure" className="textlink" href="#contact-story">
             Revisit the contact failure ↑
           </a>
         ) : (
-          <Failure model={demo.model} />
+          legacy && <Failure model={legacy} />
         ))}
       <div className="links">
         <Link className="textlink" href="/journal">

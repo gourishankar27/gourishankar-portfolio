@@ -28,6 +28,8 @@ export function newProject(db: Store, input: unknown, copy?: string) {
     { id, title, category, tech, year, summary, template } = a;
   if (id === "new" || db.all().some((d) => d.id === id && d.kind === "project"))
     throw Error("Choose a unique, permanent project ID");
+  if (db.all().some((d) => d.key === "knowledge:" + id))
+    throw Error("That ID is already a search alias");
   const source = db.get("project:" + template),
     demo = db.get("demo:" + template),
     challenge = db.get("challenge:" + template);
@@ -66,6 +68,8 @@ export function newProject(db: Store, input: unknown, copy?: string) {
       id,
       data: {
         ...demo.data,
+        limit:
+          "Illustrative model only. This example does not establish measured performance for this project.",
         title,
         date: String(year),
         skills: tech,
@@ -83,7 +87,10 @@ export function newProject(db: Store, input: unknown, copy?: string) {
       id,
       data: {
         kind: "Source implementation",
-        label: "Review the project methodology and scope",
+        label: "Source implementation only. No physical trials established.",
+        headline: a.results,
+        scope: "Software example only. No physical validation supplied.",
+        evaluation: "Source implementation",
         source: "results",
       },
     },
@@ -112,21 +119,8 @@ export function newProject(db: Store, input: unknown, copy?: string) {
       },
     },
   ];
-  if (copy) {
-    const dup = db.get("project:" + slug.parse(copy));
-    items[0].data = {
-      ...dup.data,
-      ...items[0].data,
-      sections: dup.data.sections,
-      links: dup.data.links || [],
-      related: [],
-    };
-    for (const [i, k] of ["demo", "challenge", "evidence"].entries())
-      items[i + 1].data = {
-        ...db.get(k + ":" + copy).data,
-        ...(k === "demo" ? { title } : {}),
-      };
-  }
+  // The wizard can prefill identity and skills, never another project's claims.
+  if (copy) db.get("project:" + slug.parse(copy));
   return db.save(
     items.map((x) => ({ ...x, base: 0 })),
     "New project package",

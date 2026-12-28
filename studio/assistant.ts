@@ -92,8 +92,8 @@ export function ask(records: Snapshot, q: string) {
     ...r,
     rank: i + 1,
     matched: r.terms.filter((t) => q.toLowerCase().includes(t)),
-    project: (records.projects as { id: string; title: string }[]).find((p) =>
-      r.source.startsWith("/projects/" + p.id),
+    project: (records.projects as { id: string; title: string }[]).find(
+      (p) => r.source.split(/[?#]/)[0] === "/projects/" + p.id,
     )?.title,
     evidence: (
       records.extensions as {
@@ -104,6 +104,8 @@ export function ask(records: Snapshot, q: string) {
           unit: string;
         }[];
       }
-    ).measurements.filter((m) => r.source.startsWith("/projects/" + m.project)),
+    ).measurements.filter(
+      (m) => r.source.split(/[?#]/)[0] === "/projects/" + m.project,
+    ),
   }));
 }

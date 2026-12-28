@@ -5,7 +5,7 @@ export interface Demo {
   project?: string;
   template?: string;
   art?: string;
-  customEvidence?: { kind: string; label: string; source: string };
+  customEvidence?: import("@/lib/facets").ProjectProof;
   model: Model;
   color: string;
   skill: string;

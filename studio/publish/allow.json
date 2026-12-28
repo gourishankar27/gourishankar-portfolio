@@ -40,6 +40,7 @@
   "src/components/CareerLinks.tsx",
   "src/components/CopyCitation.tsx",
   "src/components/UI.tsx",
+  "src/components/WorkLinks.tsx",
   "src/components/layout/Footer.tsx",
   "src/components/layout/Header.tsx",
   "src/components/projects/ContactStory.tsx",

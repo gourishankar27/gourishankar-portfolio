@@ -1,3 +1,4 @@
+import { original } from "../src/lib/facets";
 import { readFileSync, existsSync } from "node:fs";
 import { extname, basename } from "node:path";
 import { challenges } from "@/labs/challenges";
@@ -58,8 +59,11 @@ export function seed(
           city: 1,
         } as Partial<Record<Model, number>>
       )[m];
+    const base = { ...d } as Fields;
+    for (const key of ["template", "customEvidence", "project", "art"])
+      delete base[key];
     add("demo", id, {
-      ...d,
+      ...base,
       defaults: initial[m],
       bounds: c.parameters,
       documentation: "",
@@ -77,7 +81,11 @@ export function seed(
       success: "",
       ...(target ? { target } : {}),
     });
-    add("evidence", id, read("evidence")[m]);
+    add(
+      "evidence",
+      id,
+      (d as Fields).customEvidence ?? read("evidence")[original(id)?.[0] ?? id],
+    );
   }
   for (const { id, ...data } of measures) add("measurement", String(id), data);
   for (const { id, ...data } of read("roles")) add("role", id, data);

@@ -1,3 +1,4 @@
+import { projectProof } from "@/lib/facets";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -16,7 +17,7 @@ export function ProjectCard({
 }) {
   const item = demoFor(id),
     Title = small ? "h3" : "h2";
-  const proof = item.customEvidence ? undefined : evidence[item.model];
+  const proof = projectProof(id, item, evidence);
   return (
     <Link
       prefetch={false}
@@ -50,7 +51,7 @@ export function ProjectCard({
         )}
         {!small && (
           <>
-            <p>{questions[item.model]}</p>
+            <p>{item.template ? item.pitch : questions[item.model]}</p>
             <Chips list={item.skills} />
           </>
         )}

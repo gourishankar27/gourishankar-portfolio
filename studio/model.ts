@@ -225,6 +225,19 @@ export const specs = {
     title: name,
     intro: name,
     resume: z.enum(["robotics", "ai"]),
+    highlights: z
+      .array(
+        z.strictObject({
+          project: slug,
+          contribution: line.max(400).optional(),
+          outcome: line.max(300).optional(),
+          scope: line.max(400).optional(),
+          action: line.optional(),
+        }),
+      )
+      .max(3)
+      .refine((a) => a.length === new Set(a.map((r) => r.project)).size)
+      .optional(),
     projects: ids.length(3).refine((x) => new Set(x).size === 3),
   }),
   story: z.strictObject({
