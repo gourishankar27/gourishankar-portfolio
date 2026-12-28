@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- locally generated URL-only QR */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -16,6 +16,7 @@ import {
   ChevronRight,
   RefreshCw,
 } from "lucide-react";
+import { LivePublish } from "./live-publish";
 import { api, size, stamp } from "./api";
 import type { Props } from "./workspace";
 import type { compare, statusPage } from "../publish/jobs";
@@ -65,6 +66,18 @@ export function Publisher({ notify, refresh }: Props) {
       clearTimeout(tick);
     };
   }, [reload, notify]);
+  // The release can finish after the initiating request has already returned.
+  // Refresh the editor's published revision badges when a job becomes live.
+  const lastLive = useRef<string>("");
+  const liveJob = data?.channels.find((c) =>
+    c.target.startsWith("github/production/"),
+  )?.job;
+  useEffect(() => {
+    if (liveJob && lastLive.current !== liveJob) {
+      lastLive.current = liveJob;
+      void refresh();
+    }
+  }, [liveJob, refresh]);
   const versions = data?.versions || [],
     chosen = versions.find((v) => v.id === id) || versions[0],
     selected = chosen?.id;
@@ -109,9 +122,15 @@ export function Publisher({ notify, refresh }: Props) {
     notify("");
     try {
       const res = await send(op, {
-        ...(["prepare", "verify", "restore", "publish", "reconcile"].includes(
-          op,
-        )
+        ...([
+          "prepare",
+          "verify",
+          "restore",
+          "publish",
+          "reconcile",
+          "goLive",
+          "checkLive",
+        ].includes(op)
           ? { request: crypto.randomUUID() }
           : {}),
         ...fields,
@@ -132,7 +151,16 @@ export function Publisher({ notify, refresh }: Props) {
         prior("");
         show(undefined);
       }
-      if (["publish", "restore", "verify", "reconcile"].includes(op))
+      if (
+        [
+          "publish",
+          "restore",
+          "verify",
+          "reconcile",
+          "goLive",
+          "checkLive",
+        ].includes(op)
+      )
         tab("History");
       await reload();
       await refresh();
@@ -179,8 +207,8 @@ export function Publisher({ notify, refresh }: Props) {
           </button>
         </div>
         <p>
-          Review one frozen version at a time. Your existing live domain is
-          excluded.
+          Publish approved content to your live site or prepare a separate local
+          rehearsal.
         </p>
         <div className="deskTabs">
           {tabs.map((x) => (
@@ -190,6 +218,7 @@ export function Publisher({ notify, refresh }: Props) {
           ))}
         </div>
       </section>
+      <LivePublish locked={locked} run={run} data={data} />
       {notice && (
         <p className="passNote" role="status">
           <Check />
@@ -200,7 +229,10 @@ export function Publisher({ notify, refresh }: Props) {
         <section
           role="status"
           className={
-            "jobLine " + (current.state.includes("failed") ? "problem" : "")
+            "jobLine " +
+            (/failed|stopped|Check deployment/i.test(current.state)
+              ? "problem"
+              : "")
           }
         >
           <span className="dot4" />
@@ -225,11 +257,11 @@ export function Publisher({ notify, refresh }: Props) {
         <>
           <section className="hero4">
             <div>
-              <span className="eyebrow">APPROVED SNAPSHOT</span>
-              <h2>Prepare a release</h2>
+              <span className="eyebrow">OPTIONAL PREVIEW</span>
+              <h2>Rehearse a release</h2>
               <p>
-                Freeze approved revisions, check file permissions and run an
-                independent Next.js build.
+                Build a separate copy for review. You can publish directly from
+                the production panel above.
               </p>
             </div>
             <div className="seal4" aria-hidden>
@@ -274,7 +306,7 @@ export function Publisher({ notify, refresh }: Props) {
             <div className="actions">
               <span className="grow">
                 {env === "local"
-                  ? "Optimized loopback build"
+                  ? "Preview on this computer"
                   : sim
                     ? "Local rehearsal only"
                     : host?.host}
@@ -652,7 +684,40 @@ export function Publisher({ notify, refresh }: Props) {
                     )}
                   </>
                 )}
-                {j.deployment && (
+                {j.target.startsWith("github/") && j.deployment && (
+                  <>
+                    <a
+                      className="btn"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={
+                        "https://github.com/gourishankar27/gourishankar-portfolio/commit/" +
+                        j.deployment
+                      }
+                    >
+                      GitHub commit <ArrowUpRight />
+                    </a>
+                    {data.productionLinks[j.id] && (
+                      <a
+                        className="btn"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={data.productionLinks[j.id]}
+                      >
+                        Vercel deployment <ArrowUpRight />
+                      </a>
+                    )}
+                    {!j.verified && (
+                      <button
+                        disabled={locked}
+                        onClick={() => run("checkLive", { job: j.id })}
+                      >
+                        Verify without pushing
+                      </button>
+                    )}
+                  </>
+                )}
+                {!j.target.startsWith("github/") && j.deployment && (
                   <button
                     disabled={locked}
                     onClick={() => run("verify", { job: j.id })}
@@ -660,22 +725,27 @@ export function Publisher({ notify, refresh }: Props) {
                     Verify
                   </button>
                 )}
-                {j.verified && !active.some((a) => a.id === j.id) && (
-                  <button
-                    disabled={locked}
-                    onClick={() =>
-                      run(
-                        "restore",
-                        { job: j.id, confirmed: true },
-                        "Recheck withdrawals and restore this verified selection? This does not undo public downloads.",
-                      )
-                    }
-                  >
-                    <RotateCcw />
-                    Restore previous version
-                  </button>
-                )}
-                {["Interrupted", "Awaiting reconciliation"].includes(j.state) &&
+                {!j.target.startsWith("github/") &&
+                  j.verified &&
+                  !active.some((a) => a.id === j.id) && (
+                    <button
+                      disabled={locked}
+                      onClick={() =>
+                        run(
+                          "restore",
+                          { job: j.id, confirmed: true },
+                          "Recheck withdrawals and restore this verified selection? This does not undo public downloads.",
+                        )
+                      }
+                    >
+                      <RotateCcw />
+                      Restore previous version
+                    </button>
+                  )}
+                {!j.target.startsWith("github/") &&
+                  ["Interrupted", "Awaiting reconciliation"].includes(
+                    j.state,
+                  ) &&
                   j.release && (
                     <button
                       disabled={locked}
@@ -694,8 +764,9 @@ export function Publisher({ notify, refresh }: Props) {
           <span className="eyebrow">SERVER ALLOWLIST</span>
           <h2>Deployment destinations</h2>
           <p>
-            Hosting is controlled by a separate owner profile. Existing domains
-            and automatic project creation are blocked.
+            Production is pinned to gourishankar27/gourishankar-portfolio on
+            master. Separate preview and beta projects require their own
+            authorization.
           </p>
           {Object.entries(labels).map(([k, label]) => (
             <article className="history4" key={k}>
@@ -736,7 +807,9 @@ export function DeliveryHealth() {
   const recent = report.queue.filter((j) => j.started >= since.toISOString());
   const published = report.queue.find(
     (j) =>
-      j.verified && j.target.startsWith("vercel/") && j.operation === "publish",
+      j.verified &&
+      (j.target.startsWith("github/") ||
+        (j.target.startsWith("vercel/") && j.operation === "publish")),
   );
   const selected = report.queue.find((j) =>
     report.channels.some((c) => c.job === j.id),
@@ -747,8 +820,12 @@ export function DeliveryHealth() {
       <p>
         {report.versions.length} validated packages ·{" "}
         {recent.filter((j) => j.operation === "prepare").length} builds and{" "}
-        {recent.filter((j) => j.operation === "publish").length} publish
-        attempts in 30 days · {report.diff.warnings.length} pending warnings
+        {
+          recent.filter((j) => ["goLive", "publish"].includes(j.operation))
+            .length
+        }{" "}
+        publish attempts in 30 days · {report.diff.warnings.length} pending
+        warnings
       </p>
       <p>
         Last verified selection · {stamp(selected?.verified || undefined)} ·

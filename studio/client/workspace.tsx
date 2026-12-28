@@ -222,6 +222,13 @@ function Editor({ view, d, notify, refresh }: Props & { d: Doc }) {
               ) : (
                 d.state !== "withdrawn" && (
                   <>
+                    {d.state === "approved" &&
+                      !dirty &&
+                      d.approved !== d.live && (
+                        <a className="btn" href="#release">
+                          Review for publication →
+                        </a>
+                      )}
                     {d.state !== "approved" && (
                       <button
                         disabled={dirty}

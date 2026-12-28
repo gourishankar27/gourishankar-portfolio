@@ -127,7 +127,9 @@ export function recover(db: Store, folder: string) {
     const rows = db.db.prepare("SELECT * FROM withdrawals").all();
     copy.tx(() => {
       // Retain audit history, never reactivate publication authority on a restored machine.
-      copy.db.exec("DELETE FROM signoffs; DELETE FROM channels");
+      copy.db.exec(
+        "DELETE FROM signoffs; DELETE FROM channels; DELETE FROM settings WHERE name LIKE 'production-%'",
+      );
       copy.db
         .prepare(
           "UPDATE jobs SET state='Interrupted', detail='Recovered from backup. Check provider history.' WHERE state IN ('Preparing','Validating','Uploading','Building','Verifying','Rollback requested','Reconciling')",

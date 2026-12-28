@@ -990,3 +990,170 @@ pre:focus-visible,
     padding: 10px;
   }
 }
+.livePanel {
+  background: linear-gradient(113deg, #112f3b, #0b1d2c 75%);
+  border: 1px solid #315867;
+  border-radius: 18px;
+  padding: 22px;
+  min-width: 0;
+}
+.liveSummary,
+.liveBottom,
+.liveCounts,
+.confirmLive {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.liveBadge {
+  border: 1px solid #386565;
+  background: #163d44;
+  color: var(--mint);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.liveBadge svg {
+  width: 24px;
+  height: 24px;
+}
+.livePanel h2 {
+  margin: 4px 0;
+  font-size: clamp(18px, 2.3vw, 24px);
+  letter-spacing: -0.025em;
+}
+.livePanel h2 a {
+  color: inherit;
+}
+.livePanel svg {
+  vertical-align: middle;
+}
+.livePanel small svg {
+  width: 13px;
+  height: 13px;
+}
+.desk .livePanel .liveButton {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.liveBottom {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid #2a4959;
+  justify-content: space-between;
+  color: #b5cddd;
+  font-size: 13px;
+}
+.liveBottom svg {
+  color: var(--mint);
+}
+.liveDialog {
+  background: #0d2030;
+  color: #f3f8fa;
+  border: 1px solid #40616e;
+  border-radius: 20px;
+  padding: 24px;
+  width: min(570px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 30px 90px #0008;
+}
+.liveDialog::backdrop {
+  background: #020a14ce;
+  backdrop-filter: blur(5px);
+}
+.liveCounts {
+  font-size: 13px;
+  color: var(--mint);
+  gap: 6px 15px;
+}
+.liveDialog .liveCounts {
+  margin-block: 16px;
+  gap: 8px 18px;
+}
+.liveDialog .liveCounts > b {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #13323f;
+}
+.liveDialog .textChange {
+  font-size: 13px;
+  color: #d7e6f1;
+  white-space: pre-wrap;
+}
+.textChange span {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #acc4d5;
+}
+.textChange span:last-of-type {
+  color: var(--mint);
+}
+.liveFiles {
+  margin: 0 0 14px;
+  padding: 0;
+  max-height: 28vh;
+  overflow: auto;
+  border-radius: 10px;
+  background: #081521;
+}
+.liveFiles li {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.liveFiles b {
+  color: var(--mint);
+  font-size: 12px;
+}
+.liveFiles small {
+  display: block;
+}
+.liveDialog [role="alert"] {
+  color: #ffca9f;
+}
+.confirmLive {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  padding: 12px;
+  background: #163340;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.confirmLive input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--mint);
+}
+.liveFoot {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+@media (max-width: 650px) {
+  .livePanel,
+  .liveDialog {
+    padding: 16px;
+  }
+  .liveButton {
+    width: 100%;
+  }
+  .liveBadge {
+    display: none;
+  }
+  .liveSummary .grow {
+    flex-basis: 100%;
+  }
+  .liveFoot button {
+    flex: 1;
+  }
+}

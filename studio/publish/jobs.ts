@@ -1,3 +1,12 @@
+import {
+  live,
+  liveError,
+  previewLive,
+  publishLive,
+  receipt,
+  type LiveServices,
+} from "./live";
+import { channel as liveChannel } from "./live-git";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { existsSync } from "node:fs";
@@ -73,6 +82,14 @@ const channel = (t: Target) =>
   [t.provider, t.environment, t.team, t.project].join("/");
 const command = z.discriminatedUnion("op", [
   z.strictObject({ op: z.literal("status") }),
+  z.strictObject({ op: z.literal("reviewLive") }),
+  z.strictObject({
+    op: z.literal("goLive"),
+    fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+    request: id,
+    confirmed: z.literal(true),
+  }),
+  z.strictObject({ op: z.literal("checkLive"), job: id, request: id }),
   z.strictObject({
     op: z.literal("prepare"),
     environment: destinations,
@@ -289,18 +306,27 @@ function background(
       const current = job(db, row.id);
       const state = cancel.has(row.id)
         ? "Cancelled"
-        : row.operation === "prepare"
-          ? "Validation failed"
-          : row.operation === "restore"
-            ? "Rollback failed"
-            : current.state === "Verifying"
-              ? "Verification failed"
-              : ["Building", "Uploading", "Reconciling"].includes(
-                    current.state,
-                  ) && row.target.startsWith("vercel/")
-                ? "Awaiting reconciliation"
-                : "Deployment failed";
-      note(db, row.id, state, safeError(e));
+        : row.target === liveChannel
+          ? current.deployment
+            ? "Check deployment"
+            : "Publication stopped"
+          : row.operation === "prepare"
+            ? "Validation failed"
+            : row.operation === "restore"
+              ? "Rollback failed"
+              : current.state === "Verifying"
+                ? "Verification failed"
+                : ["Building", "Uploading", "Reconciling"].includes(
+                      current.state,
+                    ) && row.target.startsWith("vercel/")
+                  ? "Awaiting reconciliation"
+                  : "Deployment failed";
+      note(
+        db,
+        row.id,
+        state,
+        row.target === liveChannel ? liveError(e) : safeError(e),
+      );
     } finally {
       cancel.delete(row.id);
     }
@@ -358,6 +384,14 @@ export function statusPage(db: Store) {
     .filter(Boolean);
   return {
     queue,
+    productionLinks: Object.fromEntries(
+      queue
+        .filter((j) => j.target === liveChannel)
+        .map((j) => [
+          j.id,
+          receipt.safeParse(db.setting("production-" + j.id)).data?.url,
+        ]),
+    ),
     versions,
     grants,
     channels: db.db.prepare("SELECT * FROM channels").all() as {
@@ -428,9 +462,49 @@ export function compare(db: Store, m: Manifest, against?: string) {
     withdrawals: m.withdrawals,
   };
 }
-export async function publishAction(db: Store, value: unknown, wait = false) {
+export async function publishAction(
+  db: Store,
+  value: unknown,
+  wait = false,
+  services: LiveServices = live,
+) {
   const c = command.parse(value);
   if (c.op === "status") return statusPage(db);
+  if (c.op === "reviewLive") return previewLive(db, services);
+  if (c.op === "goLive" || c.op === "checkLive") {
+    if (c.op === "checkLive") {
+      const prior = job(db, c.job);
+      if (prior.target !== liveChannel || !prior.deployment || prior.verified)
+        throw Error("Select an unverified production attempt.");
+      const saved = receipt.parse(db.setting("production-" + prior.id));
+      if (saved.sha !== prior.deployment || saved.release !== prior.release)
+        throw Error("Mismatched deployment receipt.");
+    }
+    const reservation = reserve(
+      db,
+      c.request,
+      c.op,
+      liveChannel,
+      null,
+      "Validating",
+    );
+    return background(
+      db,
+      reservation,
+      (key) =>
+        publishLive(
+          db,
+          key,
+          c.op === "goLive"
+            ? { fingerprint: c.fingerprint }
+            : { previous: c.job },
+          services,
+          (state, text) => note(db, key, state, text),
+          () => checkCancel(key),
+        ),
+      wait,
+    );
+  }
   if (c.op === "prepare") {
     const dest = target(db, c.environment, c.simulation);
     return background(
@@ -492,6 +566,8 @@ export async function publishAction(db: Store, value: unknown, wait = false) {
     return true;
   }
   const prior = "job" in c ? job(db, c.job) : undefined;
+  if (prior?.target === liveChannel)
+    throw Error("Production history only supports deployment checks.");
   const m = getManifest(
     db,
     c.op === "publish" ? c.release : id.parse(prior?.release),
