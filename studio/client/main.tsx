@@ -131,7 +131,7 @@ function Login({ refresh }: { refresh: () => void }) {
         </button>
         <p role="alert">{error}</p>
         <small>
-          Find owner.key in %LOCALAPPDATA%\\GShankarStudioPhase4. The key never
+          Find owner.key in %LOCALAPPDATA%\GShankarStudioPhase4. The key never
           belongs in a public export.
         </small>
       </form>
@@ -303,7 +303,8 @@ function Dashboard({ view: v }: { view: View }) {
             </a>
           ))}
           <p className="muted">
-            <ShieldCheck /> External publishing disabled
+            <ShieldCheck />{" "}
+            <a href="#release">Review changes for www.gshankar.me →</a>
           </p>
         </section>
       </div>

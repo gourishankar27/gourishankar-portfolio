@@ -43,6 +43,21 @@ test("Authenticated Studio rejects anonymous changes, wrong origin and missing C
       (await req({ action: "save" }, { cookie, "x-studio": "" })).status,
       403,
     );
+    const publish = {
+      action: "publisher",
+      payload: {
+        op: "goLive",
+        confirmed: true,
+        request: crypto.randomUUID(),
+        fingerprint: "a".repeat(64),
+      },
+    };
+    assert.equal((await req(publish)).status, 403);
+    assert.equal(
+      (await req(publish, { cookie, origin: "https://invalid.test" })).status,
+      403,
+    );
+    assert.equal((await req(publish, { cookie, "x-studio": "" })).status, 403);
     await req({ action: "logout" }, { cookie });
     assert.equal((await req({ action: "state" }, { cookie })).status, 403);
   } finally {

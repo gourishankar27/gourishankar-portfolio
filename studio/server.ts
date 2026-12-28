@@ -1,3 +1,4 @@
+import type { LiveServices } from "./publish/live";
 import { publishAction, rehearsalAccess } from "./publish/jobs";
 import { described } from "./editorial";
 import sharp from "sharp";
@@ -59,12 +60,13 @@ export async function action(
   db: Store,
   input: Record<string, unknown>,
   preview: number,
+  services?: LiveServices,
 ) {
   const key = String(input.key),
     base = Number(input.base);
   switch (input.action) {
     case "publisher":
-      return publishAction(db, input.payload);
+      return publishAction(db, input.payload, false, services);
     case "create":
       return create(db, clean(input as unknown as Parameters<typeof clean>[0]));
     case "upload":
@@ -160,6 +162,7 @@ export async function serve(
   admin = 3400,
   preview = 3401,
   mode = "both",
+  services?: LiveServices,
 ) {
   const sessions = new Sessions(owner(db.dir), "gs_" + admin, db.dir);
   const servers = [];
@@ -245,7 +248,7 @@ export async function serve(
             if (cookies.length) res.setHeader("Set-Cookie", cookies);
             return end("true");
           }
-          return end(JSON.stringify(await action(db, data, preview)));
+          return end(JSON.stringify(await action(db, data, preview, services)));
         }
         if (req.method !== "GET") return deny();
         if (p === "/app.js") return end(bundle.js, "text/javascript");

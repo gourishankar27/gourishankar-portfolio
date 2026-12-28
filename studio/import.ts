@@ -138,6 +138,7 @@ export function seed(
   const sources = new Map<string, string>();
   for (const dir of ["public", archive]) {
     for (const f of files(dir)) {
+      if (f === "release-id.txt") continue;
       if (sources.has(f)) throw Error("Duplicate media path: " + f);
       sources.set(f, dir);
     }
