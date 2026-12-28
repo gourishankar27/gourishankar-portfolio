@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { existsSync } from "node:fs";
 import { z } from "zod";
 import { child, json } from "../paths";
@@ -29,7 +30,12 @@ export const pin = z.strictObject({
 });
 export type Grant = z.infer<typeof pin>;
 export function permission(db: Store, env: Destination): Grant | undefined {
-  if (env === "local") return;
+  if (
+    env === "local" ||
+    (process.env.STUDIO_OFFLINE === "1" &&
+      db.dir === resolve(process.env.STUDIO_HOME || "."))
+  )
+    return;
   const file = child(db.dir, env + "-grant.json");
   if (!existsSync(file)) return;
   const g = pin.parse(json(file));

@@ -12,11 +12,33 @@ import {
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 export const root = process.cwd();
+// This worktree is reserved for local review. No fallback to the owner's profile.
+if (root.toLowerCase().endsWith("gourishankar-portfolio-phase-6")) {
+  process.env.STUDIO_OFFLINE = "1";
+  process.env.STUDIO_PORT ??= "3600";
+  process.env.PREVIEW_PORT ??= "3601";
+  process.env.CANDIDATE_PORT ??= "3602";
+  process.env.STUDIO_HOME ??= root + "-qa/private";
+  process.env.STUDIO_DRAFTS ??= root + "-qa/empty";
+}
+export const localPort = Number(process.env.CANDIDATE_PORT || 3402);
 export const dataDir = resolve(
   process.env.STUDIO_HOME ||
     join(process.env.LOCALAPPDATA || homedir(), "GShankarStudioPhase4"),
 );
 function protectOriginal(dir: string) {
+  if (process.env.STUDIO_OFFLINE === "1") {
+    const owner = resolve(
+      process.env.LOCALAPPDATA || homedir(),
+      "GShankarStudioPhase4",
+    );
+    const diff = relative(
+      owner,
+      existsSync(dir) ? realpathSync(dir) : resolve(dir),
+    );
+    if (!diff || (!isAbsolute(diff) && !diff.startsWith("..")))
+      throw Error("Owner profile excluded from local rehearsal");
+  }
   const original = resolve(
     process.env.LOCALAPPDATA || homedir(),
     "GShankarStudio",

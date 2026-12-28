@@ -307,7 +307,7 @@ if (arg("--base-url")) {
     for (const id of resume.relatedProjectIds)
       assert.ok(page.includes('href="/projects/' + id + '"'));
     assert.ok(
-      page.includes('rel="canonical" href="https://gshankar.me/about"'),
+      page.includes('rel="canonical" href="https://www.gshankar.me/about"'),
     );
   }
   for (const id of ["bio", "resume", "contact"])

@@ -1,3 +1,4 @@
+import { normalizeTechnology } from "./technology";
 export type Answer = {
   id: string;
   label: string;
@@ -19,8 +20,7 @@ function clean(v: string) {
 export const lookup: SearchProvider = (q, data) => {
   const v =
     " " +
-    clean(q.slice(0, 220))
-      .replace(/robot operating system|ros2/g, "ros 2")
+    clean(normalizeTechnology(q.slice(0, 220)))
       .replace(/artificial intelligence/g, "ai")
       .replace(/c plus plus/g, "c++") +
     " ";
@@ -34,6 +34,25 @@ export const lookup: SearchProvider = (q, data) => {
   const selected = (...ids: string[]) =>
     ids.flatMap((id) => data.filter((a) => a.id === id));
   if (!hasResume) {
+    // Three different arm experiments share one approved search record.
+    const armEvidence = (section: string) =>
+      selected("panda").map((a) => ({
+        ...a,
+        source: a.source.split("#")[0] + "#" + section,
+      }));
+    if (
+      /\b(2\.834|stopping (forecast|prediction|error|distance|position)|stop (error|position))\b/.test(
+        v,
+      )
+    )
+      return armEvidence("identification");
+    if (
+      /\b(0\.582|lateral displacement|contact fixture|two post fixture)\b/.test(
+        v,
+      )
+    )
+      return armEvidence("controllability");
+    if (/\b(0\.817|flange error)\b/.test(v)) return armEvidence("execution");
     if (/\bspacecraft attitude\b/.test(v)) return selected("star");
     if (
       /\b(asu|arizona state university)\b/.test(v) &&
@@ -47,6 +66,9 @@ export const lookup: SearchProvider = (q, data) => {
       !/(citycar|mission x|drone|ada)/.test(v)
     )
       return selected("drone", "goalie");
+    if (v.includes(" a* ")) return selected("city");
+    if (v.trim() === "gazebo") return selected("city", "panda");
+    if (v.includes(" moveit 2 ")) return selected("panda");
     if (/\bros 2\b/.test(v)) return selected("city", "panda");
     if (v.includes(" c++ ") || v.includes(" cpp "))
       return selected("work", "panda");
@@ -69,7 +91,12 @@ export const lookup: SearchProvider = (q, data) => {
     .map((s) => {
       let score = s.terms.reduce(
         (n, t) =>
-          n + (v.includes(" " + t + " ") ? (t.includes(" ") ? 4 : 1) : 0),
+          n +
+          (v.includes(" " + clean(normalizeTechnology(t)) + " ")
+            ? t.includes(" ")
+              ? 4
+              : 1
+            : 0),
         0,
       );
       if (hasResume) {

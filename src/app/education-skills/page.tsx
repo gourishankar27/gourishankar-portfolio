@@ -1,4 +1,5 @@
 import { CareerLinks } from "@/components/CareerLinks";
+import { technologyMatch } from "@/lib/technology";
 import nodesData from "@/snapshot/constellation.json";
 import { meta } from "@/lib/meta";
 import { Heading, Entry, Bullets } from "@/components/UI";
@@ -57,9 +58,7 @@ export default function Education() {
                   ...(p.tags ?? []),
                   ...demoFor(p.id).skills,
                 ].some((t) =>
-                  [label, ...aliases].some((a) =>
-                    t.toLowerCase().includes(a.toLowerCase()),
-                  ),
+                  [label, ...aliases].some((a) => technologyMatch(t, a)),
                 ),
           )
           .map((p) => {

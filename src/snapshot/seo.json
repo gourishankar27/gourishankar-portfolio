@@ -2,7 +2,7 @@
   {
     "path": "/projects/event-based-star-tracking",
     "title": "Event-Based Star Tracking for Spacecraft Attitude Estimation",
-    "description": "A Speed-Aware EBS-EKF research prototype for event-camera star tracking that improves low-light spacecraft attitude estimation by making centroid correction depend on both brightness and image-plane speed.",
+    "description": "On one three-second event-camera track, I tested speed-aware centroid correction across 372 batches. Mean batch latency fell from 8.47 to 8.17 ms. Measuring orientation accuracy still requires a reference orientation.",
     "index": true,
     "sitemap": true,
     "image": "",

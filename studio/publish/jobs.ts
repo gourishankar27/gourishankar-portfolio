@@ -27,7 +27,7 @@ import {
 } from "./package";
 import { safeError, target, permission, deploymentHost } from "./targets";
 import { provider, type Provider, type Deployment } from "./provider";
-import { running, startListener } from "./runtime";
+import { localPort, running, startListener } from "./runtime";
 export async function rehearsalAccess(db: Store, key: string) {
   const prior = job(db, key);
   if (!prior.verified || !prior.release)
@@ -384,6 +384,8 @@ export function statusPage(db: Store) {
     .filter(Boolean);
   return {
     queue,
+    localPort,
+    offline: process.env.STUDIO_OFFLINE === "1",
     productionLinks: Object.fromEntries(
       queue
         .filter((j) => j.target === liveChannel)

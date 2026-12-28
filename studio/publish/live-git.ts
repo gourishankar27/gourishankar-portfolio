@@ -158,7 +158,7 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   const base = await head(w);
   const current = snapshot(db);
   const { records, assets } = current.data;
-  if ((records.profile as { url?: unknown }).url !== "https://gshankar.me")
+  if ((records.profile as { url?: unknown }).url !== site)
     throw Error(
       "Restore the approved site origin in Profile before publishing.",
     );

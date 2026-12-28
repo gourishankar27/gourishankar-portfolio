@@ -131,8 +131,8 @@ function Login({ refresh }: { refresh: () => void }) {
         </button>
         <p role="alert">{error}</p>
         <small>
-          Find owner.key in %LOCALAPPDATA%\GShankarStudioPhase4. The key never
-          belongs in a public export.
+          Find owner.key in the private Studio data folder for this launcher.
+          The key never belongs in a public export.
         </small>
       </form>
     </main>

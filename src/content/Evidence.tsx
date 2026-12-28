@@ -6,6 +6,11 @@ type Item = {
     | "Hardware trial"
     | "Source implementation";
   label: string;
+  evaluation?: string;
+  headline?: string;
+  scope?: string;
+  reference?: string;
+  referenceLabel?: string;
   measurements?: [string, number, number, string];
   failure?: [string, string, string];
   source: string;
@@ -29,9 +34,6 @@ export function Evidence({ model }: { model: Model }) {
           ))}
         </figure>
       )}
-      <a href={"#" + item.source} className="textlink">
-        Source &amp; conditions ↓
-      </a>
     </div>
   );
 }
@@ -46,7 +48,12 @@ export function Failure({ model }: { model: Model }) {
           {text}
         </p>
       ))}
-      <a className="textlink" href={"#" + evidence[model].source}>
+      <a
+        className="textlink"
+        href={
+          "#" + (model === "arm" ? "controllability" : evidence[model].source)
+        }
+      >
         Review the experiment ↓
       </a>
     </section>

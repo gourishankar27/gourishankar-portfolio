@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Chips } from "../UI";
 import { questions } from "@/labs/questions";
+import { evidence } from "@/content/Evidence";
 import { demoFor } from "@/labs/catalog";
 export function ProjectCard({
   id,
@@ -15,6 +16,7 @@ export function ProjectCard({
 }) {
   const item = demoFor(id),
     Title = small ? "h3" : "h2";
+  const proof = item.customEvidence ? undefined : evidence[item.model];
   return (
     <Link
       prefetch={false}
@@ -36,10 +38,16 @@ export function ProjectCard({
       </div>
       <div className="info">
         <div className="meta">
-          {item.area}
+          {small && proof?.evaluation ? proof.evaluation : item.area}
           {!small && <span>{item.date}</span>}
         </div>
         <Title>{item.title}</Title>
+        {proof?.headline && (
+          <div className="cardResult">
+            {!small && <span>{proof.evaluation}</span>}
+            {proof.headline}
+          </div>
+        )}
         {!small && (
           <>
             <p>{questions[item.model]}</p>

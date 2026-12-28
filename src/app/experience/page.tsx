@@ -32,9 +32,24 @@ export default function Experience() {
           subtitle={e.company + " · " + e.location}
         >
           <p>{e.description}</p>
+          <p className="outcome">
+            {e.bullets
+              ?.filter((b, i) =>
+                e.id === "tata-advanced-systems"
+                  ? /six-engineer|75%/.test(b)
+                  : i === 0,
+              )
+              .join(" ")}
+          </p>
           <details className="record">
             <summary>Responsibilities and results</summary>
-            <Bullets items={e.bullets} />
+            <Bullets
+              items={e.bullets?.filter((b, i) =>
+                e.id === "tata-advanced-systems"
+                  ? !/six-engineer|75%/.test(b)
+                  : i !== 0,
+              )}
+            />
           </details>
           <Chips list={e.tech} />
           {e.id === "asu-research-assistant-nasa-alphacore" && (
@@ -47,7 +62,7 @@ export default function Experience() {
           )}
           {e.id === "softnautics-intern" && (
             <Link href="/projects/automated-goalie" className="textlink">
-              Related computer vision project →
+              Independent project · computer vision →
             </Link>
           )}
           {e.id === "tata-advanced-systems" && (
@@ -55,7 +70,7 @@ export default function Experience() {
               href="/projects/mission-x-citycar#monitoring"
               className="textlink"
             >
-              Related work in telemetry →
+              Independent project · telemetry →
             </Link>
           )}
           <CareerLinks entry={e} />

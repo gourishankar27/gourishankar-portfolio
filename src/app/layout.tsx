@@ -3,10 +3,11 @@ import { Appearance } from "@/components/Appearance";
 import { articles } from "@/content/articles";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./proof.css";
 import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { absoluteUrl, ogImageUrl, siteConfig } from "@/lib/seo";
+import { absoluteUrl, siteConfig } from "@/lib/seo";
 
 const home = pages.find((x) => x.path === "/")!;
 export const metadata: Metadata = {
@@ -50,12 +51,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url:
-          home.image ||
-          ogImageUrl({
-            title: siteConfig.name,
-            subtitle: siteConfig.role,
-          }),
+        url: home.image || absoluteUrl("/share/home.jpg"),
         width: 1200,
         height: 630,
         alt: "Portfolio preview",
@@ -66,13 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: home.socialTitle || home.title,
     description: home.socialDescription || home.description,
-    images: [
-      home.image ||
-        ogImageUrl({
-          title: siteConfig.name,
-          subtitle: siteConfig.role,
-        }),
-    ],
+    images: [home.image || absoluteUrl("/share/home.jpg")],
   },
 };
 
@@ -135,6 +125,18 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {["man", "bold", "mono"].map((font) => (
+          <link
+            key={font}
+            rel="preload"
+            href={"/fonts/" + font + ".ttf"}
+            as="font"
+            type="font/ttf"
+            crossOrigin="anonymous"
+          />
+        ))}
+      </head>
       <body className="antialiased">
         <Appearance />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

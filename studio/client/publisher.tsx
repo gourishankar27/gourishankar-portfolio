@@ -207,8 +207,9 @@ export function Publisher({ notify, refresh }: Props) {
           </button>
         </div>
         <p>
-          Publish approved content to your live site or prepare a separate local
-          rehearsal.
+          {data.offline
+            ? "Review the approved portfolio on this computer."
+            : "Publish approved content to your live site or prepare a separate local rehearsal."}
         </p>
         <div className="deskTabs">
           {tabs.map((x) => (
@@ -259,10 +260,7 @@ export function Publisher({ notify, refresh }: Props) {
             <div>
               <span className="eyebrow">OPTIONAL PREVIEW</span>
               <h2>Rehearse a release</h2>
-              <p>
-                Build a separate copy for review. You can publish directly from
-                the production panel above.
-              </p>
+              <p>Build a separate copy for review.</p>
             </div>
             <div className="seal4" aria-hidden>
               <PackageCheck />
@@ -773,7 +771,7 @@ export function Publisher({ notify, refresh }: Props) {
               <strong>{label}</strong>
               <p>
                 {k === "local"
-                  ? "localhost:3402 · loopback only"
+                  ? "localhost:" + data.localPort + " · loopback only"
                   : data.grants.find((g) => g?.environment === k)?.host ||
                     "Awaiting authorization · simulation available"}
               </p>

@@ -180,7 +180,10 @@ button:disabled {
   color: var(--a);
 }
 .mast nav {
-  gap: clamp(17px, 1.8vw, 30px);
+  /* Firefox can defer container queries when only page content is magnified. */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(17px, 1.8vw, 30px);
 }
 .mast nav a,
 .foot,
