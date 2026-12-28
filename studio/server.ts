@@ -159,8 +159,8 @@ const mime: Record<string, string> = {
 };
 export async function serve(
   db: Store,
-  admin = 3400,
-  preview = 3401,
+  admin = 3700,
+  preview = 3701,
   mode = "both",
   services?: LiveServices,
 ) {
@@ -353,8 +353,8 @@ export function start() {
   const db = initialize();
   return serve(
     db,
-    Number(process.env.STUDIO_PORT || 3400),
-    Number(process.env.PREVIEW_PORT || 3401),
+    Number(process.env.STUDIO_PORT || 3700),
+    Number(process.env.PREVIEW_PORT || 3701),
     process.argv[3],
   );
 }

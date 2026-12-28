@@ -12,7 +12,7 @@ import {
 import { isDeepStrictEqual, promisify } from "node:util";
 import { health } from "../quality";
 import type { Store } from "../db";
-import { child, hash, root } from "../paths";
+import { child, hash, root, productionAllowed } from "../paths";
 import { location, snapshot, type Manifest } from "./package";
 import { processEnv } from "./runtime";
 
@@ -23,10 +23,7 @@ export const ref = "refs/heads/master";
 export const originalMaster = "3b07ac65954c48846602a14d23a5a28f98205ace";
 const studioBranch = "refs/heads/feature/g-shankar-2.0-phase-5";
 export const channel = "github/production/" + repo + "/master";
-export const productionDir = resolve(
-  root,
-  "../gourishankar-portfolio-production",
-);
+export const productionDir = root;
 export type Workspace = { checkout: string; origin: string };
 export const production: Workspace = {
   checkout: productionDir,
@@ -296,6 +293,7 @@ export async function checkBase(w: Workspace, base: string, expected: string) {
     );
   if (w.origin === remote) {
     if (
+      !productionAllowed() ||
       w.checkout !== productionDir ||
       (await git(root, "status", "--porcelain"))
     )
@@ -458,6 +456,16 @@ export async function stage(
   }
 }
 export async function push(dir: string, w: Workspace, id: string) {
+  if (w.origin === remote) {
+    if (!productionAllowed() || w.checkout !== root)
+      throw Error("Production disabled");
+    const parent = await git(dir, "rev-parse", commitId(id) + "^");
+    await checkBase(w, parent, parent);
+  } else if (
+    !/^(?:[a-z]:[\\/]|\/)/i.test(w.origin) ||
+    !existsSync(resolve(w.origin, "HEAD"))
+  )
+    throw Error("Disposable local Git target required");
   await git(dir, "remote", "add", "publication", w.origin);
   if (
     (await git(dir, "remote", "get-url", "--push", "--all", "publication")) !==

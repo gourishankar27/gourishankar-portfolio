@@ -1,10 +1,10 @@
 import { readFileSync, existsSync } from "node:fs";
-import { join, extname, basename } from "node:path";
+import { extname, basename } from "node:path";
 import { challenges } from "@/labs/challenges";
 import { initial, type Model } from "@/labs/models";
 import { parseMarkdown } from "@/content/adapter";
 import { arm, marker, clean, type Kind, type Item, type Fields } from "./model";
-import { hash, files, json, root, store, child } from "./paths";
+import { hash, files, json, store, child } from "./paths";
 export const identity = (path: string) => "file-" + hash(path).slice(0, 16);
 export const targets = {
   project: "projects",
@@ -18,10 +18,7 @@ export const targets = {
 } as const;
 export function seed(
   destination?: string,
-  privateFolder = process.env.STUDIO_DRAFTS ??
-    (process.env.STUDIO_OFFLINE === "1"
-      ? ""
-      : join(root, "../gourishankar-portfolio-phase-2-qa/private")),
+  privateFolder = process.env.STUDIO_DRAFTS ?? "",
 ) {
   const docs: Item[] = [],
     read = (file: string) => json("src/snapshot/" + file + ".json");
