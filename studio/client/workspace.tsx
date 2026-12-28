@@ -14,6 +14,7 @@ import { Publisher } from "./publisher";
 import { Operations } from "./operations";
 import { Library } from "./library";
 import { Wizard, Tools } from "./engineering";
+import { JournalTransfer, AnswerReview } from "./review";
 import { New, Special } from "./special";
 import { blanks } from "../create";
 import { type Doc, type Fields, type State, label } from "../model";
@@ -52,7 +53,15 @@ export function Workspace(props: Props) {
           </a>
         )}
       </div>
-      {page === "knowledge" && <Console />}
+      {page === "article" && (
+        <JournalTransfer view={view} refresh={props.refresh} />
+      )}
+      {page === "knowledge" && (
+        <>
+          <Console />
+          <AnswerReview />
+        </>
+      )}
       <input
         type="search"
         aria-label="Filter records"

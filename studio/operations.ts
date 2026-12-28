@@ -1,3 +1,4 @@
+import { pack, transfer } from "./transfer";
 import { statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
@@ -88,6 +89,22 @@ export function status(db: Store) {
 export async function operations(db: Store, input: Record<string, unknown>) {
   const id = String(input.id);
   switch (input.action) {
+    case "pack":
+      return pack(db, String(input.key), input.media);
+    case "dryRun":
+    case "importDraft":
+      return transfer(db, input);
+    case "answersDiff": {
+      const approved = compose(db).records,
+        draft = compose(db, "draft").records;
+      return questions.flatMap(([q]) => {
+        const before = ask(approved, String(q)),
+          after = ask(draft, String(q));
+        return JSON.stringify(before) === JSON.stringify(after)
+          ? []
+          : [{ q, before, after }];
+      });
+    }
     case "backup":
       return backup(db);
     case "verify":

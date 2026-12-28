@@ -25,7 +25,10 @@ import { root, hash } from "../studio/paths";
 async function run() {
   assert.equal(process.env.STUDIO_OFFLINE, "1");
   assert.equal(localPort, 3622);
-  const sandbox = root + "-qa";
+  const sandbox = resolve(
+    process.env.LOCALAPPDATA!,
+    "GShankarPortfolio/Review7/rehearsals",
+  );
   mkdirSync(sandbox, { recursive: true });
   const dir = mkdtempSync(join(sandbox, "journal-"));
   const db = new Store(join(dir, "store"));

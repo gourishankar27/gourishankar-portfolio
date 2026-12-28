@@ -20,7 +20,23 @@ test("Legacy content survives the scoped star summary and IEEE metadata correcti
   );
   assert.deepEqual(
     current,
-    old.map((p) => (p.id === id ? { ...p, summary: revised } : p)),
+    old.map((p) =>
+      p.id === id
+        ? { ...p, summary: revised }
+        : p.id === "vision-guided-diff-physics"
+          ? {
+              ...p,
+              links: [
+                ...(p.links ?? []),
+                {
+                  label: "Execution validation",
+                  type: "docs",
+                  href: "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE3_VALIDATION.md",
+                },
+              ],
+            }
+          : p,
+    ),
   );
   const updated = JSON.parse(
     readFileSync("src/snapshot/publications.json", "utf8"),

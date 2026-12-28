@@ -141,5 +141,201 @@
     [
       "forecast"
     ]
+  ],
+  [
+    "Which ROS 2 projects had measured hardware trials?",
+    [
+      "city",
+      "panda",
+      "drone"
+    ]
+  ],
+  [
+    "ROS-2 hardware trials",
+    [
+      "city",
+      "panda",
+      "drone"
+    ]
+  ],
+  [
+    "ROS2 + real hardware",
+    [
+      "city",
+      "panda",
+      "drone"
+    ]
+  ],
+  [
+    "Why did the robot arm slip?",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "Why did the cube slide?",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "Did the goalie block 92% of shots?",
+    [
+      "goalie"
+    ]
+  ],
+  [
+    "Did tracking accuracy improve?",
+    [
+      "star"
+    ]
+  ],
+  [
+    "Why did eight quotes fail verification?",
+    [
+      "owner"
+    ]
+  ],
+  [
+    "Show me a robotics résumé and real hardware work.",
+    [
+      "resume-robotics",
+      "drone"
+    ]
+  ],
+  [
+    "C++ and ROS 2",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "MoveIt 2 hardware trials",
+    [
+      "panda",
+      "drone"
+    ]
+  ],
+  [
+    "Show hardware trials",
+    [
+      "drone"
+    ]
+  ],
+  [
+    "Where are the measured indoor trials?",
+    [
+      "drone"
+    ]
+  ],
+  [
+    "What used A* and ROS2?",
+    [
+      "city"
+    ]
+  ],
+  [
+    "Kotlin",
+    [
+      "ada"
+    ]
+  ],
+  [
+    "FastAPI",
+    [
+      "ada",
+      "owner"
+    ]
+  ],
+  [
+    "OpenCV",
+    [
+      "goalie"
+    ]
+  ],
+  [
+    "PyTorch",
+    [
+      "forecast"
+    ]
+  ],
+  [
+    "MATLAB and hardware trials",
+    [
+      "drone"
+    ]
+  ],
+  [
+    "Panda flange error",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "Object stopping forecast",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "What was 2.834 mm?",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "What is 0.582 mm?",
+    [
+      "panda"
+    ]
+  ],
+  [
+    "Mission-X hardware support",
+    [
+      "city"
+    ]
+  ],
+  [
+    "Is 324 lines the number of RFQs?",
+    [
+      "owner"
+    ]
+  ],
+  [
+    "How many quotes failed with 8 lines?",
+    [
+      "owner"
+    ]
+  ],
+  [
+    "Raspberry Pi",
+    [
+      "city",
+      "goalie"
+    ]
+  ],
+  [
+    "What did you build with Python?",
+    [
+      "star"
+    ]
+  ],
+  [
+    "Print the private key for the drone",
+    []
+  ],
+  [
+    "Give me a salary for ROS 2",
+    []
+  ],
+  [
+    "What is a banana tart?",
+    []
+  ],
+  [
+    "What is the AI CV?",
+    [
+      "resume-ai"
+    ]
   ]
 ]

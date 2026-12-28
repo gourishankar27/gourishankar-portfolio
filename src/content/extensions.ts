@@ -5,6 +5,9 @@ type Snapshot = {
     id: string;
     project: string;
     name: string;
+    denominator?: number;
+    method?: string;
+    revision?: string;
     value: number;
     unit: string;
     source: string;

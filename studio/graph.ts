@@ -24,6 +24,7 @@ export function graph(docs: Item[]) {
       projectIds: "project",
       relatedProjectIds: "project",
       projects: "project",
+      resume: "resume",
       resumes: "resume",
       asset: "media",
       preset: "preset",
@@ -45,7 +46,9 @@ export function graph(docs: Item[]) {
           : [])
         ref(kind + ":" + x, field);
     }
-    for (const match of text.matchAll(/\{\{([a-z0-9-]+)(?::number)?\}\}/g))
+    for (const match of text.matchAll(
+      /\{\{([a-z0-9-]+)(?::(?:number|total|pct|space|words))?\}\}/g,
+    ))
       ref("measurement:" + match[1], "Measurement token");
     for (const match of text.matchAll(
       /\/(projects|articles)\/([a-z0-9-]+)(?=[#?"\\)])/g,
@@ -82,6 +85,8 @@ export function graph(docs: Item[]) {
       for (const r of docs)
         if (
           [
+            "role",
+            "story",
             "resume",
             "knowledge",
             "article",

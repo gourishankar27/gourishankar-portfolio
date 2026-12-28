@@ -1,3 +1,4 @@
+import { claimErrors } from "./claims";
 import { described } from "./editorial";
 import { graph } from "./graph";
 import { type Doc, route } from "./model";
@@ -24,6 +25,8 @@ export function health(docs: Doc[]) {
       "/publications",
       "/projects",
       "/journal",
+      "/work/robotics",
+      "/work/ai",
       "/contact",
       "/feed.xml",
       "/resume.pdf",
@@ -37,7 +40,50 @@ export function health(docs: Doc[]) {
     const v = d.data,
       warn = (m: string) => warnings.push(d.key + " · " + m),
       fail = (m: string) => errors.push(d.key + " · " + m);
+    if (d.kind === "article") {
+      if (
+        !String(v.body).trim() ||
+        !(v.projectIds as string[]).length ||
+        !String(v.author).trim()
+      )
+        fail("Supply article, byline and related project");
+      const sources = v.sources as string[];
+      if (
+        !sources.length ||
+        sources.some(
+          (s) =>
+            !/^https:\/\/[^\s\\]+$/.test(s) && !paths.has(s.split(/[?#]/)[0]),
+        )
+      )
+        fail("Check article citations");
+      for (const m of String(v.body).matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g))
+        if (!m[1].trim() || !paths.has(m[2]))
+          fail("Check image and figure description");
+      if (
+        String(v.body)
+          .split("\n")
+          .some((line) => line.length > 900)
+      )
+        warn("Preview long paragraphs at mobile width");
+      if (
+        String(v.body)
+          .replace(
+            /\{\{[a-z0-9-]+(?::(?:number|total|pct|space|words))?\}\}/g,
+            "",
+          )
+          .includes("{{")
+      )
+        fail("Malformed claim reference");
+    }
+    if (d.kind === "role" && d.id !== v.resume)
+      fail("Profile and résumé must match");
+    if (d.kind === "story")
+      for (const s of v.steps as Record<string, unknown>[]) {
+        if (s.figure && !paths.has(String(s.figure)))
+          fail("Missing approved story figure");
+      }
     if (d.kind === "measurement") {
+      for (const message of claimErrors(d)) fail(message);
       if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
         warn("Review the source date");
       if (d.rev !== d.live)

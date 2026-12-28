@@ -12,7 +12,7 @@ test("Manipulation pilot: reference, private revision, cited answer, rollback an
     db = new Store(dir);
   db.initialize("");
   const d = db.get("measurement:flange-error");
-  assert.equal(d.data.revision, "b78b33b");
+  assert.equal(d.data.revision, "b033f38f7d9c4807ef5e04135ef766156a2598e1");
   assert(
     graph(db.all()).edges.some(
       (e) => e.target === d.key && e.source === "resume:robotics",

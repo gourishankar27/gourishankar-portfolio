@@ -4,6 +4,7 @@ import { articles } from "@/content/articles";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./proof.css";
+import "./review.css";
 import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";

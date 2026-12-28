@@ -1,3 +1,5 @@
+import { facets } from "../src/lib/facets";
+import { display } from "./claims";
 import type { Store } from "./db";
 import { type Doc, type Fields } from "./model";
 import { health } from "./quality";
@@ -75,7 +77,9 @@ export function compose(
         if (
           kind === "knowledge" &&
           Array.from(
-            JSON.stringify(data).matchAll(/\{\{([a-z0-9-]+)(?::number)?\}\}/g),
+            JSON.stringify(data).matchAll(
+              /\{\{([a-z0-9-]+)(?::(?:number|total|pct|space|words))?\}\}/g,
+            ),
           ).some((x) => withdrawn.has("measurement:" + x[1]))
         )
           return null;
@@ -160,18 +164,16 @@ export function compose(
     preset: d.data.preset,
     dataset: d.data.dataset,
   }));
-  const measurements = groups("measurement").map(({ id, data: v }) => ({
+  const measurements = groups("measurement").map(({ id, data }) => ({
     id,
-    project: v.project,
-    name: v.name,
-    value: v.value,
-    unit: v.unit,
-    source: v.source,
-    classification: v.classification,
-    definition: v.definition,
-    limitations: v.limitations,
-    conditions: v.conditions,
+    ...data,
   }));
+  for (const [kind, file] of [
+    ["role", "roles"],
+    ["story", "stories"],
+  ]) {
+    records[file] = groups(kind).map(({ id, data }) => ({ id, ...data }));
+  }
   function derive<T>(d: Doc, f: () => T) {
     try {
       return [f()];
@@ -197,6 +199,10 @@ export function compose(
     ),
   };
   Object.assign(records, {
+    searchIndex: facets(
+      catalog as Parameters<typeof facets>[0],
+      evidence as Parameters<typeof facets>[1],
+    ),
     catalog,
     evidence,
     settings,
@@ -215,15 +221,18 @@ export function compose(
   // Expand references as plain text, never as executable source or unescaped JSON.
   const output = JSON.parse(JSON.stringify(records), (_, v) =>
     typeof v === "string"
-      ? v.replace(/\{\{([a-z0-9-]+)(:number)?\}\}/g, (_s, id, n) => {
-          const found = measurements.find((m) => m.id === id);
-          if (!found) {
-            if (withdrawn.has("measurement:" + id)) return "withdrawn";
-            if (drafts) return "[missing measurement]";
-            throw Error("Missing measurement " + id);
-          }
-          return String(found.value) + (n ? "" : " " + found.unit);
-        })
+      ? v.replace(
+          /\{\{([a-z0-9-]+)(?::(number|total|pct|space|words))?\}\}/g,
+          (_s, id, n) => {
+            const found = measurements.find((m) => m.id === id);
+            if (!found) {
+              if (withdrawn.has("measurement:" + id)) return "withdrawn";
+              if (drafts) return "[missing measurement]";
+              throw Error("Missing measurement " + id);
+            }
+            return display(found, n);
+          },
+        )
       : v,
   );
   return { records: output, assets, docs };

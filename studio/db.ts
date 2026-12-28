@@ -155,6 +155,14 @@ export class Store {
         .run(key);
     this.log(summary, key);
   }
+  importOnce(receipt: string, id: string, items: Item[]) {
+    return this.tx(() => {
+      if (this.setting(receipt)) throw Error("Already imported");
+      for (const item of items) this.append(item, 0, "Transferred privately");
+      this.index();
+      this.put(receipt, id);
+    });
+  }
   save(items: (Item & { base: number })[], summary = "Saved changes") {
     return this.tx(() => {
       for (const d of items) this.append(d, d.base, summary);

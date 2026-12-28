@@ -2,6 +2,8 @@ import { createRoot } from "react-dom/client";
 import { Appearance } from "@/components/Appearance";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import "@/app/review.css";
+import Work from "@/app/work/[role]/page";
 import Home from "@/app/page";
 import About from "@/app/about/page";
 import Education from "@/app/education-skills/page";
@@ -18,28 +20,29 @@ export async function render() {
     s = p.split("/")[2],
     query = Object.fromEntries(new URLSearchParams(location.search));
   const root = createRoot(document.getElementById("root")!);
-  const body =
-    p === "/about" ? (
-      await About({ searchParams: Promise.resolve(query) })
-    ) : p === "/education-skills" ? (
-      <Education />
-    ) : p === "/experience" ? (
-      <Experience />
-    ) : p === "/achievements" ? (
-      <Achievements />
-    ) : p === "/publications" ? (
-      <Publications />
-    ) : p === "/projects" ? (
-      await Projects()
-    ) : p === "/journal" ? (
-      <Journal />
-    ) : p.startsWith("/projects/") ? (
-      await Project({ params: Promise.resolve({ id: s }) })
-    ) : p.startsWith("/articles/") ? (
-      await Article({ params: Promise.resolve({ slug: s }) })
-    ) : (
-      <Home />
-    );
+  const body = p.startsWith("/work/") ? (
+    await Work({ params: Promise.resolve({ role: s }) })
+  ) : p === "/about" ? (
+    await About({ searchParams: Promise.resolve(query) })
+  ) : p === "/education-skills" ? (
+    <Education />
+  ) : p === "/experience" ? (
+    <Experience />
+  ) : p === "/achievements" ? (
+    <Achievements />
+  ) : p === "/publications" ? (
+    <Publications />
+  ) : p === "/projects" ? (
+    await Projects()
+  ) : p === "/journal" ? (
+    <Journal />
+  ) : p.startsWith("/projects/") ? (
+    await Project({ params: Promise.resolve({ id: s }) })
+  ) : p.startsWith("/articles/") ? (
+    await Article({ params: Promise.resolve({ slug: s }) })
+  ) : (
+    <Home />
+  );
   root.render(
     <>
       <Appearance />

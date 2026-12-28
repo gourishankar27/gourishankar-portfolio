@@ -527,6 +527,11 @@
         "type": "website",
         "label": "Results",
         "href": "#results"
+      },
+      {
+        "label": "Execution validation",
+        "type": "docs",
+        "href": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE3_VALIDATION.md"
       }
     ],
     "metrics": [

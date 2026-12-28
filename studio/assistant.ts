@@ -83,7 +83,11 @@ export function ask(records: Snapshot, q: string) {
     source: "/articles/" + a.slug,
   }));
   const corpus = [...(records.answers as Answer[]), ...articles];
-  const results = lookup(q, corpus);
+  const results = lookup(
+    q,
+    corpus,
+    records.searchIndex as Parameters<typeof lookup>[2],
+  );
   return results.map((r, i) => ({
     ...r,
     rank: i + 1,

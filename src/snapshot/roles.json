@@ -1,0 +1,24 @@
+[
+  {
+    "id": "robotics",
+    "title": "Robotics & autonomy",
+    "intro": "I build perception and control systems and test where their assumptions break.",
+    "resume": "robotics",
+    "projects": [
+      "autonomous-drone-navigation",
+      "mission-x-citycar",
+      "vision-guided-diff-physics"
+    ]
+  },
+  {
+    "id": "ai",
+    "title": "Applied AI",
+    "intro": "I build decision tools that keep evidence, human review and failure cases visible.",
+    "resume": "ai",
+    "projects": [
+      "ownerpilot-ai-operating-copilot",
+      "adaptive-digital-assistant",
+      "sp500-deep-learning-forecasting"
+    ]
+  }
+]

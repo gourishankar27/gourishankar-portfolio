@@ -275,7 +275,9 @@ export async function serve(
             const version =
               url.searchParams.get("mode") === "approved"
                 ? "approved"
-                : "draft";
+                : url.searchParams.get("mode") === "live"
+                  ? "live"
+                  : "draft";
             const { records, assets } = compose(
               db,
               version,

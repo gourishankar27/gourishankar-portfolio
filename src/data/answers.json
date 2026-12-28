@@ -149,8 +149,8 @@
       "source coverage",
       "document intelligence"
     ],
-    "answer": "OwnerPilot extracts requests for quotations and helps reviewers match products to supplier offers. Its selected hybrid inspected sources for 324 of 324 line items and completed 52 of 60 held-out fictional requests. The best alternative completed 56, below the target of 57. People approve final quotes.",
-    "source": "/projects/ownerpilot-ai-operating-copilot#results"
+    "answer": "The selected OwnerPilot hybrid checked 324/324 source lines and verified 52/60 fictional requests. The alternative reached 56/60. Both missed the 57/60 target. All eight incomplete requests exhausted citation correction attempts. People approve final quotes.",
+    "source": "/projects/ownerpilot-ai-operating-copilot#evaluation"
   },
   {
     "id": "ada",
@@ -325,7 +325,7 @@
       "80"
     ],
     "source": "/projects/autonomous-drone-navigation#results",
-    "answer": "Gourishankar used a PI controller to align a drone with a moving platform. In 10 indoor trials, 80% of landings were within 5 cm."
+    "answer": "I used a PI controller to track a moving platform. In indoor hardware trials, 8/10 landings were within 5 cm. Only the aggregate is available."
   },
   {
     "id": "goalie",

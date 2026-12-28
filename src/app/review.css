@@ -1,0 +1,116 @@
+.candidateProfile {
+  padding-block: clamp(42px, 6vw, 90px);
+  max-width: 1140px;
+}
+.candidateProfile header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.candidateProfile h1 {
+  font-size: clamp(2.45rem, 5.5vw, 4.7rem);
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+  margin: 12px 0;
+}
+.candidateProfile p {
+  color: var(--dim);
+  max-width: 65ch;
+  margin: 0.55em 0;
+  overflow-wrap: anywhere;
+}
+.candidateProfile ol {
+  padding: 0;
+  list-style: none;
+  margin: 34px 0;
+}
+.candidateProfile li {
+  display: grid;
+  grid-template-columns: 1fr 1.75fr 2fr;
+  gap: clamp(18px, 3vw, 42px);
+  align-items: center;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+.candidateProfile img {
+  width: 100%;
+  height: auto;
+  background: #09151f;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.candidateProfile h2 {
+  margin: 5px 0;
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  line-height: 1.12;
+}
+.candidateProfile h2 a:hover {
+  text-decoration: underline;
+}
+.candidateProfile strong {
+  font-size: 1.1rem;
+}
+.candidateProfile li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.candidateProfile .actions {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.printOnly {
+  display: none;
+}
+@media (max-width: 800px) {
+  .candidateProfile li {
+    grid-template-columns: 1fr;
+  }
+  .candidateProfile img {
+    width: min(100%, 290px);
+  }
+}
+@media print {
+  body:has(.candidateProfile) :is(.mast, .foot, .actions, .skip) {
+    display: none;
+  }
+  body:has(.candidateProfile),
+  .candidateProfile {
+    background: white !important;
+    color: #142736 !important;
+    font:
+      10.5pt/1.35 Arial,
+      sans-serif !important;
+    --dim: #233e48;
+    --line: #aac1c8;
+  }
+  .candidateProfile {
+    width: 100%;
+    padding: 0;
+  }
+  .candidateProfile .cap,
+  .candidateProfile a {
+    color: #105863 !important;
+  }
+  .candidateProfile h1 {
+    font-size: 26pt;
+  }
+  .candidateProfile h2 {
+    font-size: 15pt;
+  }
+  .candidateProfile ol {
+    margin: 14pt 0;
+  }
+  .candidateProfile li {
+    grid-template-columns: 1fr 1.35fr;
+    gap: 12pt;
+    padding: 12pt 0;
+    break-inside: avoid;
+  }
+  .candidateProfile img {
+    display: none;
+  }
+  .candidateProfile .printOnly {
+    display: block;
+  }
+}

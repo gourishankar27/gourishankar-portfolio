@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { observation } from "./optics";
+import { measurements } from "@/snapshot/extensions.json";
+const latency = ["latency-base", "latency-corrected"].map(
+  (id) => measurements.find((m) => m.id === id)?.value,
+);
 const stages = [
   [
     "Problem",
@@ -30,7 +34,7 @@ const stages = [
   [
     "Results",
     "Compare the same three seconds",
-    "Baseline and speed-aware processing each saw about 8.7 million events in 372 batches, averaging 38.3 centroids per batch. Mean latency changed from 8.47 to 8.17 ms, peak latency from 124.49 to 118.39 ms and overruns from 50 to 49. One track without trusted attitude ground truth cannot establish an accuracy gain.",
+    `Baseline and speed-aware processing each saw about 8.7 million events in 372 batches, averaging 38.3 centroids per batch. Mean latency changed from ${latency[0]} to ${latency[1]} ms, peak latency from 124.49 to 118.39 ms and overruns from 50 to 49. One track without trusted attitude ground truth cannot establish an accuracy gain.`,
   ],
   [
     "Laboratory",
@@ -113,14 +117,14 @@ function Plate({ step }: { step: number }) {
         </g>
       ) : step === 5 ? (
         <g>
-          {[8.47, 8.17].map((v, i) => (
+          {latency.map((v, i) => (
             <g key={i} transform={"translate(44 " + (75 + i * 100) + ")"}>
               <text fill="white" fontSize="18">
                 {i ? "Speed-aware" : "Baseline"} · {v} ms
               </text>
               <rect
                 y="16"
-                width={v * 45}
+                width={(v ?? 0) * 45}
                 height="28"
                 fill={i ? mint : amber}
                 rx="3"

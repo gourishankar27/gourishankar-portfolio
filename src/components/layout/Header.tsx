@@ -202,6 +202,12 @@ export function Header({ notes }: { notes: Answer[] }) {
             if ((e.target as Element).closest("a")) dialog.current?.close();
           }}
         >
+          {first?.explanation && <p>{first.explanation}</p>}
+          {first?.match && (
+            <h3>
+              {first.match === "Related" ? "Related work" : "Exact matches"}
+            </h3>
+          )}
           {answers.map((a) => (
             <div key={a.id}>
               <p>{a.answer}</p>
@@ -218,6 +224,11 @@ export function Header({ notes }: { notes: Answer[] }) {
               >
                 {a.label} →
               </Link>
+              {a.next && (
+                <Link className="textlink" href={a.next.source}>
+                  {a.next.label} →
+                </Link>
+              )}
               {resumes
                 .filter((r) => "resume-" + r.id === a.id)
                 .map((r) => (

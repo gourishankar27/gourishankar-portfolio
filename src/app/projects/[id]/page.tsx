@@ -117,7 +117,12 @@ export default async function ProjectPage({ params }: Props) {
               {demo.model === "arm" && (
                 <>
                   <a href="#identification">
-                    Stopping forecast · 2.834 mm RMSE ↓
+                    Stopping forecast ·{" "}
+                    {
+                      extras.measurements.find((m) => m.id === "stop-error")
+                        ?.value
+                    }{" "}
+                    mm RMSE ↓
                   </a>
                   <a href="#contact-story">Explore contact ↓</a>
                 </>
@@ -209,13 +214,17 @@ export default async function ProjectPage({ params }: Props) {
           .map((m) => (
             <details className="record" key={m.id}>
               <summary>
-                {m.name} · {m.value} {m.unit}
+                {m.name} · {m.value}
+                {m.denominator ? "/" + m.denominator : ""} {m.unit}
               </summary>
               <p>
                 {m.classification} · {m.definition}
               </p>
               <p>
                 {m.conditions}. {m.limitations}
+              </p>
+              <p>
+                {m.method} · Source revision {m.revision?.slice(0, 10)}
               </p>
               <a className="textlink" href={m.source}>
                 Source and conditions →

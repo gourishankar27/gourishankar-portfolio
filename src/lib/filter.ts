@@ -1,3 +1,4 @@
+import { hardwareTrial } from "./facets";
 import { disciplines } from "./disciplines";
 import { demoFor } from "@/labs/catalog";
 import type { Project } from "@/types/project";
@@ -42,7 +43,7 @@ export function matches(p: CardData, f: ReturnType<typeof filters>) {
       disciplines[f.discipline].models.includes(demoFor(p.id).model)) &&
     (!f.trials ||
       (demoFor(p.id).customEvidence ?? evidence[demoFor(p.id).model]).kind ===
-        "Hardware trial") &&
+        hardwareTrial) &&
     (!f.featured || p.featured) &&
     [p.category, p.group, "All"].includes(f.category) &&
     (!f.tags.length || f.tags.some((t) => p.tags?.includes(t))) &&

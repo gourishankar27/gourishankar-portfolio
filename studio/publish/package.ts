@@ -107,6 +107,8 @@ export function snapshot(db: Store) {
     "/achievements",
     "/publications",
     "/journal",
+    "/work/robotics",
+    "/work/ai",
     ...data.docs
       .filter((d) => ["project", "article"].includes(d.kind))
       .map((d) =>

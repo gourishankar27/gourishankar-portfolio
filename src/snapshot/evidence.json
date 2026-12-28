@@ -10,9 +10,9 @@
     ],
     "evaluation": "Gazebo simulation",
     "headline": "11/11 designated reachable goals",
-    "scope": "I checked simulated joint feedback. Maximum terminal flange error was 0.817 mm across these goals. The execution summary is available, but the original run report is not linked.",
-    "reference": "",
-    "referenceLabel": ""
+    "scope": "I checked simulated joint feedback. Maximum terminal flange error was 0.817 mm across these goals. The validation document is available. The original trial logs were unavailable at this revision.",
+    "reference": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE3_VALIDATION.md",
+    "referenceLabel": "Pinned validation"
   },
   "sphere": {
     "kind": "Recorded engineering experiment",
