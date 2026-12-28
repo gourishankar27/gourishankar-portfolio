@@ -8,6 +8,9 @@ import { chromium } from "playwright";
 import { Store } from "../studio/db";
 import { backup, recover } from "../studio/backup";
 import { prepare } from "../studio/release";
+import { channel as githubFixture } from "../studio/publish/live-git";
+import { readURL } from "../studio/publish/probes";
+import type { LiveServices } from "../studio/publish/live";
 import { publishAction } from "../studio/publish/jobs";
 import { snapshot, validate, type Manifest } from "../studio/publish/package";
 import {
@@ -25,7 +28,10 @@ import { root, hash } from "../studio/paths";
 async function run() {
   assert.equal(process.env.STUDIO_OFFLINE, "1");
   assert.equal(localPort, 3622);
-  const sandbox = root + "-qa";
+  const sandbox = resolve(
+    process.env.LOCALAPPDATA!,
+    "GShankarPortfolio/Review7/rehearsals",
+  );
   mkdirSync(sandbox, { recursive: true });
   const dir = mkdtempSync(join(sandbox, "journal-"));
   const db = new Store(join(dir, "store"));
@@ -190,6 +196,67 @@ async function run() {
     await publish(last);
     await inspect(false);
     await commit(last);
+    // The bare repository already accepted the withdrawal. Recheck exactly that
+    // commit first with a delayed status, then through a loopback-only reader.
+    const sha = await upstream(w),
+      base = await git(w.checkout, "rev-parse", sha + "^");
+    const prior = randomUUID(),
+      before = db.db.prepare("SELECT count(*) n FROM releases").get()!.n;
+    db.db
+      .prepare(
+        "INSERT INTO jobs (id,request,release,operation,target,state,detail,started,updated,pid,deployment) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+      )
+      .run(
+        prior,
+        request(),
+        last.id,
+        "goLive",
+        githubFixture,
+        "Publication stopped",
+        "Synthetic delayed receipt",
+        "fixture",
+        "fixture",
+        process.pid,
+        sha,
+      );
+    db.put("production-" + prior, { base, sha, release: last.id });
+    const services: LiveServices = {
+      workspace: w,
+      baseline: base,
+      attempts: 1,
+      wait: async () => {},
+      read: readURL(url),
+      status: async () => ({ state: "pending" }),
+    };
+    const retry = async (job: string) =>
+      (await publishAction(
+        db,
+        { op: "checkLive", job, request: request() },
+        true,
+        services,
+      )) as {
+        id: string;
+        verified: string | null;
+        state: string;
+        detail: string;
+      };
+    const pending = await retry(prior);
+    assert(!pending.verified);
+    services.status = async (id) => {
+      assert.equal(id, sha);
+      return {
+        state: "success",
+        url: "https://vercel.com/gourishankar27s-projects/gourishankar-portfolio/local-fixture",
+      };
+    };
+    const confirmed = await retry(pending.id);
+    assert(confirmed.verified, confirmed.detail);
+    assert.equal(await upstream(w), sha);
+    assert.equal(
+      db.db.prepare("SELECT count(*) n FROM releases").get()!.n,
+      before,
+    );
+    console.log("Delayed receipt confirmed without a new build or commit");
     assert.deepEqual(snapshot(db).data.records.published, []);
     const img = "share/" + project + ".jpg";
     for (const manifest of [first, second, last]) {

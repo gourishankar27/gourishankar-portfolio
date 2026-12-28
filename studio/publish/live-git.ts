@@ -10,9 +10,10 @@ import {
   unlinkSync,
 } from "node:fs";
 import { isDeepStrictEqual, promisify } from "node:util";
+import { reviewKey } from "../impact";
 import { health } from "../quality";
 import type { Store } from "../db";
-import { child, hash, root } from "../paths";
+import { child, hash, root, productionAllowed, blob } from "../paths";
 import { location, snapshot, type Manifest } from "./package";
 import { processEnv } from "./runtime";
 
@@ -23,10 +24,7 @@ export const ref = "refs/heads/master";
 export const originalMaster = "3b07ac65954c48846602a14d23a5a28f98205ace";
 const studioBranch = "refs/heads/feature/g-shankar-2.0-phase-5";
 export const channel = "github/production/" + repo + "/master";
-export const productionDir = resolve(
-  root,
-  "../gourishankar-portfolio-production",
-);
+export const productionDir = root;
 export type Workspace = { checkout: string; origin: string };
 export const production: Workspace = {
   checkout: productionDir,
@@ -154,6 +152,19 @@ export type LivePlan = {
   excluded: number;
   warnings: string[];
 };
+// Fresh Windows clones may rematerialize checked-in SVGs with CRLF.
+export function samePublicFile(
+  db: Store,
+  path: string,
+  bytes: Buffer,
+  digest: string,
+) {
+  if (hash(bytes) === digest) return true;
+  if (!/\.(svg|txt)$/.test(path)) return false;
+  const normalize = (b: Buffer) =>
+    b.toString("latin1").replaceAll("\r\n", "\n");
+  return normalize(bytes) === normalize(blob(db.dir, digest));
+}
 export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   const base = await head(w);
   const current = snapshot(db);
@@ -230,7 +241,7 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
     add(path);
     if (
       !present.has(path) ||
-      hash(readFileSync(child(w.checkout, path))) !== digest
+      !samePublicFile(db, path, readFileSync(child(w.checkout, path)), digest)
     )
       changes.push({
         path,
@@ -246,7 +257,13 @@ export async function review(db: Store, w: Workspace): Promise<LivePlan> {
   }
   const revision = current.revision;
   const fingerprint = hash(
-    JSON.stringify([base, revision, changes, current.withdrawals]),
+    JSON.stringify([
+      base,
+      revision,
+      changes,
+      current.withdrawals,
+      reviewKey(db),
+    ]),
   );
   const docs = db.all();
   return {
@@ -296,6 +313,7 @@ export async function checkBase(w: Workspace, base: string, expected: string) {
     );
   if (w.origin === remote) {
     if (
+      !productionAllowed() ||
       w.checkout !== productionDir ||
       (await git(root, "status", "--porcelain"))
     )
@@ -458,6 +476,16 @@ export async function stage(
   }
 }
 export async function push(dir: string, w: Workspace, id: string) {
+  if (w.origin === remote) {
+    if (!productionAllowed() || w.checkout !== root)
+      throw Error("Production disabled");
+    const parent = await git(dir, "rev-parse", commitId(id) + "^");
+    await checkBase(w, parent, parent);
+  } else if (
+    !/^(?:[a-z]:[\\/]|\/)/i.test(w.origin) ||
+    !existsSync(resolve(w.origin, "HEAD"))
+  )
+    throw Error("Disposable local Git target required");
   await git(dir, "remote", "add", "publication", w.origin);
   if (
     (await git(dir, "remote", "get-url", "--push", "--all", "publication")) !==

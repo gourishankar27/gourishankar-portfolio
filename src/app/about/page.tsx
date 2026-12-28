@@ -101,6 +101,9 @@ export default async function About({
           <h3>{selected.title}</h3>
           <p>{selected.specialization}</p>
           <Chips list={selected.technologies} />
+          <Link href={"/work/" + selected.id} className="textlink">
+            Share this profile →
+          </Link>
           <div className="links">
             <Link href="#contact" className="textlink">
               Get in touch →

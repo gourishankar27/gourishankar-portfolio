@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
+import { StepEditor } from "./steps";
+import { Claim, ProfileEditor, privateUrl } from "./review";
 import { profileCopy } from "@/lib/profile-copy";
 import { useState } from "react";
 import { api, size, type View } from "./api";
@@ -214,7 +216,12 @@ export function Special({
     });
   }
   if (kind === "theme") options.font = ["Man", "Arial", "system-ui"];
-  if (kind === "measurement") options.classification = [...classes];
+  if (kind === "measurement") {
+    options.classification = [...classes];
+    fields.method ??= "";
+    options.project = projects;
+    omit.push("denominator");
+  }
   if (kind === "dataset") {
     options.chart = [...charts];
     options.missing = ["Reject", "Skip"];
@@ -251,9 +258,97 @@ export function Special({
       resumes: v.resumes || [],
     });
   if (kind === "seo" && !d) omit.splice(omit.indexOf("path"), 1);
+  if (kind === "story" && d) return <StepEditor {...{ v, d, view, update }} />;
+  if (kind === "role" && d)
+    return <ProfileEditor {...{ v, d, view, update }} />;
   const url = "/api/media/" + (kind === "resume" ? v.asset : d?.id);
   return (
     <>
+      {kind === "measurement" && (
+        <section className="card">
+          <label>
+            <input
+              type="checkbox"
+              checked={v.denominator != null}
+              onChange={(e) => {
+                const data = { ...v };
+                if (e.target.checked)
+                  data.denominator = Math.max(
+                    1,
+                    Number(v.sampleSize),
+                    Number(v.value),
+                  );
+                else delete data.denominator;
+                update(data);
+              }}
+            />{" "}
+            Count a fraction of a sample
+          </label>
+          {v.denominator != null && (
+            <label>
+              Denominator · update the sample and recheck the method
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={String(v.denominator)}
+                onChange={(e) => {
+                  const denominator = e.currentTarget.valueAsNumber;
+                  if (Number.isInteger(denominator))
+                    patch({ denominator, sampleSize: denominator });
+                }}
+              />
+            </label>
+          )}
+          <p>
+            Use the value field for the numerator. Confirm classification,
+            source revision and rights separately.
+          </p>
+        </section>
+      )}
+      {kind === "measurement" && d && <Claim {...{ v, d, view, update }} />}
+      {kind === "article" && d && (
+        <section className="card">
+          <strong>Editorial review</strong>
+          <p>
+            Check attribution, sources, figure descriptions and reading width.
+            Insert a linked measurement at the end of the draft below.
+          </p>
+          <div className="actions">
+            {view.docs
+              .filter(
+                (x) =>
+                  x.kind === "measurement" &&
+                  x.approved &&
+                  (v.projectIds as string[])?.includes(String(x.data.project)),
+              )
+              .map((x) => (
+                <button
+                  key={x.id}
+                  onClick={() =>
+                    patch({ body: String(v.body) + " {{" + x.id + "}}" })
+                  }
+                >
+                  {x.id}
+                </button>
+              ))}
+          </div>
+          {[
+            "/articles/" + d.id,
+            ...(v.projectIds as string[]).map((p) => "/projects/" + p),
+          ].map((p) => (
+            <p key={p}>
+              <a
+                href={privateUrl(view.preview, p, "draft", d.key)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Preview {p}
+              </a>
+            </p>
+          ))}
+        </section>
+      )}
       {kind === "node" && (
         <small>
           Related skills, experiences and articles use stable IDs, one per line.

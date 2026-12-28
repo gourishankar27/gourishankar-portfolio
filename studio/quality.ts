@@ -1,3 +1,5 @@
+import { expected, overall } from "../src/lib/rfq";
+import { claimErrors } from "./claims";
 import { described } from "./editorial";
 import { graph } from "./graph";
 import { type Doc, route } from "./model";
@@ -24,6 +26,8 @@ export function health(docs: Doc[]) {
       "/publications",
       "/projects",
       "/journal",
+      "/work/robotics",
+      "/work/ai",
       "/contact",
       "/feed.xml",
       "/resume.pdf",
@@ -37,7 +41,98 @@ export function health(docs: Doc[]) {
     const v = d.data,
       warn = (m: string) => warnings.push(d.key + " · " + m),
       fail = (m: string) => errors.push(d.key + " · " + m);
+    if (d.kind === "article") {
+      if (
+        !String(v.body).trim() ||
+        !(v.projectIds as string[]).length ||
+        !String(v.author).trim()
+      )
+        fail("Supply article, byline and related project");
+      const sources = v.sources as string[];
+      if (
+        !sources.length ||
+        sources.some(
+          (s) =>
+            !/^https:\/\/[^\s\\]+$/.test(s) && !paths.has(s.split(/[?#]/)[0]),
+        )
+      )
+        fail("Check article citations");
+      for (const m of String(v.body).matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g))
+        if (!m[1].trim() || !paths.has(m[2]))
+          fail("Check image and figure description");
+      if (
+        String(v.body)
+          .split("\n")
+          .some((line) => line.length > 900)
+      )
+        warn("Preview long paragraphs at mobile width");
+      if (
+        String(v.body)
+          .replace(
+            /\{\{[a-z0-9-]+(?::(?:number|total|pct|space|words))?\}\}/g,
+            "",
+          )
+          .includes("{{")
+      )
+        fail("Malformed claim reference");
+    }
+    if (d.kind === "article") {
+      for (const token of JSON.stringify(v).matchAll(
+        /\{\{([a-z0-9-]+)(?::[a-z]+)?\}\}/g,
+      )) {
+        const m = docs.find((x) => x.key === "measurement:" + token[1]);
+        if (m && !(v.projectIds as string[]).includes(String(m.data.project)))
+          fail("Add the project for " + token[1] + " to the article");
+      }
+    }
+    if (d.kind === "role" && d.id !== v.resume)
+      fail("Profile and résumé must match");
+    if (d.kind === "story") {
+      const steps = v.steps as Record<string, unknown>[];
+      const required =
+        d.id === "contact-story"
+          ? ["predict", "slip", "fixture", "plot"]
+          : ["coverage", "compare", "limits"];
+      if (required.some((id) => !steps.some((s) => s.id === id)))
+        fail("Preserve existing shared steps");
+      if (d.id === "investigation") {
+        if (
+          steps.filter((s) => s.block === "comparison").length !== 1 ||
+          !steps.some((s) => s.id === "compare" && s.block === "comparison")
+        )
+          fail("Keep one verified comparison");
+        for (const k of Object.keys(expected) as (keyof typeof expected)[]) {
+          const m = docs.find((x) => x.key === "measurement:rfq-" + k);
+          if (
+            !m ||
+            m.data.value !== expected[k] ||
+            m.data.denominator !==
+              (k === "lines" ? overall.lines : overall.total) ||
+            !steps.some((s) => s.source === m.data.source)
+          )
+            fail("Reconcile the " + k + " total and pinned evaluation");
+        }
+      }
+    }
+    if (d.kind === "story")
+      for (const s of v.steps as Record<string, unknown>[]) {
+        if (s.figure && !paths.has(String(s.figure)))
+          fail("Missing approved story figure");
+      }
     if (d.kind === "measurement") {
+      for (const message of claimErrors(d)) fail(message);
+      if (v.denominator && v.sampleSize !== v.denominator)
+        fail("Reconcile sample size and denominator");
+      if (
+        /^\/[^?#]+\.[a-z0-9]+(?:$|[?#])/i.test(String(v.source)) &&
+        !docs.some(
+          (x) =>
+            x.kind === "media" &&
+            x.data.path === v.source &&
+            x.data.distribution,
+        )
+      )
+        fail("Check the local source and rights");
       if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
         warn("Review the source date");
       if (d.rev !== d.live)

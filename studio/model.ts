@@ -10,6 +10,8 @@ export const kinds = [
   "preset",
   "evidence",
   "measurement",
+  "role",
+  "story",
   "dataset",
   "article",
   "experience",
@@ -214,7 +216,35 @@ export const specs = {
     measurements: z.tuple([name, num, num, name]).optional(),
     failure: lines.length(3).optional(),
   }),
+  role: z.strictObject({
+    title: name,
+    intro: name,
+    resume: z.enum(["robotics", "ai"]),
+    projects: ids.length(3).refine((x) => new Set(x).size === 3),
+  }),
+  story: z.strictObject({
+    title: name,
+    project: slug,
+    steps: z
+      .array(
+        z.strictObject({
+          id: slug,
+          title: name,
+          text: name,
+          source: line.optional(),
+          question: line.optional(),
+          block: z.enum(["text", "figure", "comparison", "diagram", "slip"]),
+          figure: path.optional(),
+          description: line.optional(),
+        }),
+      )
+      .min(1)
+      .max(20)
+      .refine((a) => new Set(a.map((s) => s.id)).size === a.length),
+  }),
   measurement: z.strictObject({
+    denominator: num.int().positive().optional(),
+    method: line.optional(),
     name,
     project: slug,
     value: num,
@@ -416,6 +446,17 @@ export function clean(item: Item) {
       Object.entries(v).forEach(([key, x]) => inspect(x, key));
   }
   inspect(data);
+  if (kind === "story") {
+    for (const row of data.steps as Fields[]) {
+      if (
+        row.source &&
+        !/^https:\/\/[^\s\\]+$|^\/(?!\/)[\w/.?#=&-]+$/.test(String(row.source))
+      )
+        throw Error("Unsafe story source");
+      if (row.block === "figure" && (!row.figure || !row.description))
+        throw Error("Describe each story figure");
+    }
+  }
   if (
     kind === "media" &&
     ["csv", "json"].includes(String(data.format)) &&
@@ -472,6 +513,8 @@ export const arm = "vision-guided-diff-physics";
 export const marker = "{{flange-error}}";
 export function route(d: Item) {
   const { kind, id, data } = d;
+  if (kind === "role") return "/work/" + id;
+  if (kind === "story") return "/projects/" + data.project + "#" + id;
   if (
     [
       "project",

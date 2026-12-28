@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...routes.map(([, url]) => ({ url: absoluteUrl(url) })),
     ...getAllProjects().map((p) => ({ url: absoluteUrl("/projects/" + p.id) })),
     { url: absoluteUrl("/journal") },
+    ...["robotics", "ai"].map((id) => ({ url: absoluteUrl("/work/" + id) })),
     ...articles.map((a) => ({
       url: absoluteUrl("/articles/" + a.slug),
       lastModified: a.updatedAt,

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "star",
+    "project": "event-based-star-tracking",
+    "skills": [
+      "Event cameras",
+      "State estimation",
+      "Python"
+    ],
+    "kind": "Recorded engineering experiment"
+  },
+  {
+    "id": "owner",
+    "project": "ownerpilot-ai-operating-copilot",
+    "skills": [
+      "Hybrid retrieval",
+      "Ollama",
+      "FastAPI"
+    ],
+    "kind": "Recorded engineering experiment"
+  },
+  {
+    "id": "panda",
+    "project": "vision-guided-diff-physics",
+    "skills": [
+      "C++",
+      "ROS 2",
+      "MoveIt 2",
+      "Warp"
+    ],
+    "kind": "Recorded simulation"
+  },
+  {
+    "id": "ada",
+    "project": "adaptive-digital-assistant",
+    "skills": [
+      "Kotlin",
+      "FastAPI",
+      "Retrieval"
+    ],
+    "kind": "Recorded engineering experiment"
+  },
+  {
+    "id": "city",
+    "project": "mission-x-citycar",
+    "skills": [
+      "ROS 2",
+      "A*",
+      "Raspberry Pi"
+    ],
+    "kind": "Source implementation"
+  },
+  {
+    "id": "drone",
+    "project": "autonomous-drone-navigation",
+    "skills": [
+      "MATLAB",
+      "Simulink",
+      "PI control"
+    ],
+    "kind": "Hardware trial"
+  },
+  {
+    "id": "goalie",
+    "project": "automated-goalie",
+    "skills": [
+      "YOLOv8",
+      "OpenCV",
+      "Raspberry Pi"
+    ],
+    "kind": "Recorded engineering experiment"
+  },
+  {
+    "id": "forecast",
+    "project": "sp500-deep-learning-forecasting",
+    "skills": [
+      "PyTorch",
+      "TFT",
+      "LSTM"
+    ],
+    "kind": "Recorded engineering experiment"
+  }
+]

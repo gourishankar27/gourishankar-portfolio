@@ -10,10 +10,12 @@ import {
 import { Listing, modules, type Page } from "./main";
 import { api, stamp, type View } from "./api";
 import { Health, Writing, Console, Inspect } from "./discovery";
+import { ReleaseReview } from "./release-review";
 import { Publisher } from "./publisher";
 import { Operations } from "./operations";
 import { Library } from "./library";
 import { Wizard, Tools } from "./engineering";
+import { JournalTransfer, AnswerReview } from "./review";
 import { New, Special } from "./special";
 import { blanks } from "../create";
 import { type Doc, type Fields, type State, label } from "../model";
@@ -36,7 +38,13 @@ export function Workspace(props: Props) {
     return <Wizard {...props} />;
   if (id === "new") return <New {...props} />;
   if (d) return <Editor {...props} d={d} />;
-  if (page === "release") return <Publisher {...props} />;
+  if (page === "release")
+    return (
+      <>
+        <ReleaseReview {...props} />
+        <Publisher {...props} />
+      </>
+    );
   if (["backup", "system"].includes(page)) return <Operations {...props} />;
   if (page === "health") return <Health view={view} />;
   if (page === "write") return <Writing {...props} />;
@@ -52,7 +60,15 @@ export function Workspace(props: Props) {
           </a>
         )}
       </div>
-      {page === "knowledge" && <Console />}
+      {page === "article" && (
+        <JournalTransfer view={view} refresh={props.refresh} />
+      )}
+      {page === "knowledge" && (
+        <>
+          <Console />
+          <AnswerReview />
+        </>
+      )}
       <input
         type="search"
         aria-label="Filter records"

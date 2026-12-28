@@ -52,6 +52,8 @@ export const modules = {
   challenge: ["Challenges", Goal],
   preset: ["Experiment presets", Satellite],
   measurement: ["Measurements", ChartNoAxesCombined],
+  role: ["Recruiter profiles", BriefcaseBusiness],
+  story: ["Investigations", PanelsTopLeft],
   evidence: ["Scientific evidence", ScanSearch],
   dataset: ["Datasets", Database],
   article: ["Journal", BookOpen],

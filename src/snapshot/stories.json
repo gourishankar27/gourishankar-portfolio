@@ -1,0 +1,66 @@
+[
+  {
+    "id": "contact-story",
+    "project": "vision-guided-diff-physics",
+    "title": "What made the tool slip?",
+    "steps": [
+      {
+        "id": "predict",
+        "title": "Predict",
+        "text": "The arm can reach its goal. Its tool touches just one face. What happens when the command also asks for sideways motion?",
+        "question": "Which way will the cube move?",
+        "block": "diagram"
+      },
+      {
+        "id": "slip",
+        "title": "Inspect slip",
+        "text": "The tool slid along the first face. The single contact did not transfer the requested sideways motion.",
+        "block": "slip"
+      },
+      {
+        "id": "fixture",
+        "title": "Change fixture",
+        "text": "A second post can push against the side of the cube. Each direction used a mirrored fixture.",
+        "block": "figure",
+        "figure": "/projects/vision-guided-diff-physics/gazebo-contact.webp",
+        "description": "Corrected Gazebo two-post fixture"
+      },
+      {
+        "id": "plot",
+        "title": "Read the plot",
+        "text": "Eight fresh confirmations cover two mirrored starts with one cube, material and mass. Slip, yaw and generalization remain open.",
+        "block": "figure",
+        "figure": "/projects/vision-guided-diff-physics/phase6a1-lateral-confirmation.svg",
+        "description": "Signed displacements of the eight confirmations",
+        "source": "https://github.com/gourishankar27/Vision-Guided-Robotic-Manipulation/blob/b033f38f7d9c4807ef5e04135ef766156a2598e1/docs/PHASE6A1_VALIDATION.md"
+      }
+    ]
+  },
+  {
+    "id": "investigation",
+    "project": "ownerpilot-ai-operating-copilot",
+    "title": "Every line was checked. Why did eight requests fail?",
+    "steps": [
+      {
+        "id": "coverage",
+        "title": "Coverage",
+        "block": "text",
+        "question": "Does checking every line guarantee a verified request?",
+        "text": "OwnerPilot reviewed 324 line items across 60 fictional requests for quotes. A request counted as complete only when its answer passed verification. Choose a request size to compare three approaches."
+      },
+      {
+        "id": "compare",
+        "title": "Compare",
+        "block": "comparison",
+        "text": "Verified requests and checked lines use different denominators."
+      },
+      {
+        "id": "limits",
+        "title": "What stopped the hybrid?",
+        "block": "text",
+        "text": "All eight incomplete requests exhausted the allowed attempts to correct citations. Five had eight lines and three had twelve. Both the hybrid and method B checked all 324 lines.",
+        "source": "https://github.com/gourishankar27/ownerpilot/blob/0883e71d33f502ea6d1f9d92c2c36ae6d50903e7/docs/rfq/phase3_2/EVALUATION_RESULTS.md"
+      }
+    ]
+  }
+]

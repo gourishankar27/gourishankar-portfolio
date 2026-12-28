@@ -57,6 +57,7 @@ export const blanks: Partial<Record<Kind, Fields>> = {
     category: "",
   },
   measurement: {
+    method: "",
     name: "",
     project: "",
     value: 0,

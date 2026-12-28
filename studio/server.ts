@@ -25,7 +25,7 @@ import { encryptedCopies } from "./backup";
 import { create } from "./create";
 import { upload } from "./files";
 import { compose } from "./project";
-import { blob } from "./paths";
+import { blob, hash } from "./paths";
 export function state(db: Store, preview: number) {
   const docs = described(db.all()),
     relations = graph(docs);
@@ -159,8 +159,8 @@ const mime: Record<string, string> = {
 };
 export async function serve(
   db: Store,
-  admin = 3400,
-  preview = 3401,
+  admin = 3700,
+  preview = 3701,
   mode = "both",
   services?: LiveServices,
 ) {
@@ -275,7 +275,9 @@ export async function serve(
             const version =
               url.searchParams.get("mode") === "approved"
                 ? "approved"
-                : "draft";
+                : url.searchParams.get("mode") === "live"
+                  ? "live"
+                  : "draft";
             const { records, assets } = compose(
               db,
               version,
@@ -284,7 +286,9 @@ export async function serve(
             const content = JSON.parse(JSON.stringify(records), (_, v) =>
               typeof v === "string" &&
               assets.has(v) &&
-              (!existsSync("public" + v) || v.startsWith("/resumes/"))
+              (!existsSync("public" + v) ||
+                v.startsWith("/resumes/") ||
+                hash(readFileSync("public" + v)) !== assets.get(v))
                 ? "/api/file/" + assets.get(v) + "/" + v.split("/").at(-1)
                 : v,
             );
@@ -292,9 +296,18 @@ export async function serve(
           }
           if (isPreview && p.startsWith("/api/file/")) {
             const id = p.split("/")[3];
-            const asset = [...db.all(), ...db.all("approved")].find(
-              (d) => d.kind === "media" && d.data.webHash === id,
-            );
+            const asset = [
+              ...db.all(),
+              ...db.all("approved"),
+              ...db
+                .all("live")
+                .filter(
+                  (d) =>
+                    !db.db
+                      .prepare("SELECT key FROM withdrawals WHERE key=?")
+                      .get(d.key),
+                ),
+            ].find((d) => d.kind === "media" && d.data.webHash === id);
             if (!asset) return deny();
             return end(
               blob(db.dir, id),
@@ -353,8 +366,8 @@ export function start() {
   const db = initialize();
   return serve(
     db,
-    Number(process.env.STUDIO_PORT || 3400),
-    Number(process.env.PREVIEW_PORT || 3401),
+    Number(process.env.STUDIO_PORT || 3700),
+    Number(process.env.PREVIEW_PORT || 3701),
     process.argv[3],
   );
 }

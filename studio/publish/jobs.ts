@@ -473,6 +473,12 @@ export async function publishAction(
   const c = command.parse(value);
   if (c.op === "status") return statusPage(db);
   if (c.op === "reviewLive") return previewLive(db, services);
+  if (
+    (c.op === "goLive" || c.op === "checkLive") &&
+    services === live &&
+    process.env.STUDIO_OFFLINE === "1"
+  )
+    throw Error("Production disabled in review");
   if (c.op === "goLive" || c.op === "checkLive") {
     if (c.op === "checkLive") {
       const prior = job(db, c.job);
