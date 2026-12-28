@@ -187,7 +187,9 @@ export function LivePublish({ data, locked, run }: Props) {
           </>
         )}
         <div className="actions liveFoot">
-          <button onClick={() => ref.current?.close()}>Cancel</button>
+          <button onClick={() => ref.current?.close()}>
+            {busy || plan?.changes.length ? "Cancel" : "Done"}
+          </button>
           {Boolean(plan?.changes.length) && (
             <button
               className="primary"

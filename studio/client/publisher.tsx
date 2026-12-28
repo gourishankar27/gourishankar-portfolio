@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- locally generated URL-only QR */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -66,6 +66,18 @@ export function Publisher({ notify, refresh }: Props) {
       clearTimeout(tick);
     };
   }, [reload, notify]);
+  // The release can finish after the initiating request has already returned.
+  // Refresh the editor's published revision badges when a job becomes live.
+  const lastLive = useRef<string>("");
+  const liveJob = data?.channels.find((c) =>
+    c.target.startsWith("github/production/"),
+  )?.job;
+  useEffect(() => {
+    if (liveJob && lastLive.current !== liveJob) {
+      lastLive.current = liveJob;
+      void refresh();
+    }
+  }, [liveJob, refresh]);
   const versions = data?.versions || [],
     chosen = versions.find((v) => v.id === id) || versions[0],
     selected = chosen?.id;
@@ -245,11 +257,11 @@ export function Publisher({ notify, refresh }: Props) {
         <>
           <section className="hero4">
             <div>
-              <span className="eyebrow">APPROVED SNAPSHOT</span>
-              <h2>Prepare a release</h2>
+              <span className="eyebrow">OPTIONAL PREVIEW</span>
+              <h2>Rehearse a release</h2>
               <p>
-                Freeze approved revisions, check file permissions and run an
-                independent Next.js build.
+                Build a separate copy for review. You can publish directly from
+                the production panel above.
               </p>
             </div>
             <div className="seal4" aria-hidden>
@@ -294,7 +306,7 @@ export function Publisher({ notify, refresh }: Props) {
             <div className="actions">
               <span className="grow">
                 {env === "local"
-                  ? "Optimized loopback build"
+                  ? "Preview on this computer"
                   : sim
                     ? "Local rehearsal only"
                     : host?.host}

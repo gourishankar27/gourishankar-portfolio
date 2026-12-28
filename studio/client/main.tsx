@@ -322,9 +322,9 @@ function App() {
   async function refresh() {
     try {
       set(await api("state"));
-    } catch (e) {
+    } catch {
       set(null);
-      notify((e as Error).message);
+      notify("");
     }
   }
   useEffect(() => {
@@ -402,6 +402,7 @@ function App() {
           aria-label="Lock Studio"
           onClick={async () => {
             await api("logout");
+            notify("");
             set(null);
           }}
         >
