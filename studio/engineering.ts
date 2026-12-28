@@ -34,6 +34,8 @@ export function newProject(db: Store, input: unknown, copy?: string) {
     demo = db.get("demo:" + template),
     challenge = db.get("challenge:" + template);
   if (source.data.template) throw Error("Use an original experiment");
+  const behavior = { ...demo.data };
+  delete behavior.drive;
   const sections = [
     ["problem", "Problem statement", summary],
     ["contribution", "My contribution", a.contribution],
@@ -67,7 +69,7 @@ export function newProject(db: Store, input: unknown, copy?: string) {
       kind: "demo",
       id,
       data: {
-        ...demo.data,
+        ...behavior,
         limit:
           "Illustrative model only. This example does not establish measured performance for this project.",
         title,

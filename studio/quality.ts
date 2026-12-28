@@ -86,6 +86,22 @@ export function health(docs: Doc[]) {
           fail("Add the project for " + token[1] + " to the article");
       }
     }
+    if (d.kind === "demo" && v.drive) {
+      const diagram = String((v.drive as { diagram: string }).diagram);
+      if (
+        d.id !== "mission-x-citycar" ||
+        !/^\/projects\/mission-x-citycar\/.*\.(svg|webp|png|jpg)$/.test(
+          diagram,
+        ) ||
+        !docs.some(
+          (x) =>
+            x.kind === "media" &&
+            x.data.path === diagram &&
+            x.data.distribution,
+        )
+      )
+        fail("Select a reviewed Mission-X diagram");
+    }
     if (d.kind === "home" && v.journal) {
       for (const rec of v.journal as { project: string; section: string }[]) {
         const study = docs.find((x) => x.key === "project:" + rec.project);

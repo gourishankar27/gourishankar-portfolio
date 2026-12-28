@@ -171,6 +171,17 @@ export const specs = {
     template: slug.optional(),
   }),
   demo: z.strictObject({
+    drive: z
+      .strictObject({
+        question: name.max(110),
+        explanation: name.max(500),
+        diagram: path,
+        forward: name.max(24),
+        left: name.max(24),
+        spin: name.max(24),
+        diagonal: name.max(24),
+      })
+      .optional(),
     model: slug,
     color,
     skill: name,

@@ -2,6 +2,7 @@ import type { Model } from "./models";
 export interface Demo {
   access?: string;
   preset?: string;
+  drive?: import("@/lib/mecanum").DriveCopy;
   project?: string;
   template?: string;
   art?: string;

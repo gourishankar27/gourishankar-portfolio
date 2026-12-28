@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Local authenticated media requires direct requests. */
+import { defaultDrive, names, type DriveCopy } from "@/lib/mecanum";
 import { StepEditor } from "./steps";
 import { ArticleKit, outlineFor, JournalPicks } from "./journal";
 import { Claim, ProfileEditor, privateUrl } from "./review";
@@ -177,6 +178,7 @@ export function Special({
     "format",
     "model",
     "template",
+    "drive",
     "pdfPath",
     "downloadFilename",
     "publishedAt",
@@ -285,6 +287,13 @@ export function Special({
           </a>
         )}
       {kind === "home" && <JournalPicks {...{ view, v, update }} />}
+      {kind === "demo" && d?.id === "mission-x-citycar" && (
+        <DriveEditor
+          view={view}
+          copy={(v.drive as DriveCopy) || defaultDrive}
+          change={(drive) => patch({ drive })}
+        />
+      )}
       {kind === "article" && (
         <ArticleKit {...{ view, v, update }} creating={!d} />
       )}
@@ -585,5 +594,58 @@ export function Special({
         omit={[...omit, ...Object.keys(options)]}
       />
     </>
+  );
+}
+
+function DriveEditor({
+  view,
+  copy,
+  change,
+}: {
+  view: View;
+  copy: DriveCopy;
+  change: (v: DriveCopy) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>Mission-X · wheel commands</legend>
+      {(["question", "explanation", ...names] as const).map((k) => (
+        <label key={k}>
+          {k === "question"
+            ? "Drive question"
+            : k === "explanation"
+              ? "Drive explanation"
+              : "Preset · " + defaultDrive[k]}
+          <input
+            maxLength={k === "question" ? 110 : k === "explanation" ? 500 : 24}
+            value={copy[k]}
+            onChange={(e) => change({ ...copy, [k]: e.target.value })}
+          />
+        </label>
+      ))}
+      <label>
+        Reviewed diagram
+        <select
+          value={copy.diagram}
+          onChange={(e) => change({ ...copy, diagram: e.target.value })}
+        >
+          {view.approved
+            .filter(
+              (x) =>
+                x.kind === "media" &&
+                x.data.distribution &&
+                /^\/projects\/mission-x-citycar\/.*\.(svg|webp|png|jpg)$/.test(
+                  String(x.data.path),
+                ),
+            )
+            .map((x) => (
+              <option key={x.id} value={String(x.data.path)}>
+                {String(x.data.name)}
+              </option>
+            ))}
+        </select>
+      </label>
+      <p>Labels can change. Shared commands and equations remain fixed.</p>
+    </fieldset>
   );
 }
