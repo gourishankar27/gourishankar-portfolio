@@ -445,3 +445,13 @@
     outline: 2px solid Highlight;
   }
 }
+
+.drive .actions .secondary,
+.drive .actions .secondary:hover {
+  color: var(--white);
+  background: #152539;
+  border-color: #6e90aa;
+}
+.drive .actions .secondary:hover {
+  color: var(--mint);
+}

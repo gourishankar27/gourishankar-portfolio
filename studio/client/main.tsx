@@ -69,7 +69,7 @@ export const modules = {
   write: ["Writing assistant", SquarePen],
   knowledge: ["Public assistant", MessagesSquare],
   seo: ["SEO", Search],
-  health: ["Content health", Activity],
+  health: ["Review queue", Activity],
   release: ["Releases", GitBranch],
   backup: ["Backup & recovery", History],
   system: ["System health", Settings2],

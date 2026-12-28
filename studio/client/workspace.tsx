@@ -186,8 +186,16 @@ function Editor({ view, d, notify, refresh }: Props & { d: Doc }) {
     <>
       <div className="between">
         <div>
-          {location.hash.endsWith("/review") && (
-            <a className="btn" href={"#health/" + d.key}>
+          {location.hash.split("/")[2] === "review" && (
+            <a
+              className="btn"
+              href={
+                "#health/" +
+                d.key +
+                "/" +
+                (location.hash.split("/")[3] || "All")
+              }
+            >
               ← Return to review queue
             </a>
           )}

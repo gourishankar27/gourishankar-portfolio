@@ -67,7 +67,11 @@ export function actionsFor(project: string, source: string) {
     ],
     "mission-x-citycar": [
       ["#navigation", "Explore the planner"],
-      ["#kinematics", "Compare wheel commands"],
+      ["?example=left&mode=manual#kinematics", "Compare wheel commands"],
+      [
+        "?example=diagonal&mode=follower#kinematics",
+        "Try the diagonal route command",
+      ],
     ],
     "adaptive-digital-assistant": [["#demo", "Try memory controls"]],
     "autonomous-drone-navigation": [["#results", "Review the landing trials"]],

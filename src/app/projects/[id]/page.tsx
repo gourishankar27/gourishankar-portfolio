@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import dynamic from "next/dynamic";
+import Drive from "@/components/projects/DriveSlot";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -26,7 +26,6 @@ import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
 import { StoryRail } from "@/components/projects/StoryRail";
 import { articles } from "@/content/articles";
 
-const Drive = dynamic(() => import("@/components/projects/Drive"));
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {

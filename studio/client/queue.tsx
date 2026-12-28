@@ -80,7 +80,7 @@ function Decision({
 }
 export function ReviewQueue({ view, refresh, notify, id }: Props) {
   const keys = Array.from(new Set(view.queue.map((x) => x.key)));
-  const [filter, select] = useState("All");
+  const [filter, select] = useState(location.hash.split("/")[2] || "All");
   useEffect(() => {
     if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
   }, [id]);
@@ -93,9 +93,18 @@ export function ReviewQueue({ view, refresh, notify, id }: Props) {
         {view.queue.filter((x) => !x.decision).length} open. Decisions stay
         private. They cannot grant distribution rights or remove files.
       </p>
+      {view.missing.length > 0 && (
+        <h2>Working records requiring verification</h2>
+      )}
       {view.missing.map((x) => (
         <p className="notice" key={x}>
-          {x}
+          {view.docs.some((d) => d.key === x.split(" · ")[0]) ? (
+            <a href={"#" + x.split(" · ")[0].replace(":", "/") + "/review"}>
+              {x} ↗
+            </a>
+          ) : (
+            x
+          )}
         </p>
       ))}
       <div className="actions">
@@ -134,7 +143,10 @@ export function ReviewQueue({ view, refresh, notify, id }: Props) {
                 : "Source date · " + String(d.data.date || "Unknown")}
             </p>
             <div className="actions">
-              <a className="btn" href={"#" + d.kind + "/" + d.id + "/review"}>
+              <a
+                className="btn"
+                href={"#" + d.kind + "/" + d.id + "/review/" + filter}
+              >
                 Open editor
               </a>
               {src && (

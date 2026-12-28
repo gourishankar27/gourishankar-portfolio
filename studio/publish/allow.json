@@ -46,6 +46,7 @@
   "src/components/projects/Chassis.tsx",
   "src/components/projects/ContactStory.tsx",
   "src/components/projects/Drive.tsx",
+  "src/components/projects/DriveSlot.tsx",
   "src/components/projects/OwnerStudy.tsx",
   "src/components/projects/ProjectCard.tsx",
   "src/components/projects/ProjectExplorer.tsx",

@@ -1,3 +1,9 @@
+import {
+  names,
+  exampleLink,
+  defaultDrive,
+  type DriveCopy,
+} from "@/lib/mecanum";
 import { recommendations } from "@/lib/journal";
 import { display } from "../claims";
 import type { Doc, Fields } from "../model";
@@ -115,6 +121,28 @@ export function ArticleKit({
                   ))}
               </div>
               <div className="actions">
+                {p.id === "mission-x-citycar" &&
+                  names.map((name) => {
+                    const copy =
+                      (view.approved.find((d) => d.key === "demo:" + p.id)?.data
+                        .drive as DriveCopy | undefined) ?? defaultDrive;
+                    return (
+                      <button
+                        key={name}
+                        onClick={() =>
+                          append(
+                            "[" +
+                              copy[name] +
+                              "](" +
+                              exampleLink(name, "manual") +
+                              ")",
+                          )
+                        }
+                      >
+                        {copy[name]}
+                      </button>
+                    );
+                  })}
                 {steps.map((s) => (
                   <button
                     key={String(s.id)}
