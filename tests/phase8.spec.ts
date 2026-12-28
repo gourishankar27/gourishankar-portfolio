@@ -82,6 +82,10 @@ test("Signed-out static examples, checked totals and no unauthorized download", 
   const p = await browser.newPage({ baseURL, javaScriptEnabled: false });
   try {
     await p.goto(drive + "#kinematics");
+    await expect(
+      p.getByRole("button", { name: "Block route", includeHidden: true }),
+    ).toBeDisabled();
+    await expect(p.locator(".drive input[type=range]").first()).toBeDisabled();
     await expect(p.locator(".drive table")).toContainText("−6, +6, +6, −6");
     await expect(p.locator(".drive tbody tr")).toHaveCount(4);
     await p.goto("/projects/ownerpilot-ai-operating-copilot#investigation");

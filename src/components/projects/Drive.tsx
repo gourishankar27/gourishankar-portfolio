@@ -177,7 +177,8 @@ function body([x, y, w]: Command) {
   return fmt(x) + " fwd · " + fmt(y) + " left · " + fmt(w) + " yaw";
 }
 export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
-  const [{ values, mode }, set] = useState(() => commandFrom(""));
+  const [command, set] = useState<ReturnType<typeof commandFrom> | null>(null);
+  const { values, mode } = command ?? commandFrom("");
   useEffect(() => {
     const read = () => set(commandFrom(location.search));
     queueMicrotask(read);
@@ -285,12 +286,13 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
             <h4>Drive command</h4>
             <button
               className="reset"
+              disabled={!command}
               onClick={() => change(examples.left, "manual")}
             >
               ↺ Reset
             </button>
           </div>
-          <fieldset>
+          <fieldset disabled={!command}>
             <legend className="sr">Control mode</legend>
             <div className="tabs">
               {(["manual", "follower"] as const).map((m) => (
@@ -313,6 +315,7 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
             {names.map((k) => (
               <button
                 key={k}
+                disabled={!command}
                 aria-pressed={example === k}
                 onClick={() => change(examples[k], mode)}
               >
@@ -336,6 +339,7 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
                   </span>
                 </div>
                 <input
+                  disabled={!command}
                   type="range"
                   id={id}
                   min={-max}
@@ -380,7 +384,13 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
         result.
       </p>
       {example ? (
-        <CopyStep key={example + mode} path={exampleLink(example, mode)} />
+        <fieldset
+          aria-label="Share this example"
+          disabled={!command}
+          style={{ display: "contents" }}
+        >
+          <CopyStep key={example + mode} path={exampleLink(example, mode)} />
+        </fieldset>
       ) : (
         <small>Choose a named example to share a link.</small>
       )}

@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type PointerEvent,
 } from "react";
@@ -121,6 +122,10 @@ type Gesture = {
   place?: () => void;
   description?: string;
 };
+// Keep the static diagram and reading available before React can handle input.
+const subscribe = () => () => {};
+const interactive = () => true;
+const staticView = () => false;
 function Frame({
   demo,
   figure,
@@ -146,6 +151,7 @@ function Frame({
     origin.current = p;
   };
   const grid = demo.model === "city";
+  const ready = useSyncExternalStore(subscribe, interactive, staticView);
   return (
     <section
       className="lab"
@@ -153,12 +159,12 @@ function Frame({
       tabIndex={-1}
       aria-label={demo.access || demo.lab}
     >
-      <Mode session={session} />
+      <Mode session={session} ready={ready} />
       <div className="viewer">
         <div
           id="stage"
           role="group"
-          tabIndex={gesture.arrows ? 0 : undefined}
+          tabIndex={ready && gesture.arrows ? 0 : undefined}
           aria-label={
             demo.lab +
             ". " +
@@ -220,14 +226,20 @@ function Frame({
             simulation.
           </p>
         </noscript>
-        {children}
-        <button
-          className="secondary reset"
-          onClick={() => session.start(false)}
+        <fieldset
+          disabled={!ready}
+          aria-label="Experiment controls"
+          style={{ display: "contents" }}
         >
-          Reset
-        </button>
-        <Share session={session} />
+          {children}
+          <button
+            className="secondary reset"
+            onClick={() => session.start(false)}
+          >
+            Reset
+          </button>
+          <Share session={session} />
+        </fieldset>
         <span role="status" className="sr">
           {!running && figure.read + " · " + figure.note}
         </span>
