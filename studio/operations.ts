@@ -1,3 +1,4 @@
+import { decide } from "./advisories";
 import { impact, reviewKey } from "./impact";
 import { pack, transfer } from "./transfer";
 import { statSync, existsSync } from "node:fs";
@@ -97,6 +98,8 @@ export function status(db: Store) {
 export async function operations(db: Store, input: Record<string, unknown>) {
   const id = String(input.id);
   switch (input.action) {
+    case "reviewDecision":
+      return decide(db, input.decision);
     case "pack":
       return pack(db, String(input.key), input.media);
     case "dryRun":

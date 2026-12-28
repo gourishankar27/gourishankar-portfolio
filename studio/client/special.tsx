@@ -334,8 +334,10 @@ export function Special({
             </label>
           )}
           <p>
-            Use the value field for the numerator. Confirm classification,
-            source revision and rights separately.
+            Zero sample size denotes an unspecified sample for a standalone
+            result. Leave the source date empty when unknown. The review queue
+            records its own timestamp. Use the value field for the numerator.
+            Confirm classification, source revision and rights separately.
           </p>
         </section>
       )}

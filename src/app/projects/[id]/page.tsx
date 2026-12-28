@@ -170,6 +170,13 @@ export default async function ProjectPage({ params }: Props) {
         <section>
           <h2>Project results</h2>
           <p>{demo.result}</p>
+          {id === "adaptive-digital-assistant" && (
+            <p>
+              Host checks ran separately for PersonalVoice and CoreRelease. Each
+              count describes the tests for one build. Physical voice acceptance
+              remains open.
+            </p>
+          )}
           {demo.customEvidence ? (
             <p>
               {demo.customEvidence.kind} · {demo.customEvidence.label}

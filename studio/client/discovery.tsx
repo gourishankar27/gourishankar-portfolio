@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, type View } from "./api";
+import { api } from "./api";
 import type { Doc, Fields } from "../model";
 import { label } from "../model";
 import { contrast } from "../quality";
@@ -296,27 +296,4 @@ export function Inspect({ d, v }: { d: Doc; v: Fields }) {
     </>
   );
 }
-export function Health({ view }: { view: View }) {
-  return (
-    <section className="card">
-      <h1>Content health</h1>
-      <p>
-        Working records · check assets, dates and relationships before approval.
-      </p>
-      {view.missing.map((x) => (
-        <p className="notice" key={x}>
-          {x}
-        </p>
-      ))}
-      {view.warnings.map((x, i) => (
-        <a
-          key={i}
-          className="row"
-          href={"#" + x.split(" · ")[0].replace(":", "/")}
-        >
-          {x}
-        </a>
-      ))}
-    </section>
-  );
-}
+export { ReviewQueue as Health } from "./queue";

@@ -178,7 +178,7 @@ function Dashboard({ view: v }: { view: View }) {
       <div className="banner">
         <div>
           <span className="eyebrow">
-            NIGHT SKY &nbsp; / &nbsp; PRIVATE WORKSPACE
+            NIGHT SKY &nbsp; / &nbsp; {v.profile} · private workspace
           </span>
           <h1>
             Welcome, {String(items("profile")[0]?.data.name).split(" ")[0]}.
@@ -280,7 +280,11 @@ function Dashboard({ view: v }: { view: View }) {
           {(
             [
               ["health", "Broken references", v.missing.length],
-              ["health", "Review flags", v.warnings.length],
+              [
+                "health",
+                "Open reviews",
+                v.queue.filter((x) => !x.decision).length,
+              ],
               [
                 "resume",
                 "Resume versions",
@@ -452,7 +456,7 @@ function App() {
           </div>
           <span className="status">
             <i />
-            Private Studio
+            {view.profile}
           </span>
           <a
             className="btn"

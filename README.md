@@ -1,5 +1,17 @@
 # G Shankar 2.0 · Night Sky
 
+## Studio launchers · 27 December 2026
+
+| Profile | Windows launcher | Studio / preview / candidate | Publishing |
+|---|---|---|---|
+| Owner | [Start Owner Studio.cmd](Start%20Owner%20Studio.cmd) | 3400 / 3401 / 3402 | Clean, verified production master only. Requires owner confirmation. |
+| Review only · Phase 7 | [Start G Shankar Studio.cmd](Start%20G%20Shankar%20Studio.cmd) | 3700 / 3701 / 3702 | Offline |
+| Review only · Phase 8 | [Start Phase 8 Review.cmd](Start%20Phase%208%20Review.cmd) | 3800 / 3801 / 3802 | Offline |
+
+On this feature branch use **Phase 8 Review** and its matching Stop launcher. Leave other running profiles alone. Each profile has a different private key. [Phase 8 local review](docs/g-shankar-2.0/phase-8/ACCEPTANCE.md) · [Candidate](http://localhost:3802) · [Review Studio](http://localhost:3800)
+
+Phase 7 was released at `91ca81d`. Its historic acceptance records below reflect the earlier local review. Phase 8 remains local.
+
 [Visit the portfolio](https://www.gshankar.me/) · [Steer a star tracker](https://www.gshankar.me/projects/event-based-star-tracking#demo) · [Position a robot arm](https://www.gshankar.me/projects/vision-guided-diff-physics#demo) · [Check a supplier quote](https://www.gshankar.me/projects/ownerpilot-ai-operating-copilot#demo)
 
 ![Night Sky with the portrait, résumé and project shortcuts](docs/g-shankar-2.0/phase-6/images/home.webp)

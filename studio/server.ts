@@ -1,5 +1,7 @@
 import type { LiveServices } from "./publish/live";
 import { publishAction, rehearsalAccess } from "./publish/jobs";
+import { productionAllowed, ownerProfile } from "./paths";
+import { queue } from "./advisories";
 import { described } from "./editorial";
 import sharp from "sharp";
 import { createServer, type IncomingMessage } from "node:http";
@@ -54,7 +56,10 @@ export function state(db: Store, preview: number) {
     ...relations,
     preview,
     missing: report.errors,
+    profile: ownerProfile ? "Owner" : "Review only",
+    canPublish: productionAllowed(),
     warnings: report.warnings,
+    queue: queue(db, docs, report.warnings, relations.edges),
     activity: db.db
       .prepare("SELECT * FROM activity ORDER BY sequence DESC LIMIT 40")
       .all(),

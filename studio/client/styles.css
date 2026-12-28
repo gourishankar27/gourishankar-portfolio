@@ -1229,3 +1229,22 @@ pre:focus-visible,
     white-space: pre-wrap;
   }
 }
+
+.queue details {
+  margin-block: 12px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 100px;
+}
+.queue summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--mint);
+}
+.queue .actions {
+  gap: 12px;
+}
+.queue .reminder {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}

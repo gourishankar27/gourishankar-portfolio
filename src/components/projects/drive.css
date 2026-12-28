@@ -11,19 +11,19 @@
   --panel: #0f1b2c;
   --mono: ui-monospace, Consolas, monospace;
 }
-.drive .lab,
+.drive .driveGrid,
 .drive details {
   color: var(--white);
   color-scheme: dark;
 }
-.drive .lab h4,
-.drive .lab p,
+.drive .driveGrid h4,
+.drive .driveGrid p,
 .drive .math p {
   margin: 0;
   color: inherit;
   line-height: 1.45;
 }
-.drive .lab h4 {
+.drive .driveGrid h4 {
   font-size: 1.1rem;
 }
 .drive .lesson h4 {
@@ -71,14 +71,14 @@
 .drive .examples td {
   font-family: var(--mono);
 }
-.drive .lab {
+.drive .driveGrid {
   display: grid;
   grid-template-columns: 1.36fr 1fr;
   gap: 18px;
   align-items: stretch;
 }
 .drive .stage,
-.drive .controls,
+.drive .driveControls,
 .drive details {
   border: 1px solid var(--edge);
   border-radius: 20px;
@@ -148,7 +148,7 @@
   background: #0c1828;
   font-size: 13px;
 }
-.drive .controls {
+.drive .driveControls {
   padding: 21px 24px 19px;
 }
 .drive button,
@@ -339,11 +339,11 @@
   letter-spacing: 1px;
 }
 
-.drive .lab {
+.drive .driveGrid {
   grid-template-columns: minmax(0, 1.25fr) minmax(316px, 1fr);
   gap: 12px;
 }
-.drive .controls {
+.drive .driveControls {
   padding: 14px;
 }
 .drive .presets button {
@@ -370,14 +370,14 @@
   font-size: 12px;
 }
 @container (max-width:695px) {
-  .drive .lab,
+  .drive .driveGrid,
   .drive .math {
     grid-template-columns: 1fr;
   }
   .drive .board {
     max-width: 510px;
   }
-  .drive .controls {
+  .drive .driveControls {
     padding: 16px;
   }
   .drive .tabs span,
@@ -398,7 +398,7 @@
   .drive .code {
     display: none;
   }
-  .drive .controls {
+  .drive .driveControls {
     padding: 12px;
   }
   .drive .eq {
@@ -421,5 +421,27 @@
   }
   .drive svg {
     forced-color-adjust: none;
+  }
+}
+
+.drive .actions {
+  margin: 12px 0;
+}
+.drive .driveControls .row {
+  margin-bottom: 8px;
+}
+.drive h3 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.035em;
+}
+.drive .driveControls .metric {
+  margin-bottom: 0;
+}
+.drive .lesson p {
+  color: var(--muted);
+}
+@media (forced-colors: active) {
+  .drive .tabs input:checked + span {
+    outline: 2px solid Highlight;
   }
 }

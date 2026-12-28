@@ -33,6 +33,10 @@ export function ReleaseReview({ view, notify }: Props) {
   }, [plan, stale]);
   return (
     <section className="card">
+      <span className="eyebrow">
+        {view.profile} ·{" "}
+        {view.canPublish ? "Production review required" : "Publishing disabled"}
+      </span>
       <div className="between">
         <h2>What will visitors see?</h2>
         <button onClick={refresh}>Refresh comparison</button>

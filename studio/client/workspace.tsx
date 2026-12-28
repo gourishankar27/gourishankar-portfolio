@@ -48,7 +48,7 @@ export function Workspace(props: Props) {
       </>
     );
   if (["backup", "system"].includes(page)) return <Operations {...props} />;
-  if (page === "health") return <Health view={view} />;
+  if (page === "health") return <Health {...props} />;
   if (page === "brief") return <ApplicationBrief view={view} />;
   if (page === "write") return <Writing {...props} />;
   if (page === "media") return <Library view={view} />;
@@ -186,6 +186,11 @@ function Editor({ view, d, notify, refresh }: Props & { d: Doc }) {
     <>
       <div className="between">
         <div>
+          {location.hash.endsWith("/review") && (
+            <a className="btn" href={"#health/" + d.key}>
+              ← Return to review queue
+            </a>
+          )}
           <a href={"#" + d.kind}>
             <ChevronLeft />
             {modules[d.kind][0]}

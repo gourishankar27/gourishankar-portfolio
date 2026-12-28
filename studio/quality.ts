@@ -164,6 +164,14 @@ export function health(docs: Doc[]) {
         )
       )
         fail("Check the local source and rights");
+      if (
+        v.date &&
+        (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.date)) ||
+          !Number.isFinite(Date.parse(String(v.date))) ||
+          new Date(String(v.date)).toISOString().slice(0, 10) !== v.date ||
+          Date.parse(String(v.date)) > Date.now())
+      )
+        fail("Use the documented source date or leave it unknown");
       if (!v.date || Date.parse(String(v.date)) < Date.now() - 31536000000)
         warn("Review the source date");
       if (d.rev !== d.live)

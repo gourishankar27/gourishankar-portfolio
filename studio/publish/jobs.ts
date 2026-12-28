@@ -12,7 +12,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { existsSync } from "node:fs";
 import { z } from "zod";
 import { toDataURL } from "qrcode";
-import { child } from "../paths";
+import { child, productionAllowed } from "../paths";
 import { now } from "../model";
 import type { Store } from "../db";
 import { diff, prepare } from "../release";
@@ -385,7 +385,7 @@ export function statusPage(db: Store) {
   return {
     queue,
     localPort,
-    offline: process.env.STUDIO_OFFLINE === "1",
+    offline: !productionAllowed(),
     productionLinks: Object.fromEntries(
       queue
         .filter((j) => j.target === liveChannel)

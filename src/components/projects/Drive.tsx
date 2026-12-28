@@ -227,7 +227,7 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
         Initial left strafe shown. Compare the examples and equations below
         without scripts.
       </noscript>
-      <div className="lab">
+      <div className="driveGrid">
         <section className="stage" aria-label="Wheel speeds">
           <div className="topline">
             <h4>Wheel speeds</h4>
@@ -280,7 +280,7 @@ export default function Drive({ copy = defaultDrive }: { copy?: DriveCopy }) {
             <span data-applied>{body(applied)}</span>
           </div>
         </section>
-        <section className="controls" aria-label="Drive command">
+        <section className="driveControls" aria-label="Drive command">
           <div className="row">
             <h4>Drive command</h4>
             <button
