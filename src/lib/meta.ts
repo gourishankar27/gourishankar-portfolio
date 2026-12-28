@@ -10,11 +10,15 @@ export function meta(
   const page = pages.find((x) => x.path === path);
   title = page?.title || title;
   description = page?.description || description;
-  const image =
-    page?.image ||
-    (path.startsWith("/projects/")
-      ? absoluteUrl("/share/" + path.slice(10) + ".jpg")
-      : ogImageUrl({ title, subtitle: siteConfig.role }));
+  const image = path.startsWith("/articles/")
+    ? absoluteUrl(
+        "/api/og?article=" +
+          encodeURIComponent(path.slice("/articles/".length)),
+      )
+    : page?.image ||
+      (path.startsWith("/projects/")
+        ? absoluteUrl("/share/" + path.slice(10) + ".jpg")
+        : ogImageUrl({ title, subtitle: siteConfig.role }));
   return {
     title,
     description,

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { articles } from "@/content/articles";
 import { siteConfig } from "@/lib/seo";
 
 export const runtime = "nodejs";
@@ -10,9 +11,23 @@ function clampText(text: string, max: number): string {
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const title = clampText(searchParams.get("title") ?? siteConfig.name, 72);
+  // Article cards follow the current export, including withdrawals.
+  const slugs = searchParams.getAll("article");
+  const article =
+    slugs.length === 1 ? articles.find((a) => a.slug === slugs[0]) : undefined;
+  if (slugs.length && !article)
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
+  const title = clampText(
+    article?.title ?? searchParams.get("title") ?? siteConfig.name,
+    72,
+  );
   const subtitle = clampText(
-    searchParams.get("subtitle") ?? siteConfig.role,
+    article
+      ? siteConfig.role
+      : (searchParams.get("subtitle") ?? siteConfig.role),
     96,
   );
 
@@ -90,6 +105,7 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
+      ...(article && { headers: { "Cache-Control": "no-store" } }),
     },
   );
 }

@@ -1,3 +1,5 @@
+import { meta } from "../src/lib/meta";
+import { GET } from "../src/app/api/og/route";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
@@ -7,6 +9,26 @@ import { Store } from "../studio/db";
 import { compose } from "../studio/project";
 import { health } from "../studio/quality";
 import { recommended } from "../src/lib/journal";
+test("Article previews resolve from the public snapshot and never trust a title override", async () => {
+  const m = meta(
+    "/articles/sample-absent",
+    "Example heading",
+    "Example summary",
+    "article",
+  );
+  const image = new URL(
+    "/api/og?article=sample-absent",
+    "https://www.gshankar.me",
+  );
+  assert.deepEqual(m.twitter?.images, [image.href]);
+  assert.equal((m.openGraph?.images as { url: string }[])[0].url, image.href);
+  image.searchParams.set("title", "Example heading");
+  const response = await GET(new Request(image));
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  image.searchParams.append("article", "duplicate");
+  assert.equal((await GET(new Request(image))).status, 404);
+});
 test("Journal edits are versioned and project citations stay attached", (t) => {
   const db = new Store(mkdtempSync(join(tmpdir(), "journal8-")));
   t.after(() => db.close());
