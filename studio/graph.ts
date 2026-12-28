@@ -85,6 +85,7 @@ export function graph(docs: Item[]) {
       for (const r of docs)
         if (
           [
+            "home",
             "role",
             "story",
             "resume",

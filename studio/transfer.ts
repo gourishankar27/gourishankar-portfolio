@@ -45,6 +45,20 @@ function validate(raw: unknown) {
   for (const f of data.figures)
     if (!String(fields.body).includes("](" + f.path + ")"))
       throw Error("Unrelated figure");
+  for (const link of String(fields.body).matchAll(/\]\(([^)]+)\)/g)) {
+    const target = link[1];
+    if (
+      !/^(?:https:\/\/[^@\\\s]+|\/(?!\/)[\w./?#=&-]+|#[\w-]+)$/.test(target) ||
+      target.includes("..")
+    )
+      throw Error("Unexpected article destination");
+  }
+  if (
+    /(?:\\{2,}|(?:^|[\s("''])\.\.[\\/]|(?:^|[\s("''])\/(?:etc|mnt|tmp|var|root)\/)/i.test(
+      String(fields.body),
+    )
+  )
+    throw Error("Remove local paths");
   return { ...data, article: fields };
 }
 export async function pack(db: Store, key: string, selected: unknown) {

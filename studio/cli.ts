@@ -1,3 +1,4 @@
+import { proposePhase7 } from "./phase7";
 import { readdirSync } from "node:fs";
 import {
   latest,
@@ -232,6 +233,10 @@ async function main() {
       console.log(
         JSON.stringify(await publishAction(db, payload, true), null, 2),
       );
+      return;
+    }
+    if (command === "phase7-plan" || command === "phase7-stage") {
+      console.log(proposePhase7(db, command === "phase7-stage"));
       return;
     }
     if (command === "reconcile") {

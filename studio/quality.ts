@@ -76,6 +76,15 @@ export function health(docs: Doc[]) {
       )
         fail("Malformed claim reference");
     }
+    if (d.kind === "article") {
+      for (const token of JSON.stringify(v).matchAll(
+        /\{\{([a-z0-9-]+)(?::[a-z]+)?\}\}/g,
+      )) {
+        const m = docs.find((x) => x.key === "measurement:" + token[1]);
+        if (m && !(v.projectIds as string[]).includes(String(m.data.project)))
+          fail("Add the project for " + token[1] + " to the article");
+      }
+    }
     if (d.kind === "role" && d.id !== v.resume)
       fail("Profile and résumé must match");
     if (d.kind === "story") {
@@ -115,7 +124,7 @@ export function health(docs: Doc[]) {
       if (v.denominator && v.sampleSize !== v.denominator)
         fail("Reconcile sample size and denominator");
       if (
-        String(v.source).startsWith("/") &&
+        /^\/[^?#]+\.[a-z0-9]+(?:$|[?#])/i.test(String(v.source)) &&
         !docs.some(
           (x) =>
             x.kind === "media" &&

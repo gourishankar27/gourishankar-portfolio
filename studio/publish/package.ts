@@ -74,6 +74,21 @@ export function entries(docs: Doc[]): Entry[] {
 }
 export function snapshot(db: Store) {
   const data = compose(db);
+  for (const key of [
+    "role:robotics",
+    "role:ai",
+    "story:contact-story",
+    "story:investigation",
+    "measurement:latency-base",
+    "measurement:latency-corrected",
+    "measurement:stop-error",
+  ]) {
+    if (!data.docs.some((d) => d.key === key))
+      throw Error(
+        "Required public record missing. Review the Phase 7 migration and withdrawals. " +
+          key,
+      );
+  }
   const rows = entries(data.docs);
   const { edges } = graph(data.docs);
   const media = data.docs.filter((d) => d.kind === "media");

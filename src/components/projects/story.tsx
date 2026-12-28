@@ -64,7 +64,12 @@ export function CopyStep({ path }: { path: string }) {
       <button
         className="secondary"
         onClick={async () => {
-          const url = new URL(path, location.origin).href;
+          const url = new URL(
+            path,
+            new URLSearchParams(location.search).has("version")
+              ? "https://www.gshankar.me"
+              : location.origin,
+          ).href;
           try {
             await navigator.clipboard.writeText(url);
             set("Link copied");

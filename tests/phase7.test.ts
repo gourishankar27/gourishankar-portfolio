@@ -12,6 +12,14 @@ import { upload } from "../studio/files";
 import { pack, transfer } from "../studio/transfer";
 import { operations } from "../studio/operations";
 import { productionAllowed } from "../studio/paths";
+import { impact, reviewKey } from "../studio/impact";
+import { publishAction } from "../studio/publish/jobs";
+import { push, production, samePublicFile } from "../studio/publish/live-git";
+import { store } from "../studio/paths";
+import { expected, readings } from "../src/lib/rfq";
+import { proposePhase7 } from "../studio/phase7";
+import { diff } from "../studio/release";
+import { randomUUID } from "node:crypto";
 const fixture = () => {
   const db = new Store(mkdtempSync(join(tmpdir(), "gs-review-")));
   db.initialize("");
@@ -187,4 +195,101 @@ test("One draft, selected figure, cancellation, conflict, stale import, retries 
     emit(to, join(to.dir, "before"), before),
     emit(to, join(to.dir, "after")),
   );
+});
+test("Review groups independent approvals, suppresses private words and invalidates stale comparisons", async (t) => {
+  const db = fixture();
+  t.after(() => db.close());
+  assert.deepEqual(impact(db).pages, {});
+  assert.equal(proposePhase7(db).count, 0);
+  const initial = reviewKey(db);
+  db.save([article]);
+  assert.notEqual(initial, reviewKey(db));
+  assert.equal(impact(db).excluded, 1);
+  for (const key of ["measurement:flange-error", "role:ai"]) {
+    const d = db.get(key);
+    db.save([
+      {
+        ...d,
+        base: d.rev,
+        data: {
+          ...d.data,
+          ...(d.kind === "role"
+            ? { intro: "Fixture approval" }
+            : { value: 0.816 }),
+        },
+      },
+    ]);
+    db.transition(key, 2, "review");
+    db.transition(key, 2, "approved", true);
+  }
+  const r = impact(db);
+  assert.ok(
+    r.pages["/work/ai"] &&
+      r.pages["/work/robotics"] &&
+      r.pages["/projects/vision-guided-diff-physics"],
+  );
+  assert.doesNotMatch(
+    JSON.stringify([r, diff(db)]),
+    /local-fixture|Local note|Synthetic trial/,
+  );
+  assert.match(JSON.stringify(r), /0.816/);
+  for (const source of ["Search Console", "Lighthouse", "Usability"])
+    await operations(db, {
+      action: "report",
+      report: {
+        source,
+        date: "2026-12-27",
+        metric: "Test aggregate",
+        value: 2,
+      },
+    });
+  assert.equal(db.setting("reports").length, 3);
+});
+test("Pinned procedure totals reconcile and conflicting aggregate or source blocks release", (t) => {
+  const db = fixture();
+  t.after(() => db.close());
+  assert.deepEqual(expected, { a: 51, b: 56, d: 52, lines: 324, target: 57 });
+  assert.deepEqual(
+    readings.slice(1).map((x) => x.total - x.d),
+    [0, 0, 0, 5, 3],
+  );
+  for (const patch of [{ value: 51 }, { revision: "other" }]) {
+    const docs = db
+      .all()
+      .map((d) =>
+        d.key === "measurement:rfq-d"
+          ? { ...d, data: { ...d.data, ...patch } }
+          : d,
+      );
+    assert.ok(health(docs).errors.length);
+  }
+});
+test("Feature branch denies direct production release calls. SVG line endings compare without ignoring byte changes", async (t) => {
+  const db = fixture();
+  t.after(() => db.close());
+  await assert.rejects(
+    push(process.cwd(), production, "a".repeat(40)),
+    /disabled/,
+  );
+  await assert.rejects(
+    publishAction(db, { op: "reviewLive" }, false),
+    /original Windows Studio profile|disabled/i,
+  );
+  await assert.rejects(
+    publishAction(
+      db,
+      {
+        op: "goLive",
+        fingerprint: "a".repeat(64),
+        request: randomUUID(),
+        confirmed: true,
+      },
+      false,
+    ),
+    /disabled|original Windows Studio profile/i,
+  );
+  const digest = store(db.dir, Buffer.from("abc\n"));
+  assert.ok(samePublicFile(db, "file.svg", Buffer.from("abc\r\n"), digest));
+  assert.ok(!samePublicFile(db, "file.svg", Buffer.from("abcd\r\n"), digest));
+  assert.ok(!samePublicFile(db, "file.pdf", Buffer.from("abc\r\n"), digest));
 });

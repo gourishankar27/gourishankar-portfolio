@@ -28,6 +28,8 @@ export function productionAllowed() {
   try {
     return (
       git("symbolic-ref", "HEAD") === "refs/heads/master" &&
+      git("rev-parse", "HEAD") ===
+        git("rev-parse", "refs/remotes/origin/master") &&
       resolve(git("rev-parse", "--show-toplevel")) === root &&
       git("remote", "get-url", "origin") ===
         "https://github.com/gourishankar27/gourishankar-portfolio.git" &&
@@ -86,7 +88,11 @@ function protectOriginal(dir: string) {
       owner,
       existsSync(dir) ? realpathSync(dir) : resolve(dir),
     );
-    if (!diff || (!isAbsolute(diff) && !diff.startsWith("..")))
+    if (
+      !diff ||
+      (!isAbsolute(diff) &&
+        (!diff.startsWith("..") || /^\.\.(?:[\\/]\.\.)*$/.test(diff)))
+    )
       throw Error("Owner profile excluded from local rehearsal");
   }
   const original = resolve(

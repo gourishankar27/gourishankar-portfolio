@@ -455,6 +455,8 @@
 .rfqStudy .actions .actions {
   margin: 0;
 }
+.rfqStudy .actions .secondary,
+.rfqStudy .actions .secondary:hover,
 .rfqStudy button {
   border: 1px solid #45606f;
   border-radius: 8px;

@@ -25,7 +25,7 @@ import { encryptedCopies } from "./backup";
 import { create } from "./create";
 import { upload } from "./files";
 import { compose } from "./project";
-import { blob } from "./paths";
+import { blob, hash } from "./paths";
 export function state(db: Store, preview: number) {
   const docs = described(db.all()),
     relations = graph(docs);
@@ -286,7 +286,9 @@ export async function serve(
             const content = JSON.parse(JSON.stringify(records), (_, v) =>
               typeof v === "string" &&
               assets.has(v) &&
-              (!existsSync("public" + v) || v.startsWith("/resumes/"))
+              (!existsSync("public" + v) ||
+                v.startsWith("/resumes/") ||
+                hash(readFileSync("public" + v)) !== assets.get(v))
                 ? "/api/file/" + assets.get(v) + "/" + v.split("/").at(-1)
                 : v,
             );
