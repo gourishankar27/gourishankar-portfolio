@@ -206,7 +206,8 @@ export function readDeployment(
   };
 }
 export function vercel(db: Store, g: Grant): Provider {
-  if (process.env.STUDIO_OFFLINE === "1") throw Error("External publishing is disabled");
+  if (process.env.STUDIO_OFFLINE === "1")
+    throw Error("External publishing is disabled");
   independent(g);
   const working = child(db.dir, "inspection");
   mkdirSync(working, { recursive: true });

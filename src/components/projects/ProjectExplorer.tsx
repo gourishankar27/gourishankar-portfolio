@@ -31,7 +31,8 @@ export function ProjectExplorer({ projects }: { projects: CardData[] }) {
     else history.pushState(null, "", url);
   }
   const active =
-    f.trials || f.discipline ||
+    f.trials ||
+    f.discipline ||
     f.tags.length ||
     f.tech ||
     f.q ||
@@ -51,7 +52,14 @@ export function ProjectExplorer({ projects }: { projects: CardData[] }) {
             </button>
           ))}
         </div>
-        <button type="button" className="trialFilter" aria-pressed={f.trials} onClick={()=>update("evidence",f.trials?"":"hardware-trials")}>Hardware trials</button>
+        <button
+          type="button"
+          className="trialFilter"
+          aria-pressed={f.trials}
+          onClick={() => update("evidence", f.trials ? "" : "hardware-trials")}
+        >
+          Hardware trials
+        </button>
         <select
           className="discipline"
           aria-label="Discipline"
@@ -153,11 +161,11 @@ export function ProjectExplorer({ projects }: { projects: CardData[] }) {
       </div>
       <div className={active ? "selection" : "sr"} role="status">
         {results.length
-          ? results.length + (results.length===1?" project":" projects")
+          ? results.length + (results.length === 1 ? " project" : " projects")
           : "No matching projects."}{" "}
         {[
           f.category === "All" ? "" : f.category,
-          f.trials?"Hardware trials":"",
+          f.trials ? "Hardware trials" : "",
           f.tech,
           ...f.tags,
           f.featured ? "Featured only" : "",

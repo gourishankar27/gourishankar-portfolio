@@ -10,14 +10,25 @@ import { achievements } from "../src/data/achievements";
 import { skillCategories } from "../src/data/skills";
 import { readFileSync } from "node:fs";
 test("Legacy content survives the scoped star summary and IEEE metadata corrections", () => {
- const old=baseline(), current=getAllProjects();
- const id="event-based-star-tracking";
- const revised=current.find(p=>p.id===id)!.summary;
- assert.match(revised,/372 batches.*8\.47 to 8\.17 ms.*reference orientation/);
- assert.deepEqual(current,old.map(p=>p.id===id?{...p,summary:revised}:p));
- const updated=JSON.parse(readFileSync("src/snapshot/publications.json","utf8"));
- assert.equal(updated.length,publications.length);
- for (const [i,row] of publications.entries())for(const k of ["id","title","year","abstract","type"] as const)assert.equal(updated[i][k],row[k]);
+  const old = baseline(),
+    current = getAllProjects();
+  const id = "event-based-star-tracking";
+  const revised = current.find((p) => p.id === id)!.summary;
+  assert.match(
+    revised,
+    /372 batches.*8\.47 to 8\.17 ms.*reference orientation/,
+  );
+  assert.deepEqual(
+    current,
+    old.map((p) => (p.id === id ? { ...p, summary: revised } : p)),
+  );
+  const updated = JSON.parse(
+    readFileSync("src/snapshot/publications.json", "utf8"),
+  );
+  assert.equal(updated.length, publications.length);
+  for (const [i, row] of publications.entries())
+    for (const k of ["id", "title", "year", "abstract", "type"] as const)
+      assert.equal(updated[i][k], row[k]);
   for (const [key, rows] of Object.entries({
     resumes,
     education,

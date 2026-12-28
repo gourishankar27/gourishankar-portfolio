@@ -117,7 +117,8 @@ function currentBase(db: Store, service: LiveServices) {
 function profile(db: Store, s: LiveServices) {
   if (
     s.workspace.origin === remote &&
-    (process.env.STUDIO_OFFLINE === "1" || s !== live ||
+    (process.env.STUDIO_OFFLINE === "1" ||
+      s !== live ||
       db.dir !==
         resolve(process.env.LOCALAPPDATA || "", "GShankarStudioPhase4"))
   )

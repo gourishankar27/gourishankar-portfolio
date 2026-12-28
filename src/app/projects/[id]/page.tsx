@@ -17,7 +17,7 @@ import { Chart } from "@/content/Charts";
 import { config } from "@/labs/configuration";
 import { Lab } from "@/labs/Lab";
 import { demoFor } from "@/labs/catalog";
-import {ContactStory} from "@/components/projects/ContactStory";
+import { ContactStory } from "@/components/projects/ContactStory";
 import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
 import { StoryRail } from "@/components/projects/StoryRail";
 import { articles } from "@/content/articles";
@@ -42,10 +42,23 @@ export default async function ProjectPage({ params }: Props) {
   const demo = demoFor(id),
     all = getAllProjects(),
     next = all[(all.findIndex((item) => item.id === id) + 1) % all.length];
-  const proof=demo.customEvidence?undefined:evidence[demo.model];
-  const resume=demo.cat === "AI"?"/about?resume=ai#resume":"/about?resume=robotics#resume";
-  const destinations=new Set(["/about#contact",resume,"#case-study",proof?.reference,"#"+proof?.source]);
-  const resources=p.links?.filter(l=>{if(destinations.has(l.href))return false;destinations.add(l.href);return true});
+  const proof = demo.customEvidence ? undefined : evidence[demo.model];
+  const resume =
+    demo.cat === "AI"
+      ? "/about?resume=ai#resume"
+      : "/about?resume=robotics#resume";
+  const destinations = new Set([
+    "/about#contact",
+    resume,
+    "#case-study",
+    proof?.reference,
+    "#" + proof?.source,
+  ]);
+  const resources = p.links?.filter((l) => {
+    if (destinations.has(l.href)) return false;
+    destinations.add(l.href);
+    return true;
+  });
   const sections = p.sections ?? [],
     posts = articles.filter((a) => a.projectIds.includes(id));
   return (
@@ -78,7 +91,9 @@ export default async function ProjectPage({ params }: Props) {
       <p className="brief">
         {demo.pitch}{" "}
         {demo.template ? demo.contribution : introductions[demo.model]}{" "}
-        <a className="textlink" href="#demo">Try demo ↓</a>{" "}
+        <a className="textlink" href="#demo">
+          Try demo ↓
+        </a>{" "}
         {!demo.template && demo.model === "sphere" && (
           <a className="textlink" href="#research-story">
             Seven research chapters ↓
@@ -86,16 +101,36 @@ export default async function ProjectPage({ params }: Props) {
         )}
       </p>
       <Chips list={demo.skills} />
-      {proof?.headline && <aside className="scope" aria-label="Project evidence">
-        <div><span className="cap">{proof.evaluation}</span><h2>{proof.headline}</h2></div>
-        <div><p>{proof.scope}</p>
-          <nav aria-label="Evidence sources" className="proofLinks">
-            <a href={"#"+proof.source}>Source &amp; conditions ↓</a>
-            {proof.reference && <a href={proof.reference}>{proof.referenceLabel} ↗</a>}
-            {demo.model==="arm" && <><a href="#identification">Stopping forecast · 2.834 mm RMSE ↓</a><a href="#contact-story">Explore contact ↓</a></>}
-            {demo.model==="drone" && <a href="/projects/autonomous-drone-navigation/results-summary.png">Landing figure ↗</a>}
-          </nav></div>
-      </aside>}
+      {proof?.headline && (
+        <aside className="scope" aria-label="Project evidence">
+          <div>
+            <span className="cap">{proof.evaluation}</span>
+            <h2>{proof.headline}</h2>
+          </div>
+          <div>
+            <p>{proof.scope}</p>
+            <nav aria-label="Evidence sources" className="proofLinks">
+              <a href={"#" + proof.source}>Source &amp; conditions ↓</a>
+              {proof.reference && (
+                <a href={proof.reference}>{proof.referenceLabel} ↗</a>
+              )}
+              {demo.model === "arm" && (
+                <>
+                  <a href="#identification">
+                    Stopping forecast · 2.834 mm RMSE ↓
+                  </a>
+                  <a href="#contact-story">Explore contact ↓</a>
+                </>
+              )}
+              {demo.model === "drone" && (
+                <a href="/projects/autonomous-drone-navigation/results-summary.png">
+                  Landing figure ↗
+                </a>
+              )}
+            </nav>
+          </div>
+        </aside>
+      )}
       <Lab demo={demo} />
       {config(id)?.documentation && (
         <a className="textlink" href={config(id).documentation}>
@@ -128,7 +163,11 @@ export default async function ProjectPage({ params }: Props) {
           ) : (
             <Evidence model={demo.model} />
           )}
-          {demo.customEvidence && <a className="textlink" href={"#"+demo.customEvidence.source}>Source &amp; conditions ↓</a>}
+          {demo.customEvidence && (
+            <a className="textlink" href={"#" + demo.customEvidence.source}>
+              Source &amp; conditions ↓
+            </a>
+          )}
         </section>
       </div>
       <div className="links">
@@ -144,13 +183,7 @@ export default async function ProjectPage({ params }: Props) {
             {l.label}
           </a>
         ))}
-        <Link
-          prefetch={false}
-          className="textlink"
-          href={
-            resume
-          }
-        >
+        <Link prefetch={false} className="textlink" href={resume}>
           {demo.cat === "AI" ? "AI" : "Robotics"} résumé →
         </Link>
         <Link prefetch={false} className="textlink" href="/about#contact">
@@ -161,7 +194,15 @@ export default async function ProjectPage({ params }: Props) {
         </a>
       </div>
       {!demo.template && demo.model === "sphere" && <Research />}
-      {demo.model==="arm" && proof?.failure && <ContactStory failure={proof.failure} source={p.links?.find(l=>l.href.endsWith("PHASE6A1_VALIDATION.md"))?.href||"#controllability"}/>}
+      {demo.model === "arm" && proof?.failure && (
+        <ContactStory
+          failure={proof.failure}
+          source={
+            p.links?.find((l) => l.href.endsWith("PHASE6A1_VALIDATION.md"))
+              ?.href || "#controllability"
+          }
+        />
+      )}
       <div id="measurements">
         {extras.measurements
           .filter((m) => m.project === id)
@@ -209,7 +250,22 @@ export default async function ProjectPage({ params }: Props) {
               <dl className="metrics">
                 {p.metrics.map((m) => (
                   <div key={m.label}>
-                    <dt>{demo.model==="arm" && /stop|flange/i.test(m.label)?<a className="textlink" href={/stop/i.test(m.label)?"#identification":"#execution"}>{m.label} ↓</a>:m.label}</dt>
+                    <dt>
+                      {demo.model === "arm" && /stop|flange/i.test(m.label) ? (
+                        <a
+                          className="textlink"
+                          href={
+                            /stop/i.test(m.label)
+                              ? "#identification"
+                              : "#execution"
+                          }
+                        >
+                          {m.label} ↓
+                        </a>
+                      ) : (
+                        m.label
+                      )}
+                    </dt>
                     <dd>{m.value}</dd>
                     <dd>{m.context}</dd>
                   </div>
@@ -230,8 +286,17 @@ export default async function ProjectPage({ params }: Props) {
           ))}
         </article>
       </div>
-      <div id={demo.model==="drone"?"trial-figure":undefined}><ProjectMediaGallery media={p.media} /></div>
-      {!demo.template && (demo.model==="arm"?<a id="failure" className="textlink" href="#contact-story">Revisit the contact failure ↑</a>:<Failure model={demo.model} />)}
+      <div id={demo.model === "drone" ? "trial-figure" : undefined}>
+        <ProjectMediaGallery media={p.media} />
+      </div>
+      {!demo.template &&
+        (demo.model === "arm" ? (
+          <a id="failure" className="textlink" href="#contact-story">
+            Revisit the contact failure ↑
+          </a>
+        ) : (
+          <Failure model={demo.model} />
+        ))}
       <div className="links">
         <Link className="textlink" href="/journal">
           Engineering Journal →

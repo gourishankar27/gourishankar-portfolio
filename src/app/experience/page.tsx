@@ -32,10 +32,24 @@ export default function Experience() {
           subtitle={e.company + " · " + e.location}
         >
           <p>{e.description}</p>
-          <p className="outcome">{e.bullets?.filter((b,i)=>e.id==="tata-advanced-systems"?/six-engineer|75%/.test(b):i===0).join(" ")}</p>
+          <p className="outcome">
+            {e.bullets
+              ?.filter((b, i) =>
+                e.id === "tata-advanced-systems"
+                  ? /six-engineer|75%/.test(b)
+                  : i === 0,
+              )
+              .join(" ")}
+          </p>
           <details className="record">
             <summary>Responsibilities and results</summary>
-            <Bullets items={e.bullets?.filter((b,i)=>e.id==="tata-advanced-systems"?!/six-engineer|75%/.test(b):i!==0)} />
+            <Bullets
+              items={e.bullets?.filter((b, i) =>
+                e.id === "tata-advanced-systems"
+                  ? !/six-engineer|75%/.test(b)
+                  : i !== 0,
+              )}
+            />
           </details>
           <Chips list={e.tech} />
           {e.id === "asu-research-assistant-nasa-alphacore" && (

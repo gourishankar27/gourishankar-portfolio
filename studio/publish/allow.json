@@ -22,6 +22,7 @@
   "src/app/proof.css",
   "src/app/publications/page.tsx",
   "src/app/robots.ts",
+  "src/app/share/[card]/route.tsx",
   "src/app/sitemap.ts",
   "src/approved/achievements.ts",
   "src/approved/education.ts",

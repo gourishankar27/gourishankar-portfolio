@@ -5,8 +5,8 @@ export interface Publication {
   venue: string;
   year: number;
   type?: "conference" | "journal" | "workshop" | "thesis" | "preprint";
-  link?: string;     // external link (IEEE, arXiv, etc.)
-  pdf?: string;      // local /public pdf path, if you add later
+  link?: string; // external link (IEEE, arXiv, etc.)
+  pdf?: string; // local /public pdf path, if you add later
   abstract?: string;
   bibtex?: string;
   pages?: string;

@@ -174,7 +174,7 @@ export default function Depth({
           }}
           aria-hidden="true"
           onCreated={({ gl }) => {
-            gl.domElement.setAttribute("aria-hidden","true");
+            gl.domElement.setAttribute("aria-hidden", "true");
             gl.domElement.addEventListener(
               "webglcontextlost",
               () => setLost(true),

@@ -232,7 +232,8 @@ export function source(
   writeFileSync(child(dir, "public", "release-id.txt"), id, { flag: "wx" });
   // Embed only public constants. No .env, project link or runtime Studio access.
   const mode = dest.environment;
-  const url = mode === "local" ? "https://www.gshankar.me" : "https://" + dest.host;
+  const url =
+    mode === "local" ? "https://www.gshankar.me" : "https://" + dest.host;
   write(child(dir, "src/snapshot/profile.json"), {
     ...(snap.data.records.profile as object),
     url,

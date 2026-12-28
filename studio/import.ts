@@ -19,7 +19,9 @@ export const targets = {
 export function seed(
   destination?: string,
   privateFolder = process.env.STUDIO_DRAFTS ??
-    (process.env.STUDIO_OFFLINE === "1" ? "" : join(root, "../gourishankar-portfolio-phase-2-qa/private")),
+    (process.env.STUDIO_OFFLINE === "1"
+      ? ""
+      : join(root, "../gourishankar-portfolio-phase-2-qa/private")),
 ) {
   const docs: Item[] = [],
     read = (file: string) => json("src/snapshot/" + file + ".json");

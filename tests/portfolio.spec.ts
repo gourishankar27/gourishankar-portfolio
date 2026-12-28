@@ -60,7 +60,11 @@ test("15 pages, unique titles, metadata, JSON-LD, chapters and seven viewport si
     ).toBe("https://www.gshankar.me" + url);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /api\/og/,
+      url === "/"
+        ? /\/share\/home\.jpg/
+        : i >= 7
+          ? new RegExp("/share/" + projects[i - 7].id + "\\.jpg")
+          : /api\/og/,
     );
     await expect(page.locator("#nav [aria-current]")).toHaveCount(1);
     expect(
@@ -80,7 +84,9 @@ test("15 pages, unique titles, metadata, JSON-LD, chapters and seven viewport si
       ).toEqual(["case-study", ...p.sections!.map((s) => s.id)]);
       for (const l of p.links ?? [])
         await expect(
-          page.locator('.detail>.links a[href="' + l.href + '"]').first(),
+          page
+            .locator('.detail :is(.links,.proofLinks) a[href="' + l.href + '"]')
+            .first(),
         ).toBeAttached();
     }
     for (const [width, height] of widths) {

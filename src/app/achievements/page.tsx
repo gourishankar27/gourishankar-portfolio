@@ -1,3 +1,4 @@
+import { getResume } from "@/approved/resumes";
 import { CareerLinks } from "@/components/CareerLinks";
 import { meta } from "@/lib/meta";
 import { Heading, Entry, Chips } from "@/components/UI";
@@ -29,7 +30,16 @@ export default function Achievements() {
           >
             <p>{a.description}</p>
             <Chips list={a.tags} />
-            {a.link && <a href={a.link} className="textlink">View supporting record ↗</a>}
+            {a.link && (
+              <a href={a.link} className="textlink">
+                View supporting record ↗
+              </a>
+            )}
+            {!a.link && /^(smart-india|national-innovation)/.test(a.id) && (
+              <a className="textlink" href={getResume("robotics").pdfPath}>
+                Listed in my robotics résumé · PDF ↗
+              </a>
+            )}
             {a.id.startsWith("ieee") && (
               <Link href="/publications" className="textlink">
                 Read the abstract →

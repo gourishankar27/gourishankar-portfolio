@@ -37,7 +37,11 @@ export default function Home() {
                 prefetch={false}
                 className={["primary", "secondary", "textlink"][i]}
                 key={i}
-                id={a.href === "/about#resume" ? "resume-pathways-title" : undefined}
+                id={
+                  a.href === "/about#resume"
+                    ? "resume-pathways-title"
+                    : undefined
+                }
                 href={a.href}
               >
                 {a.label}

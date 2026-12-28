@@ -1,4 +1,4 @@
-import {normalizeTechnology} from "./technology";
+import { normalizeTechnology } from "./technology";
 export type Answer = {
   id: string;
   label: string;
@@ -20,7 +20,7 @@ function clean(v: string) {
 export const lookup: SearchProvider = (q, data) => {
   const v =
     " " +
-    clean(normalizeTechnology(q.slice(0,220)))
+    clean(normalizeTechnology(q.slice(0, 220)))
       .replace(/artificial intelligence/g, "ai")
       .replace(/c plus plus/g, "c++") +
     " ";
@@ -47,8 +47,9 @@ export const lookup: SearchProvider = (q, data) => {
       !/(citycar|mission x|drone|ada)/.test(v)
     )
       return selected("drone", "goalie");
-    if(v.includes(" a* "))return selected("city");
-    if(v.includes(" moveit 2 "))return selected("panda");
+    if (v.includes(" a* ")) return selected("city");
+    if (v.trim() === "gazebo") return selected("city", "panda");
+    if (v.includes(" moveit 2 ")) return selected("panda");
     if (/\bros 2\b/.test(v)) return selected("city", "panda");
     if (v.includes(" c++ ") || v.includes(" cpp "))
       return selected("work", "panda");
@@ -71,7 +72,12 @@ export const lookup: SearchProvider = (q, data) => {
     .map((s) => {
       let score = s.terms.reduce(
         (n, t) =>
-          n + (v.includes(" " + clean(normalizeTechnology(t)) + " ") ? (t.includes(" ") ? 4 : 1) : 0),
+          n +
+          (v.includes(" " + clean(normalizeTechnology(t)) + " ")
+            ? t.includes(" ")
+              ? 4
+              : 1
+            : 0),
         0,
       );
       if (hasResume) {
