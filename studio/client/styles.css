@@ -1171,3 +1171,61 @@ pre:focus-visible,
   border: 1px solid #536774;
   border-radius: 10px;
 }
+
+.application .need {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-block: 18px;
+  overflow-wrap: anywhere;
+}
+.application .safeLinks {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  margin-bottom: 18px;
+}
+.application .printedNote {
+  display: none;
+}
+@media print {
+  body:has(.application),
+  .shell:has(.application),
+  .shell:has(.application) main,
+  .shell:has(.application) .body,
+  .application .card {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    height: auto;
+    color: #122132;
+    background: white;
+    border: 0;
+    font:
+      10pt/1.4 Arial,
+      sans-serif;
+    --dim: #1f3442;
+    --mint: #184953;
+    --sub: #334155;
+  }
+  .shell:has(.application) :is(aside, header, .notice),
+  .application :is(.privateInput, button, label, .actions, [role="status"]) {
+    display: none !important;
+  }
+  .application:before {
+    content: "PRIVATE · APPLICATION NOTES";
+    font-weight: bold;
+  }
+  .application .need {
+    break-inside: avoid;
+    grid-template-columns: 1fr 1.3fr;
+    padding-block: 8px;
+  }
+  .application .printedNote {
+    display: block;
+    white-space: pre-wrap;
+  }
+}

@@ -65,6 +65,7 @@ export const modules = {
   node: ["Constellation", Network],
   achievement: ["Achievements", Trophy],
   publication: ["Publications", BookMarked],
+  brief: ["Application brief", BriefcaseBusiness],
   write: ["Writing assistant", SquarePen],
   knowledge: ["Public assistant", MessagesSquare],
   seo: ["SEO", Search],

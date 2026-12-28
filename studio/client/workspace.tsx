@@ -7,6 +7,7 @@ import {
   Undo2,
   Plus,
 } from "lucide-react";
+import { ApplicationBrief } from "./brief";
 import { Listing, modules, type Page } from "./main";
 import { api, stamp, type View } from "./api";
 import { Health, Writing, Console, Inspect } from "./discovery";
@@ -48,6 +49,7 @@ export function Workspace(props: Props) {
     );
   if (["backup", "system"].includes(page)) return <Operations {...props} />;
   if (page === "health") return <Health view={view} />;
+  if (page === "brief") return <ApplicationBrief view={view} />;
   if (page === "write") return <Writing {...props} />;
   if (page === "media") return <Library view={view} />;
   return (
