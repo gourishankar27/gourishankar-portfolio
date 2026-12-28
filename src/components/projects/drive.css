@@ -13,6 +13,7 @@
 }
 .drive .driveGrid,
 .drive details {
+  --a: var(--mint);
   color: var(--white);
   color-scheme: dark;
 }
@@ -298,7 +299,8 @@
   border-radius: 14px;
   background: #0c1828;
 }
-.drive summary {
+.drive details summary {
+  color: var(--mint);
   font-weight: 560;
   padding: 16px 20px;
 }

@@ -250,7 +250,11 @@ export function Header({ notes }: { notes: Answer[] }) {
                 {a.label} →
               </Link>
               {a.id.startsWith("resume-") && (
-                <Link className="textlink" href={"/work/" + a.id.slice(7)}>
+                <Link
+                  prefetch={false}
+                  className="textlink"
+                  href={"/work/" + a.id.slice(7)}
+                >
                   {a.id.endsWith("ai")
                     ? "View applied AI work"
                     : "View robotics work"}{" "}
@@ -258,7 +262,11 @@ export function Header({ notes }: { notes: Answer[] }) {
                 </Link>
               )}
               {a.next && (
-                <Link className="textlink" href={a.next.source}>
+                <Link
+                  prefetch={false}
+                  className="textlink"
+                  href={a.next.source}
+                >
                   {a.next.label} →
                 </Link>
               )}
