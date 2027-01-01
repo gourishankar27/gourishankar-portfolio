@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { z } from "zod";
 import { initialize, type Store } from "./db";
 import { owner, Sessions, guard } from "./auth";
-import { compile } from "./bundle";
+import { compile, previewMedia } from "./bundle";
 import { graph } from "./graph";
 import { clean } from "./model";
 import {
@@ -293,8 +293,35 @@ export async function serve(
             readFileSync("public" + p),
             mime[p.split(".").at(-1)!] || "application/octet-stream",
           );
+        // WebKit may fetch video ranges without cookies. Only the checked-in
+        // public movie is served here. Studio uploads stay behind /api/.
+        const media = isPreview && previewMedia.get(p);
+        if (media && p === "/media/tour.mp4") {
+          const bytes = readFileSync(media);
+          res.setHeader("Accept-Ranges", "bytes");
+          if (!req.headers.range) {
+            res.setHeader("Content-Length", bytes.length);
+            return end(bytes, mime.mp4);
+          }
+          // Browsers request individual byte ranges to seek between chapters.
+          const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+          const start = Number(range?.[1]);
+          const last = bytes.length - 1;
+          const stop = range?.[2] ? Math.min(Number(range[2]), last) : last;
+          if (!range || start > stop) {
+            res.setHeader("Content-Range", "bytes */" + bytes.length);
+            return end("", mime.mp4, 416);
+          }
+          res.setHeader(
+            "Content-Range",
+            `bytes ${start}-${stop}/${bytes.length}`,
+          );
+          res.setHeader("Content-Length", stop - start + 1);
+          return end(bytes.subarray(start, stop + 1), mime.mp4, 206);
+        }
         if (p.startsWith("/api/")) {
           if (!sessions.valid(req)) return deny();
+          if (media) return end(readFileSync(media), mime.webp);
           if (isPreview && p === "/api/preview") {
             const version =
               url.searchParams.get("mode") === "approved"

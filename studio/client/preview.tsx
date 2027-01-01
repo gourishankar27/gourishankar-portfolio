@@ -1,3 +1,8 @@
+import { config } from "zod";
+
+// The private preview's CSP disallows generating code at runtime.
+config({ jitless: true });
+
 // Private preview runs the real route functions in the browser with shims for Next transport.
 async function boot() {
   const qs = new URLSearchParams(location.search);
