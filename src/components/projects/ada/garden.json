@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Seedlings",
+    "question": "Where should I order seedlings and when do orders close?",
+    "runs": [
+      {
+        "memory": true,
+        "documents": true,
+        "answer": "Order from the local nursery. [M1] Orders close on Friday at noon. [D1]",
+        "sources": [
+          {
+            "label": "M1",
+            "quote": "Order seedlings from the local nursery.",
+            "start": 0,
+            "end": 39
+          },
+          {
+            "label": "D1",
+            "quote": "Seedling orders close on Friday at noon.",
+            "start": 0,
+            "end": 40
+          }
+        ]
+      },
+      {
+        "memory": true,
+        "documents": false,
+        "answer": "Order from the local nursery. [M1] I need your garden notes to check the rest.",
+        "sources": [
+          {
+            "label": "M1",
+            "quote": "Order seedlings from the local nursery.",
+            "start": 0,
+            "end": 39
+          }
+        ]
+      },
+      {
+        "memory": false,
+        "documents": false,
+        "answer": "I don’t have any garden details in this request.",
+        "sources": []
+      }
+    ]
+  },
+  {
+    "name": "Raised bed",
+    "question": "How big is the raised bed and how far apart should the plants be?",
+    "runs": [
+      {
+        "memory": true,
+        "documents": true,
+        "answer": "Your raised bed measures 2.4 by 1.2 metres. [M1] Leave 30 cm between plants. [D1]",
+        "sources": [
+          {
+            "label": "M1",
+            "quote": "The raised bed measures 2.4 by 1.2 metres.",
+            "start": 0,
+            "end": 42
+          },
+          {
+            "label": "D1",
+            "quote": "Space the plants in the raised bed 30 cm apart.",
+            "start": 0,
+            "end": 47
+          }
+        ]
+      },
+      {
+        "memory": true,
+        "documents": false,
+        "answer": "Your raised bed measures 2.4 by 1.2 metres. [M1] I need your garden notes to check the rest.",
+        "sources": [
+          {
+            "label": "M1",
+            "quote": "The raised bed measures 2.4 by 1.2 metres.",
+            "start": 0,
+            "end": 42
+          }
+        ]
+      },
+      {
+        "memory": false,
+        "documents": false,
+        "answer": "I don’t have any garden details in this request.",
+        "sources": []
+      }
+    ]
+  }
+]

@@ -306,7 +306,14 @@ test("Models work with WebGL disabled, reduced motion, reset and keyboard", asyn
     // A key press can run before a server-rendered control accepts input.
     await expect(page.locator("#demo .reset")).toBeEnabled();
     const start = await reading.textContent();
-    const svg = await page.locator("#stage").innerHTML();
+    // ADA's chat is server rendered, then remounted by Reset. Compare the
+    // transcript, evidence and pressed state without React's hydration markers.
+    const stage = page.locator("#stage");
+    const snapshot = () =>
+      p.id === "adaptive-digital-assistant"
+        ? stage.ariaSnapshot()
+        : stage.innerHTML();
+    const initialStage = await snapshot();
     switch (demoFor(p.id).model) {
       case "sphere":
         await key("fov", "End");
@@ -339,6 +346,8 @@ test("Models work with WebGL disabled, reduced motion, reset and keyboard", asyn
         await expect(reading).toContainText("Beyond reach");
         break;
       case "memory":
+        await expect(page.locator("#reading")).toContainText("local nursery");
+        await click("Memory");
         await click("Approve");
         await click("MATLAB");
         await click("Ask ADA");
@@ -377,7 +386,7 @@ test("Models work with WebGL disabled, reduced motion, reset and keyboard", asyn
     }
     await click("Reset");
     await expect(reading, "Model " + i).toHaveText(start!);
-    expect(await page.locator("#stage").innerHTML()).toEqual(svg);
+    expect(await snapshot()).toEqual(initialStage);
   }
 });
 test("pointer, motion playback, pause, resume and unmount", async ({

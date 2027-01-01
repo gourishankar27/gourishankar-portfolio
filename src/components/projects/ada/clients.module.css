@@ -1,0 +1,50 @@
+.pair,
+.small {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.58;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.pair::before,
+.small::before {
+  content: "";
+  position: absolute;
+  inset: -12% -4%;
+  background: radial-gradient(ellipse, #9d70fe38, transparent 68%);
+  z-index: -1;
+  pointer-events: none;
+}
+.desktop,
+.phone {
+  position: absolute;
+  height: auto;
+  box-sizing: border-box;
+  border: 1px solid #a398da70;
+  background: #08091a;
+  box-shadow: 0 1.8cqw 4cqw #0303117d;
+}
+.desktop {
+  width: 89%;
+  left: 0;
+  top: 2%;
+  border-radius: 1.9cqw;
+}
+.phone {
+  width: 28.5%;
+  bottom: 0;
+  right: 0;
+  border-radius: 3.4cqw;
+  border: 0.65cqw solid #191b2d;
+  outline: 1px solid #b0a4d890;
+}
+.small {
+  width: 83%;
+  margin: auto;
+  top: 4%;
+}
+.small .phone {
+  width: 31%;
+  bottom: -2%;
+}
