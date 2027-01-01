@@ -6,6 +6,7 @@ import { Chips } from "../UI";
 import { questions } from "@/labs/questions";
 import { evidence } from "@/content/Evidence";
 import { demoFor } from "@/labs/catalog";
+import { Clients } from "./ada/Clients";
 export function ProjectCard({
   id,
   small = false,
@@ -18,6 +19,7 @@ export function ProjectCard({
   const item = demoFor(id),
     Title = small ? "h3" : "h2";
   const proof = projectProof(id, item, evidence);
+  const ada = id === "adaptive-digital-assistant";
   return (
     <Link
       prefetch={false}
@@ -26,32 +28,48 @@ export function ProjectCard({
       href={"/projects/" + id}
     >
       <div className="cover">
-        <Image
-          src={item.art || "/figures/" + (item.template || id) + ".svg"}
-          fill
-          sizes="(max-width: 760px) 90vw, (max-width: 1190px) 45vw, 30vw"
-          style={{ objectFit: "contain" }}
-          loading={eager ? "eager" : "lazy"}
-          unoptimized
-          alt=""
-          className="drawing"
-        />
+        {ada && !item.art ? (
+          <Clients compact />
+        ) : (
+          <Image
+            src={item.art || "/figures/" + (item.template || id) + ".svg"}
+            fill
+            sizes="(max-width: 760px) 90vw, (max-width: 1190px) 45vw, 30vw"
+            style={{ objectFit: "contain" }}
+            loading={eager ? "eager" : "lazy"}
+            unoptimized
+            alt=""
+            className="drawing"
+          />
+        )}
       </div>
       <div className="info">
         <div className="meta">
-          {small && proof?.evaluation ? proof.evaluation : item.area}
+          {small && ada
+            ? "Android + Windows"
+            : small && proof?.evaluation
+              ? proof.evaluation
+              : item.area}
           {!small && <span>{item.date}</span>}
         </div>
         <Title>{item.title}</Title>
         {proof?.headline && (
           <div className="cardResult">
-            {!small && <span>{proof.evaluation}</span>}
-            {proof.headline}
+            {!small && (
+              <span>{ada ? "Android + Windows" : proof.evaluation}</span>
+            )}
+            {ada ? "30 features in Android Explore" : proof.headline}
           </div>
         )}
         {!small && (
           <>
-            <p>{item.template ? item.pitch : questions[item.model]}</p>
+            <p>
+              {ada
+                ? "Watch ADA in action, then test its memory, voice, study and recovery workflows."
+                : item.template
+                  ? item.pitch
+                  : questions[item.model]}
+            </p>
             <Chips list={item.skills} />
           </>
         )}

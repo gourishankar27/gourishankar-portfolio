@@ -60,12 +60,21 @@ test("Sources, result anchors, action groups and all nine social previews", asyn
 }) => {
   for (const project of getAllProjects()) {
     await page.goto("/projects/" + project.id);
-    const summary = page.locator(".scope");
+    const ada = project.id === "adaptive-digital-assistant";
+    const summary = page.locator(
+      ada ? '[aria-labelledby="ada-evidence"]' : ".scope",
+    );
     await expect(summary).toBeVisible();
+    if (ada) {
+      await expect(summary).toContainText("Server tour checks");
+      await expect(
+        summary.getByRole("link", { name: /API contract/ }),
+      ).toBeVisible();
+    }
     const check = await page.evaluate(() => {
       const groups = [
         ...document.querySelectorAll(
-          ".detail>.links,.proofLinks,.scope,.brief",
+          '.detail>.links,.proofLinks,.scope,.brief,[aria-labelledby="ada-evidence"]',
         ),
       ];
       return groups.every((g) => {

@@ -25,6 +25,7 @@ import { ContactStory } from "@/components/projects/ContactStory";
 import { ProjectMediaGallery } from "@/components/projects/ProjectMediaGallery";
 import { StoryRail } from "@/components/projects/StoryRail";
 import { articles } from "@/content/articles";
+import AdaSlot from "@/components/projects/ada/AdaSlot";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
@@ -43,7 +44,8 @@ export default async function ProjectPage({ params }: Props) {
   const { id } = await params,
     p = getProjectById(id);
   if (!p) notFound();
-  const demo = demoFor(id),
+  const ada = id === "adaptive-digital-assistant",
+    demo = demoFor(id),
     all = getAllProjects(),
     next = all[(all.findIndex((item) => item.id === id) + 1) % all.length];
   const legacy = original(id)?.[0],
@@ -56,7 +58,7 @@ export default async function ProjectPage({ params }: Props) {
     "/about#contact",
     resume,
     "#case-study",
-    proof?.reference,
+    ada ? undefined : proof?.reference,
     "#" + proof?.source,
   ]);
   const resources = p.links?.filter((l) => {
@@ -92,59 +94,65 @@ export default async function ProjectPage({ params }: Props) {
         <span>·</span>
         {demo.date}
       </div>
-      <h1>{demo.title}</h1>
-      <p className="brief">
-        {demo.pitch}{" "}
-        {demo.template ? demo.contribution : introductions[demo.model]}{" "}
-        <a className="textlink" href="#demo">
-          Try demo ↓
-        </a>{" "}
-        {!demo.template && legacy === "sphere" && (
-          <a className="textlink" href="#research-story">
-            Seven research chapters ↓
-          </a>
-        )}
-      </p>
-      <Chips list={demo.skills} />
-      {proof?.headline && (
-        <aside className="scope" aria-label="Project evidence">
-          <div>
-            <span className="cap">{proof.evaluation}</span>
-            <h2>{proof.headline}</h2>
-          </div>
-          <div>
-            <p>{proof.scope}</p>
-            <nav aria-label="Evidence sources" className="proofLinks">
-              <a href={"#" + proof.source}>Source &amp; conditions ↓</a>
-              {proof.reference && (
-                <a href={proof.reference}>{proof.referenceLabel} ↗</a>
-              )}
-              {legacy === "rfq" && (
-                <a href="#investigation">Compare verified requests ↓</a>
-              )}
-              {legacy === "arm" && (
-                <>
-                  <a href="#identification">
-                    Stopping forecast ·{" "}
-                    {
-                      extras.measurements.find((m) => m.id === "stop-error")
-                        ?.value
-                    }{" "}
-                    mm RMSE ↓
-                  </a>
-                  <a href="#contact-story">Explore contact ↓</a>
-                </>
-              )}
-              {legacy === "drone" && (
-                <a href="/projects/autonomous-drone-navigation/results-summary.png">
-                  Landing figure ↗
-                </a>
-              )}
-            </nav>
-          </div>
-        </aside>
+      {ada ? (
+        <AdaSlot demo={demo} />
+      ) : (
+        <>
+          <h1>{demo.title}</h1>
+          <p className="brief">
+            {demo.pitch}{" "}
+            {demo.template ? demo.contribution : introductions[demo.model]}{" "}
+            <a className="textlink" href="#demo">
+              Try demo ↓
+            </a>{" "}
+            {!demo.template && legacy === "sphere" && (
+              <a className="textlink" href="#research-story">
+                Seven research chapters ↓
+              </a>
+            )}
+          </p>
+          <Chips list={demo.skills} />
+          {proof?.headline && (
+            <aside className="scope" aria-label="Project evidence">
+              <div>
+                <span className="cap">{proof.evaluation}</span>
+                <h2>{proof.headline}</h2>
+              </div>
+              <div>
+                <p>{proof.scope}</p>
+                <nav aria-label="Evidence sources" className="proofLinks">
+                  <a href={"#" + proof.source}>Source &amp; conditions ↓</a>
+                  {proof.reference && (
+                    <a href={proof.reference}>{proof.referenceLabel} ↗</a>
+                  )}
+                  {legacy === "rfq" && (
+                    <a href="#investigation">Compare verified requests ↓</a>
+                  )}
+                  {legacy === "arm" && (
+                    <>
+                      <a href="#identification">
+                        Stopping forecast ·{" "}
+                        {
+                          extras.measurements.find((m) => m.id === "stop-error")
+                            ?.value
+                        }{" "}
+                        mm RMSE ↓
+                      </a>
+                      <a href="#contact-story">Explore contact ↓</a>
+                    </>
+                  )}
+                  {legacy === "drone" && (
+                    <a href="/projects/autonomous-drone-navigation/results-summary.png">
+                      Landing figure ↗
+                    </a>
+                  )}
+                </nav>
+              </div>
+            </aside>
+          )}
+          <Lab demo={demo} />
+        </>
       )}
-      <Lab demo={demo} />
       {config(id)?.documentation && (
         <a className="textlink" href={config(id).documentation}>
           Experiment notes →
@@ -157,19 +165,25 @@ export default async function ProjectPage({ params }: Props) {
             {x.name} →{" "}
           </a>
         ))}
-      <p className="limit">
-        <strong>Educational simulation. </strong>
-        {demo.limit}
-      </p>
+      {ada ? (
+        <p className="cap" id="ada-baseline">
+          Earlier build · Private 1.0 case study
+        </p>
+      ) : (
+        <p className="limit">
+          <strong>Educational simulation. </strong>
+          {demo.limit}
+        </p>
+      )}
       <div className="findings">
         <section>
-          <h2>What I built</h2>
+          <h2>{ada ? "The original system" : "What I built"}</h2>
           <p>{demo.contribution}</p>
         </section>
         <section>
-          <h2>Project results</h2>
+          <h2>{ada ? "1.0 validation" : "Project results"}</h2>
           <p>{demo.result}</p>
-          {id === "adaptive-digital-assistant" && (
+          {ada && (
             <p>
               Host checks ran separately for PersonalVoice and CoreRelease. Each
               count describes the tests for one build. Physical voice acceptance
@@ -266,7 +280,18 @@ export default async function ProjectPage({ params }: Props) {
         />
         <article className="chapters">
           <section id="case-study" className="story">
-            <div className="cap">Case study</div>
+            <div className="cap">
+              {ada ? "Private 1.0 · Historical baseline" : "Case study"}
+            </div>
+            {ada && (
+              <p>
+                These notes describe the October 2026 candidate. See the{" "}
+                <a className="textlink" href="#ada-evidence">
+                  current implementation and checks ↑
+                </a>{" "}
+                for the later Android and Windows build.
+              </p>
+            )}
             <h2>{p.title}</h2>
             <p>{p.summary}</p>
             <p>
@@ -305,7 +330,11 @@ export default async function ProjectPage({ params }: Props) {
           </section>
           {sections.map((section) => (
             <section className="story" key={section.id} id={section.id}>
-              <h2>{section.title}</h2>
+              <h2>
+                {ada && section.id === "limitations"
+                  ? "Limitations at the 1.0 milestone"
+                  : section.title}
+              </h2>
               {section.paragraphs?.map((para, i) => (
                 <p key={i}>{para}</p>
               ))}

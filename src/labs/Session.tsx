@@ -69,6 +69,7 @@ export function Sessions({
   );
 }
 export type Session = {
+  hasExperiment: boolean;
   guided: boolean;
   start: (guided: boolean) => void;
   share: () => void;
@@ -123,6 +124,7 @@ export function useExperiment<K extends Available>(model: K) {
     }
   }
   const session: Session = {
+    hasExperiment: token !== null,
     model,
     guided,
     start,
